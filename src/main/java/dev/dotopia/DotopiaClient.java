@@ -46,6 +46,7 @@ public final class DotopiaClient implements ClientModInitializer {
 	private static String apiError;
 	private static Speech speech;
 	private static VoiceInput voice;
+	private static Bridge bridge;
 
 	@Override
 	public void onInitializeClient() {
@@ -57,6 +58,10 @@ public final class DotopiaClient implements ClientModInitializer {
 		apiError = api.start();
 		if (apiError == null) LOG.info("Dotopia API em http://127.0.0.1:{} (token em config/dotopia.json)", CONFIG.port);
 		else LOG.error("Dotopia API desligada: {}. O jogo segue normalmente.", apiError);
+
+		bridge = new Bridge(CONFIG);
+		// Without our own local API the bridge would forward to whatever else holds the port.
+		if (apiError == null) bridge.start();
 
 		speech = new Speech(CONFIG.tts);
 		speech.init();
@@ -80,6 +85,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> closeSession("disconnect"));
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
 			closeSession("client_stopping");
+			bridge.stop();
 			api.stop();
 			voice.shutdown();
 			speech.shutdown();
@@ -96,6 +102,8 @@ public final class DotopiaClient implements ClientModInitializer {
 				new Session.Snapshot(mc.player.level().dimension().identifier().toString(), mc.player.getX(), mc.player.getY(), mc.player.getZ(), false));
 
 		if (apiError != null) mc.player.sendSystemMessage(Component.literal("Dotopia: API desligada: " + apiError).withStyle(ChatFormatting.RED));
+		if (bridge.configured() && !"conectada".equals(bridge.status))
+			mc.player.sendSystemMessage(Component.literal("Dotopia: ponte com o Red " + bridge.status + ".").withStyle(ChatFormatting.YELLOW));
 		String v = voice.unavailableReason();
 		if (v != null) mc.player.sendSystemMessage(Component.literal("Dotopia: voz indisponivel (" + v + "). Use /dotopia <mensagem>.").withStyle(ChatFormatting.YELLOW));
 		if (Boolean.FALSE.equals(speech.available) && CONFIG.tts.enabled)

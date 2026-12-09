@@ -7,18 +7,24 @@ Dotopia: roteiro de teste da API local com curl.exe (Windows PowerShell 5.1 ou P
   .\tools\dot-test.ps1 stale -OldSession <id>   # envia acao com sessao antiga (espera 409)
 
 O token e a porta saem de config\dotopia.json (padrao: run\config no runClient).
+Pela ponte do Red: -Base https://<red>/api/editor/minecraft -Token <token de editor do Dot>.
 Os corpos JSON vao em arquivo UTF-8 sem BOM (--data-binary @arquivo) para preservar acentos.
 #>
 param(
     [ValidateSet('smoke', 'echo', 'watch', 'stale')][string]$Mode = 'smoke',
     [string]$Config = (Join-Path $PSScriptRoot '..\run\config\dotopia.json'),
-    [string]$OldSession = ''
+    [string]$OldSession = '',
+    [string]$Base = '',
+    [string]$Token = ''
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$cfg = Get-Content -Raw -Encoding UTF8 $Config | ConvertFrom-Json
-$Base = "http://127.0.0.1:$($cfg.port)"
-$Token = $cfg.token
+if (-not $Base -or -not $Token) {
+    $cfg = Get-Content -Raw -Encoding UTF8 $Config | ConvertFrom-Json
+    if (-not $Base) { $Base = "http://127.0.0.1:$($cfg.port)" }
+    if (-not $Token) { $Token = $cfg.token }
+}
+$Base = $Base.TrimEnd('/')
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) "dotopia-test-$PID"
 New-Item -ItemType Directory -Force $Tmp | Out-Null
 $Utf8 = New-Object System.Text.UTF8Encoding($false)

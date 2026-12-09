@@ -48,7 +48,8 @@ ficam fora desta entrega.
     "max_record_seconds": 15,
     "timeout_seconds": 60
   },
-  "tts": { "enabled": true, "timeout_seconds": 30 }
+  "tts": { "enabled": true, "timeout_seconds": 30 },
+  "ponte": { "url": "", "token": "" }
 }
 ```
 
@@ -59,6 +60,21 @@ Ler o token no PowerShell:
 ```
 
 O token só serve para esta instalação. Caminhos relativos de `voice` são resolvidos a partir da pasta do jogo (`.minecraft`).
+
+### Ponte com o Red (Dot fora deste PC)
+
+Para um Dot que roda em outra máquina, na nuvem ou num terminal sem acesso a `127.0.0.1`. O mod abre só uma conexão **de saída** para o servidor Red (repositório Dot_No_Android): busca os pedidos do Dot por long poll, executa cada um na API local e devolve a resposta. Nenhuma porta do PC fica aberta e o token local não sai daqui.
+
+1. No servidor do Red, crie a credencial de ponte da conta (o token aparece uma vez só):
+   `red ponte criar pc-do-jogador` (conta principal) ou `red ponte criar pc-do-amigo cta_...`.
+   Um editor também pode criar pela API: `POST /api/editor/pontes {"nome": "..."}`.
+2. No `dotopia.json`: `"ponte": { "url": "https://<endereço do Red>", "token": "redp_..." }`, e reinicie o jogo.
+3. O Dot chama `https://<endereço do Red>/api/editor/minecraft/v1/session` (e `/v1/events`, `/v1/actions`) com o token de editor dele. Respostas iguais às da API local; veja [docs/DOT_MINECRAFT.md](docs/DOT_MINECRAFT.md), caminho A.
+
+- `ponte.url` precisa ser `https://`; `http://` só é aceito para `127.0.0.1`/`localhost` (testes).
+- Ponte configurada mas sem conexão: aviso amarelo no chat ao entrar no mundo e linha `Ponte:` no log. O mod tenta de novo sozinho (1 s a 60 s).
+- Só passam `GET v1/session`, `GET v1/events` e `POST v1/actions`, conferido no Red e de novo no mod.
+- Revogar: `red ponte revogar pon_...`. Com o jogo fechado, o Dot recebe `503 ponte_offline`.
 
 ### Voz (opcional)
 
@@ -284,6 +300,7 @@ Código em `src\main\java\dev\dotopia`:
 | `WorldOps` | execução no servidor integrado, limites e bloqueios |
 | `VoiceInput` | push-to-talk, Java Sound, whisper-cli |
 | `Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
+| `Bridge` | ponte opcional com o Red: long poll de saída, repassa à API local |
 
 ## Validação (08/12/2026, Windows 11, `runClient`, mundo descartável)
 
@@ -299,6 +316,10 @@ Executado com `curl.exe` real contra o cliente aberto:
 - `voice.enabled=false`: aviso no chat, e o texto por `/dotopia` segue funcionando.
 - Jogo pausado: a ação recebe `202` com `paused: true` e só roda ao despausar.
 - Tempo da síntese, do início do PowerShell até o fim da fala: 6,3 s para 48 caracteres e 8,8 s para 61.
+- Ponte com o Red (branch `ponte-minecraft` do Dot_No_Android, servidor local em Docker com `http://127.0.0.1:8787`):
+  `dot-test.ps1 smoke -Base http://127.0.0.1:8787/api/editor/minecraft -Token <editor>`: 17/17 pelo túnel.
+  Turno `/dotopia` → agente `echo` pelo Red → `say` em 55 ms. Token de editor errado → `401`; rota fora
+  da lista → `404`. Não testado: Red de produção com HTTPS e proxy, e Dot rodando em outra máquina.
 
 Ainda não testado: captura de microfone e transcrição com whisper.cpp (o binário e o modelo não estavam
 instalados nesta máquina), e portanto o tempo de transcrição.

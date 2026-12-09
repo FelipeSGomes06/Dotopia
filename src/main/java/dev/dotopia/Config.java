@@ -20,6 +20,7 @@ public final class Config {
 	public int event_buffer = 1024;
 	public Voice voice = new Voice();
 	public Tts tts = new Tts();
+	public Ponte ponte = new Ponte();
 
 	public static final class Voice {
 		public boolean enabled = true;
@@ -30,6 +31,12 @@ public final class Config {
 		public int threads = 2;
 		public int max_record_seconds = 15;
 		public int timeout_seconds = 60;
+	}
+
+	/** Optional bridge to the Red server so a remote Dot can reach this world. Empty url = off. */
+	public static final class Ponte {
+		public String url = "";
+		public String token = "";
 	}
 
 	public static final class Tts {
@@ -54,6 +61,7 @@ public final class Config {
 		}
 		if (cfg.voice == null) cfg.voice = new Voice();
 		if (cfg.tts == null) cfg.tts = new Tts();
+		if (cfg.ponte == null) cfg.ponte = new Ponte();
 		if (cfg.token == null || cfg.token.length() < 16) {
 			byte[] b = new byte[24];
 			new SecureRandom().nextBytes(b);

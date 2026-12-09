@@ -25,8 +25,11 @@ mandar. O seu jeito de jogar é repetir, no seu terminal:
 
 ## Antes de começar
 
-- Você precisa rodar **no mesmo PC do Minecraft**. A API só aceita conexões de `127.0.0.1`.
-  De outra máquina ou da nuvem ela não responde.
+- Há dois caminhos até o jogo, com as **mesmas rotas e as mesmas respostas**:
+  - **Pela ponte do Red** (o normal se você roda fora do PC do jogador, ou num terminal sem acesso a
+    `127.0.0.1`): você chama o Red pela internet com o seu token de editor, e o mod no PC do jogador
+    busca e executa os pedidos. Veja o passo 1, caminho A.
+  - **Direto no PC** (só se você roda no mesmo PC do Minecraft e alcança `127.0.0.1`): passo 1, caminho B.
 - O Minecraft precisa estar aberto com o mod Dotopia (Fabric 26.4). A API sobe com o jogo e fica no ar
   até ele fechar, inclusive no menu, entre um mundo e outro.
 - Só existe sessão em **mundo single-player**. Em servidor multiplayer você não recebe nada.
@@ -43,7 +46,28 @@ Regras do terminal:
 - O token é segredo. Não o copie para arquivos de projeto, mensagens ou logs. Leia direto da config,
   como no passo 1.
 
-## Passo 1: ler o token
+## Passo 1: definir `$API` e `$AUTH`
+
+### Caminho A: pela ponte do Red
+
+Use o mesmo endereço do Red e o mesmo token de editor que você já usa para publicar (o do login com
+`"modo":"api"` do `DOT_PUBLICAR.md`). A base das rotas é `/api/editor/minecraft`:
+
+```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$API  = "https://<endereço do Red>/api/editor/minecraft"
+$AUTH = "Authorization: Bearer $env:RED_TOKEN"   # o token de editor, guardado fora de arquivos de projeto
+```
+
+- Cada conta do Red tem a própria ponte. Editor de uma conta alcança só o Minecraft daquela conta. O
+  administrador escolhe a conta com `?conta=cta_...` em qualquer rota (sem isso: conta principal).
+- Se o Red responder **503 `ponte_offline`**, o Minecraft do jogador está fechado ou sem ponte
+  configurada. Tente de novo a cada 30 s, sem pressa.
+- **504 `ponte_sem_resposta`**: o PC não respondeu a tempo. Repita o mesmo pedido (com o mesmo
+  `request_id`, se for ação).
+- **429 `ponte_cheia`**: pedidos demais em curso. Espere as respostas antes de mandar mais.
+
+### Caminho B: direto no PC do Minecraft
 
 O mod cria o token sozinho no primeiro início do jogo e guarda em `config\dotopia.json`, na pasta do
 Minecraft. Ele só muda se alguém apagar a config. Você não precisa guardá-lo em outro lugar.
@@ -55,7 +79,7 @@ $API  = "http://127.0.0.1:$($cfg.port)"
 $AUTH = "Authorization: Bearer $($cfg.token)"
 ```
 
-Daqui em diante, **todo pedido leva `-H $AUTH`**.
+Daqui em diante, **todo pedido leva `-H $AUTH`**, e o resto do guia vale igual nos dois caminhos.
 
 ## Passo 2: ver se há um mundo aberto
 
@@ -71,7 +95,8 @@ Quando há mundo aberto, `session` traz `level_name`, `dimension`, `position` (d
 seu) e `paused`.
 
 Se `curl.exe` falhar sem resposta (erro 7, conexão recusada), o jogo está fechado ou a porta está
-ocupada. Tente de novo a cada poucos segundos.
+ocupada (caminho B), ou o seu terminal não tem acesso à rede. Pela ponte, jogo fechado responde 503
+`ponte_offline`. Tente de novo a cada poucos segundos.
 
 ## Passo 3: esperar o jogador falar
 
@@ -192,13 +217,17 @@ Fique a até 32 blocos do jogador e só coloque blocos onde é ar.
 
 Se o Dot for ligado por um programa em vez de você digitar os comandos, este script faz o ciclo inteiro.
 Copie para `dot-minecraft.ps1` e troque a função `Responder` pelo código que gera a resposta. O resto
-cuida do cursor de eventos, da troca de mundo, do reinício do jogo e dos erros.
+cuida do cursor de eventos, da troca de mundo, do reinício do jogo e dos erros. As duas primeiras linhas
+de `$API`/`$AUTH` são do caminho B; pela ponte, troque pelas do caminho A.
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $cfg  = Get-Content -Raw -Encoding UTF8 "$env:APPDATA\.minecraft\config\dotopia.json" | ConvertFrom-Json
 $API  = "http://127.0.0.1:$($cfg.port)"
 $AUTH = "Authorization: Bearer $($cfg.token)"
+# pela ponte do Red (caminho A), no lugar das três linhas acima:
+# $API  = "https://<endereço do Red>/api/editor/minecraft"
+# $AUTH = "Authorization: Bearer $env:RED_TOKEN"
 
 function Invoke-Dotopia([string]$Metodo, [string]$Caminho, $Corpo = $null) {
     $saida = Join-Path $env:TEMP "dotopia-resp-$PID.json"
@@ -223,7 +252,7 @@ $instancia = $null
 $cursor = 0
 while ($true) {
     $r = Invoke-Dotopia GET "/v1/events?after=$cursor&wait_ms=20000"
-    if ($r.Codigo -eq 0) { Start-Sleep 3; continue }                     # jogo fechado
+    if ($r.Codigo -in 0, 503) { Start-Sleep 5; continue }                # jogo fechado (503: ponte offline)
     if ($r.Codigo -eq 410) { $cursor = $r.Json.resume_after; continue }  # cursor saiu da janela
     if ($r.Codigo -ne 200) { Start-Sleep 1; continue }
     if ($r.Json.instance_id -ne $instancia) {                            # jogo (re)aberto: comece do agora
@@ -313,7 +342,7 @@ Erros que chegam no `action.result` (a ação foi aceita, mas o mundo recusou):
 
 ## Resumo para conferir
 
-- [ ] Rodando no mesmo PC do Minecraft, com o token lido da config
+- [ ] Pela ponte: `$API` do Red com `/api/editor/minecraft` e o token de editor; ou, no mesmo PC, o token lido da config
 - [ ] `[Console]::OutputEncoding` em UTF-8 e JSON salvo sem BOM
 - [ ] Um único long poll em `/v1/events`, sempre guardando o `next_cursor`
 - [ ] `session_id` tirado do evento ao qual você responde
