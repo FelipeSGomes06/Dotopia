@@ -39,6 +39,7 @@ ficam fora desta entrega.
   "actions_per_tick": 4,
   "queue_capacity": 64,
   "event_buffer": 1024,
+  "commands_enabled": true,
   "voice": {
     "enabled": true,
     "whisper_cli": "dotopia/whisper/whisper-cli.exe",
@@ -205,10 +206,12 @@ ações pendentes recebem `action.result` com `error: "session_closed"`.
 | `place_block` | `x`, `y`, `z`, `block_id` vanilla (`stone` ou `minecraft:stone`) | coloca o bloco **só em ar** |
 | `break_block` | `x`, `y`, `z` | remove o bloco (sem drops) |
 | `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` (ou `[Dot de <conta>]`) no chat de todos e narra no PC de quem hospeda. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
+| `command` | `command` (até 256 caracteres, com ou sem `/`) | roda um comando do Minecraft como quem hospeda (`@s` e `~` são o jogador), com permissão de *gamemaster* (nível 2) mesmo sem cheats: `/give`, `/tp`, `/fill`, `/time`, `/summon`... Comandos de admin (`/stop`, `/op`, `/ban`, `/kick`) ficam de fora. Todos veem `[Dot] /comando` no chat. Resultado: `command`, `result` (o número que o comando devolve) e `output` (até 20 linhas de resposta). Desligue com `commands_enabled: false`. |
 
 Erros de `action.result`: `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
 `chunk_not_loaded` (o mod nunca força o carregamento de chunks), `not_empty`, `already_empty`,
-`unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`.
+`unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`, `command_failed` (a mensagem traz a resposta do jogo),
+`commands_disabled`.
 
 Blocos bloqueados no protótipo: bedrock, barreira, luz, structure void, portais e molduras,
 deepslate reforçado, blocos administrativos (comando, estrutura, jigsaw...), qualquer bloco com

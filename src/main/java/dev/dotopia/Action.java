@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 public sealed interface Action {
 	int MAX_TEXT = 500;
 	int MAX_INSPECT_RADIUS = 2;
+	/** Same limit as a command typed in chat. */
+	int MAX_COMMAND = 256;
 
 	String type();
 
@@ -35,6 +37,10 @@ public sealed interface Action {
 		public String type() { return "say"; }
 	}
 
+	record Command(String command) implements Action {
+		public String type() { return "command"; }
+	}
+
 	Pattern BLOCK_ID = Pattern.compile("(minecraft:)?[a-z0-9_]{1,64}");
 
 	static Action parse(String type, JsonObject args) {
@@ -53,7 +59,13 @@ public sealed interface Action {
 			}
 			case "break_block" -> new BreakBlock(coord(args, "x"), coord(args, "y"), coord(args, "z"));
 			case "say" -> new Say(cleanText(string(args, "text", MAX_TEXT)));
-			default -> throw new IllegalArgumentException("type desconhecido: use inspect, move, place_block, break_block ou say");
+			case "command" -> {
+				String c = cleanText(string(args, "command", MAX_COMMAND + 1));
+				if (c.startsWith("/")) c = c.substring(1).trim();
+				if (c.isEmpty() || c.length() > MAX_COMMAND) throw new IllegalArgumentException("command deve ter 1 a " + MAX_COMMAND + " caracteres");
+				yield new Command(c);
+			}
+			default -> throw new IllegalArgumentException("type desconhecido: use inspect, move, place_block, break_block, say ou command");
 		};
 	}
 

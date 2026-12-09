@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -12,12 +14,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Executes queued actions on the integrated server thread, a few per tick. */
@@ -68,7 +73,7 @@ final class WorldOps {
 				continue;
 			}
 			try {
-				DotopiaClient.publishResult(a, run(a.action(), player.level(), player, s), null, null);
+				DotopiaClient.publishResult(a, run(a.action(), player.level(), player, s, a.dot().name()), null, null);
 			} catch (Reject r) {
 				DotopiaClient.publishResult(a, null, r.code, r.getMessage());
 			} catch (RuntimeException e) {
@@ -78,7 +83,7 @@ final class WorldOps {
 		}
 	}
 
-	private static JsonObject run(Action action, ServerLevel level, ServerPlayer player, Session s) {
+	private static JsonObject run(Action action, ServerLevel level, ServerPlayer player, Session s, String dotName) {
 		return switch (action) {
 			case Action.Inspect in -> inspect(level, player, s, in.radius());
 			case Action.Move m -> {
@@ -113,8 +118,45 @@ final class WorldOps {
 				r.addProperty("removed", id);
 				yield r;
 			}
+			case Action.Command c -> command(level.getServer(), player, c.command(), dotName);
 			case Action.Say say -> throw new IllegalStateException("say e tratado na thread do cliente");
 		};
+	}
+
+	private static final int MAX_OUTPUT_LINES = 20;
+
+	/**
+	 * Runs as the host (so @s and ~ are the host) with gamemaster permission, whatever the world's cheats
+	 * setting. Everyone sees the command in chat; its feedback comes back in the result, not the chat.
+	 */
+	private static JsonObject command(MinecraftServer server, ServerPlayer player, String cmd, String dotName) {
+		if (!DotopiaClient.CONFIG.commands_enabled) throw new Reject("commands_disabled", "comandos desligados em config/dotopia.json (commands_enabled)");
+		List<String> output = new ArrayList<>();
+		CommandSource capture = new CommandSource() {
+			public void sendSystemMessage(Component c) {
+				if (output.size() < MAX_OUTPUT_LINES) output.add(c.getString());
+			}
+			public boolean acceptsSuccess() { return true; }
+			public boolean acceptsFailure() { return true; }
+			public boolean shouldInformAdmins() { return false; }
+		};
+		boolean[] ok = {false};
+		int[] value = {0};
+		CommandSourceStack source = player.createCommandSourceStack()
+				.withSource(capture)
+				.withPermission(LevelBasedPermissionSet.GAMEMASTER)
+				.withCallback((success, result) -> { ok[0] = success; value[0] = result; });
+		server.getPlayerList().broadcastSystemMessage(Component.literal("[" + dotName + "] /" + cmd).withStyle(ChatFormatting.DARK_GRAY), false);
+		// Synchronous on the server thread: parse errors and failures arrive through capture, the outcome through the callback.
+		server.getCommands().performPrefixedCommand(source, cmd);
+		if (!ok[0]) throw new Reject("command_failed", output.isEmpty() ? "o comando falhou" : String.join(" | ", output));
+		JsonObject r = new JsonObject();
+		r.addProperty("command", cmd);
+		r.addProperty("result", value[0]);
+		JsonArray lines = new JsonArray();
+		output.forEach(lines::add);
+		r.add("output", lines);
+		return r;
 	}
 
 	/** Bedrock, admin and unbreakable blocks, anything with a block entity (inventories/data), fluids and fire. */

@@ -58,6 +58,10 @@ class CoreLogicTest {
 		assertThrows(IllegalArgumentException.class, () -> Action.parse("say", json("{\"text\":\"   \"}")));
 		assertThrows(IllegalArgumentException.class, () -> Action.parse("say", json("{\"text\":\"" + "a".repeat(501) + "\"}")));
 		assertThrows(IllegalArgumentException.class, () -> Action.parse("fly", null));
+		assertEquals(new Action.Command("time set day"), Action.parse("command", json("{\"command\":\" /time set day\\n\"}")));
+		assertEquals(new Action.Command("say oi"), Action.parse("command", json("{\"command\":\"say oi\"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("command", json("{\"command\":\" / \"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("command", json("{\"command\":\"" + "a".repeat(258) + "\"}")));
 	}
 
 	@Test

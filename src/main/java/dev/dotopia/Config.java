@@ -18,6 +18,8 @@ public final class Config {
 	public int actions_per_tick = 4;
 	public int queue_capacity = 64;
 	public int event_buffer = 1024;
+	/** The Dot's "command" action, run with gamemaster permission (level 2: no /stop, /op, /ban, /kick). */
+	public boolean commands_enabled = true;
 	public Voice voice = new Voice();
 	public Tts tts = new Tts();
 	public Ponte ponte = new Ponte();

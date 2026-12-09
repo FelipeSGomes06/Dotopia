@@ -157,7 +157,7 @@ Para gerar um `request_id`:
 [guid]::NewGuid().ToString()
 ```
 
-## As cinco ações
+## As seis ações
 
 Uma ação por pedido. `x`, `y` e `z` são coordenadas absolutas do mundo, sempre inteiras.
 
@@ -168,6 +168,7 @@ Uma ação por pedido. `x`, `y` e `z` são coordenadas absolutas do mundo, sempr
 | `move` | `x`, `y`, `z` | leva o seu cursor até lá | `cursor` |
 | `place_block` | `x`, `y`, `z`, `block_id` | coloca um bloco vanilla, **só em ar** | `x`, `y`, `z`, `placed` |
 | `break_block` | `x`, `y`, `z` | remove um bloco (não solta item) | `x`, `y`, `z`, `removed` |
+| `command` | `command` (até 256 caracteres, com ou sem `/`) | roda um comando do Minecraft | `command`, `result`, `output` |
 
 Exemplos de corpo:
 
@@ -176,7 +177,18 @@ Exemplos de corpo:
 {"session_id":"<sessao>","request_id":"<novo>","type":"move","args":{"x":11,"y":66,"z":90}}
 {"session_id":"<sessao>","request_id":"<novo>","type":"place_block","args":{"x":11,"y":66,"z":90,"block_id":"minecraft:oak_planks"}}
 {"session_id":"<sessao>","request_id":"<novo>","type":"break_block","args":{"x":11,"y":66,"z":90}}
+{"session_id":"<sessao>","request_id":"<novo>","type":"command","args":{"command":"time set day"}}
 ```
+
+Sobre `command`:
+
+- Roda como o jogador que hospeda: `@s` é ele e `~ ~ ~` é a posição dele, não o seu cursor.
+- Tem permissão de *gamemaster*: `/give`, `/tp`, `/fill`, `/setblock`, `/summon`, `/time`, `/weather`,
+  `/effect`, `/gamemode`, `/execute`... `/stop`, `/op`, `/ban` e `/kick` não funcionam.
+- Não tem os limites de `place_block`: `/fill` pode mexer em muitos blocos de uma vez. Peça antes de
+  fazer algo grande ou destrutivo (`/kill`, `/fill ... air`, `/clear`).
+- Todos veem `[Dot] /comando` no chat. A resposta do jogo vem em `result.output`; se o comando falhar,
+  o `action.result` traz `ok: false`, `error: "command_failed"` e a resposta do jogo em `message`.
 
 Limites do mundo (o jogo recusa no `action.result` o que fugir deles):
 
