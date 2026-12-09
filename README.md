@@ -1,0 +1,302 @@
+# Dotopia — protótipo
+
+Mod **client-side** para **Minecraft Java 26.4** (Fabric) que expõe uma **API REST local** para um agente
+externo — o Dot — conversar com o jogador por texto e voz e consultar/editar o mundo single-player.
+
+Neste protótipo o Dot é só uma identidade lógica: não há entidade, NPC, modelo, textura ou animação.
+O agente controla um **cursor invisível** (posição para a API, sem caminhada) e age perto dele.
+O jogador continua controlando o próprio personagem. MCP, conta do Dot, modelos de linguagem e nuvem
+ficam fora desta entrega.
+
+## Versões fixadas
+
+| Item | Versão |
+| --- | --- |
+| Minecraft | 26.4 (final) |
+| Fabric Loader | 0.20.1 |
+| Fabric API | 0.169.2+26.4 (rotulada "26.4-rc-1" no GitHub; validada no 26.4 final com build, runClient e testes) |
+| Fabric Loom | 1.19.7 (`net.fabricmc.fabric-loom`, sem remapeamento, nomes oficiais) |
+| Gradle | 9.8.2 (wrapper) |
+| Java | JDK 25 (testado com Temurin 25.0.5.1+2) |
+
+## Instalação (jogador)
+
+1. Instale o **Fabric Loader 0.20.1** para o Minecraft 26.4 com o [instalador oficial](https://fabricmc.net/use/installer/).
+2. Coloque em `%APPDATA%\.minecraft\mods\`:
+   - `dotopia-0.1.0.jar` (gerado em `build\libs\`);
+   - o Fabric API `fabric-api-0.169.2+26.4.jar` ([Modrinth](https://modrinth.com/mod/fabric-api) ou [Maven](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.169.2+26.4/)).
+3. Abra o perfil Fabric no launcher. O primeiro início cria `%APPDATA%\.minecraft\config\dotopia.json`.
+
+### Configuração e token
+
+`config\dotopia.json` (no `runClient`: `run\config\dotopia.json`). As mudanças valem no próximo início do jogo.
+
+```json
+{
+  "port": 8765,
+  "token": "<gerado na primeira execucao>",
+  "max_radius": 32,
+  "actions_per_tick": 4,
+  "queue_capacity": 64,
+  "event_buffer": 1024,
+  "voice": {
+    "enabled": true,
+    "whisper_cli": "dotopia/whisper/whisper-cli.exe",
+    "model": "dotopia/whisper/ggml-base-q5_1.bin",
+    "language": "pt",
+    "threads": 2,
+    "max_record_seconds": 15,
+    "timeout_seconds": 60
+  },
+  "tts": { "enabled": true, "timeout_seconds": 30 }
+}
+```
+
+Ler o token no PowerShell:
+
+```powershell
+(Get-Content -Raw "$env:APPDATA\.minecraft\config\dotopia.json" | ConvertFrom-Json).token
+```
+
+O token só serve para esta instalação. Caminhos relativos de `voice` são resolvidos a partir da pasta do jogo (`.minecraft`).
+
+### Voz (opcional)
+
+**Transcrição: whisper.cpp local.** Os binários e os pesos não vêm no JAR; instale manualmente:
+
+1. Baixe o build Windows x64 de CPU em [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases)
+   (`whisper-bin-x64.zip`) e extraia **todo o conteúdo** (o `whisper-cli.exe` e as DLLs) em
+   `%APPDATA%\.minecraft\dotopia\whisper\`.
+2. Baixe o modelo multilíngue [`ggml-base-q5_1.bin`](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base-q5_1.bin)
+   (cerca de 60 MB) para a mesma pasta.
+3. No jogo, segure **V** (configurável em Opções → Controles → Dotopia) para gravar e solte para enviar.
+   Enquanto grava, a barra de ação mostra "● Gravando para o Dot". Só uma gravação por vez, com limite de
+   `max_record_seconds`.
+
+O mod captura com Java Sound em WAV PCM mono de 16 bits a 16 kHz. Se o microfone não aceitar esse formato,
+ele captura num formato nativo (48/44,1 kHz) e converte. Depois chama
+`whisper-cli -m <modelo> -f <wav> -l pt -t <threads> -nt -np -otxt -of <tmp>` via `ProcessBuilder`, com
+timeout. O WAV e o TXT temporários são apagados sempre, inclusive em falhas ou na troca de mundo.
+Áudio e transcrições não vão para o log.
+
+**Síntese: Windows `System.Speech`.** O mod usa a primeira voz `pt-BR` habilitada em `GetInstalledVoices()`
+(ex.: *Microsoft Maria Desktop*). Para instalar uma voz: Configurações → Hora e idioma → Fala → Adicionar
+vozes → Português (Brasil). A fala é chamada por um script PowerShell fixo, recebe o texto como UTF-8 pela
+stdin e lê o texto literalmente (sem SSML).
+
+Se faltarem o whisper, o modelo, o microfone ou a voz pt-BR, o mod mostra um aviso no chat e a API e o
+`/dotopia` continuam funcionando. A resposta do Dot sempre aparece no chat, mesmo se a narração falhar.
+[Piper](https://github.com/rhasspy/piper) é a alternativa documentada para uma próxima etapa.
+
+## Conversa no jogo
+
+- `/dotopia <mensagem>`: envia texto ao Dot (comando local, não vai para o servidor).
+- Segurar **V**: envia fala transcrita.
+
+Os dois geram o mesmo evento `player.message`, com `data.source` igual a `text` ou `voice`.
+As respostas do agente (`say`) aparecem no chat como `[Dot] ...` e são narradas se a voz estiver disponível.
+
+## API local
+
+- Endereço: `http://127.0.0.1:<port>` (só loopback). Fica ativa enquanto o cliente estiver aberto, inclusive entre mundos.
+- Em todas as rotas: cabeçalho `Authorization: Bearer <token>`. Sem ele, a resposta é `401`.
+- JSON em UTF-8. Corpo máximo de 16 KB.
+- Se a porta estiver ocupada, a API não sobe, o jogo segue normal e um aviso aparece no chat ao entrar num mundo.
+- Ações só existem no **mundo single-player do jogador local**. Em servidores multiplayer não há sessão.
+
+### `GET /v1/session`
+
+```json
+{
+  "instance_id": "af67b49c-...",
+  "session": {
+    "session_id": "ada7e434-...",
+    "level_name": "New World",
+    "dimension": "minecraft:overworld",
+    "position": {"x": -2.28, "y": 63.0, "z": 74.42, "block_x": -3, "block_y": 63, "block_z": 74},
+    "cursor": {"dimension": "minecraft:overworld", "x": -3, "y": 63, "z": 74},
+    "paused": false
+  },
+  "latest_event_id": 14
+}
+```
+
+`session` é `null` no menu ou em multiplayer. `instance_id` muda a cada abertura do jogo.
+
+### `GET /v1/events?after=<id>&wait_ms=<ms>`
+
+Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` responde na hora, e o máximo é
+25000 ms. No máximo 4 long polls simultâneos (acima disso a resposta é `429`). Cada resposta traz até 100 eventos.
+
+```json
+{"instance_id": "...", "events": [{"id": 13, "session_id": "...", "type": "player.message", "time_ms": 1765240000000,
+  "data": {"source": "text", "text": "Olá Dot", "player": "Player527"}}], "next_cursor": 13}
+```
+
+- O buffer é do processo (padrão de 1024 eventos) e sobrevive ao fechamento do mundo.
+- Se o cursor saiu da janela do buffer (ou veio de outra instância), a resposta é `410` com
+  `oldest_available`, `latest` e `resume_after`. Continue de `after=resume_after`.
+- Se `instance_id` mudar, o jogo foi reiniciado: recomece com `after=0`.
+
+| Evento | Quando | `data` |
+| --- | --- | --- |
+| `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `dimension`, `position`, `cursor`, `paused` |
+| `world.closed` | ao sair do mundo ou fechar o jogo | `reason` (`disconnect`, `client_stopping`), `level_name` |
+| `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` |
+| `action.result` | ao terminar cada ação | `request_id`, `type`, `ok`, `result` ou `error`+`message` |
+
+Cada entrada gera um `session_id` novo, mesmo quando o mesmo save é reaberto. Mensagens de voz e
+resultados atrasados ficam presos à sessão original: se o mundo fechou, a transcrição é descartada e as
+ações pendentes recebem `action.result` com `error: "session_closed"`.
+
+### `POST /v1/actions`
+
+```json
+{"session_id": "...", "request_id": "id-unico-do-agente", "type": "place_block",
+ "args": {"x": 11, "y": 66, "z": 90, "block_id": "minecraft:gold_block"}}
+```
+
+| Resposta | Significado |
+| --- | --- |
+| `202` | ação enfileirada. O resultado real chega em `action.result` com o mesmo `request_id`. Se o jogo estiver pausado, a resposta traz `"paused": true` e a ação roda no próximo tick. |
+| `202` (repetição) | mesmo `request_id` e mesmo conteúdo na sessão: devolve a aceitação anterior sem executar de novo |
+| `400` | JSON, tipo ou argumentos inválidos |
+| `409` | `stale_session` (sessão antiga ou nenhuma; traz `current_session_id`) ou `request_id_conflict` (ID reutilizado com outro conteúdo) |
+| `429` | fila cheia (`queue_capacity`) |
+
+`request_id` e `session_id` aceitam de 1 a 64 caracteres. Uma operação por requisição.
+
+| `type` | `args` | Resultado |
+| --- | --- | --- |
+| `inspect` | `radius` opcional, de 0 a 2 (padrão 1) | posição do jogador, dimensão, cursor, `paused`, limites de altura e os blocos não-ar num cubo em volta do cursor |
+| `move` | `x`, `y`, `z` inteiros | novo cursor. É só uma posição lógica para a API, sem simulação de caminhada. Se o jogador mudar de dimensão, o cursor vai junto para a posição dele. |
+| `place_block` | `x`, `y`, `z`, `block_id` vanilla (`stone` ou `minecraft:stone`) | coloca o bloco **só em ar** |
+| `break_block` | `x`, `y`, `z` | remove o bloco (sem drops) |
+| `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` no chat e narra. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
+
+Erros de `action.result`: `out_of_world_height`, `out_of_range` (fora de `max_radius` do jogador),
+`chunk_not_loaded` (o mod nunca força o carregamento de chunks), `not_empty`, `already_empty`,
+`unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`.
+
+Blocos bloqueados no protótipo: bedrock, barreira, luz, structure void, portais e molduras,
+deepslate reforçado, blocos administrativos (comando, estrutura, jigsaw...), qualquer bloco com
+*block entity* (baús, fornalhas, placas, spawners...), blocos inquebráveis, líquidos e fogo.
+
+### Threads e limites
+
+- Os handlers HTTP rodam num pool próprio. Leitura e mutação do mundo acontecem só na thread do servidor
+  integrado, no fim de cada tick, com orçamento de `actions_per_tick`.
+- Gravação, whisper e síntese rodam em threads próprias, fora das threads do jogo.
+- Com o jogo pausado, a API continua respondendo e as ações válidas esperam o próximo tick.
+- Ao sair do mundo, a fila é esvaziada (com `session_closed`) e a gravação/transcrição em curso é cancelada.
+  Ao fechar o jogo, o servidor HTTP e os workers são encerrados.
+
+## Exemplos com `curl.exe`
+
+No PowerShell, use `curl.exe` (e não o alias `curl`). Para preservar acentos, grave o corpo em arquivo
+UTF-8 e envie com `--data-binary @arquivo`.
+
+```powershell
+$T = (Get-Content -Raw "$env:APPDATA\.minecraft\config\dotopia.json" | ConvertFrom-Json).token
+```
+
+```powershell
+curl.exe -s -H "Authorization: Bearer $T" http://127.0.0.1:8765/v1/session
+```
+
+```powershell
+curl.exe -s -H "Authorization: Bearer $T" "http://127.0.0.1:8765/v1/events?after=0&wait_ms=10000"
+```
+
+```powershell
+$S = (curl.exe -s -H "Authorization: Bearer $T" http://127.0.0.1:8765/v1/session | ConvertFrom-Json).session.session_id
+```
+
+```powershell
+[IO.File]::WriteAllText("$PWD\say.json", (@{ session_id = $S; request_id = "say-1"; type = "say"; args = @{ text = "Olá! Eu sou o Dot." } } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+```
+
+```powershell
+curl.exe -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json; charset=utf-8" --data-binary "@say.json" http://127.0.0.1:8765/v1/actions
+```
+
+Outros corpos (troque `session_id` e use um `request_id` novo por ação):
+
+```json
+{"session_id": "<S>", "request_id": "insp-1", "type": "inspect", "args": {"radius": 1}}
+{"session_id": "<S>", "request_id": "move-1", "type": "move", "args": {"x": 11, "y": 66, "z": 90}}
+{"session_id": "<S>", "request_id": "place-1", "type": "place_block", "args": {"x": 11, "y": 66, "z": 90, "block_id": "minecraft:gold_block"}}
+{"session_id": "<S>", "request_id": "break-1", "type": "break_block", "args": {"x": 11, "y": 66, "z": 90}}
+```
+
+## Roteiro de teste (`tools\dot-test.ps1`)
+
+O script usa `curl.exe` e lê porta e token da config (padrão `run\config\dotopia.json`; use `-Config` para
+apontar para a `.minecraft`).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\dot-test.ps1 smoke
+```
+
+O modo `smoke` testa token incorreto, `world.opened`, `say` com acentos, `inspect`, `move`, colocação e quebra
+do mesmo bloco (ouro 3 blocos acima, 2 para o lado), `request_id` repetido e em conflito, raio, altura,
+bloco não vanilla, coordenada não inteira e cursor fora da janela (`410`). No fim ele imprime o `session_id`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\dot-test.ps1 echo
+```
+
+O modo `echo` simula o agente: a cada `player.message` (texto ou voz) responde com `say`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\dot-test.ps1 stale -OldSession <session_id_anterior>
+```
+
+Use o modo `stale` depois de sair e voltar ao mundo: a ação com a sessão antiga deve dar `409`.
+O modo `watch` só imprime os eventos.
+
+## Desenvolvimento
+
+Requer o JDK 25 (`JAVA_HOME` apontando para ele).
+
+```powershell
+.\gradlew.bat build
+```
+
+```powershell
+.\gradlew.bat runClient
+```
+
+O `build` gera `build\libs\dotopia-0.1.0.jar` e roda os testes unitários (`src\test`: buffer de eventos e
+janela `410`, long poll, validação de ações, idempotência de `request_id`, fila cheia, limpeza da transcrição).
+
+Código em `src\main\java\dev\dotopia`:
+
+| Arquivo | Papel |
+| --- | --- |
+| `DotopiaClient` | entrada do mod, ciclo de sessão, `/dotopia`, eventos do Fabric |
+| `ApiServer` | `HttpServer` do JDK, autenticação e rotas |
+| `EventLog` | buffer limitado de eventos com IDs monotônicos e long poll |
+| `Action` / `Actions` | validação das ações, fila limitada e idempotência |
+| `Session` | sessão, snapshot de posição e cursor lógico |
+| `WorldOps` | execução no servidor integrado, limites e bloqueios |
+| `VoiceInput` | push-to-talk, Java Sound, whisper-cli |
+| `Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
+
+## Validação (08/12/2026, Windows 11, `runClient`, mundo descartável)
+
+Executado com `curl.exe` real contra o cliente aberto:
+
+- `tools\dot-test.ps1 smoke`: 17/17. Inclui token incorreto (`401`), `world.opened`, `say` com acentos
+  exibido no chat e narrado pela Microsoft Maria Desktop, `inspect`, `move`, colocação e quebra do mesmo
+  bloco de ouro (conferido no jogo), `request_id` repetido (`202` sem duplicar) e em conflito (`409`),
+  raio, altura, bloco não vanilla, coordenada não inteira e cursor fora da janela (`410`).
+- Turno completo: `/dotopia` com acentos → `player.message` → agente `echo` → `say` em 62 ms → chat e voz.
+- Salvar e sair → `world.closed`. Reabrir o mesmo save → sessão nova. Ação com a sessão antiga → `409`.
+- Reinício do jogo → `instance_id` novo. `world.opened` com a posição real do jogador e o cursor nela.
+- `voice.enabled=false`: aviso no chat, e o texto por `/dotopia` segue funcionando.
+- Jogo pausado: a ação recebe `202` com `paused: true` e só roda ao despausar.
+- Tempo da síntese, do início do PowerShell até o fim da fala: 6,3 s para 48 caracteres e 8,8 s para 61.
+
+Ainda não testado: captura de microfone e transcrição com whisper.cpp (o binário e o modelo não estavam
+instalados nesta máquina), e portanto o tempo de transcrição.

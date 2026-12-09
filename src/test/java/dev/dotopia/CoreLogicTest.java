@@ -1,0 +1,93 @@
+package dev.dotopia;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CoreLogicTest {
+	private static JsonObject json(String s) {
+		return JsonParser.parseString(s).getAsJsonObject();
+	}
+
+	private static Session session() {
+		return new Session(UUID.randomUUID(), "teste", new Session.Snapshot("minecraft:overworld", 0.5, 64, -3.2, false));
+	}
+
+	@Test
+	void eventsAreOrderedAndWindowed() throws Exception {
+		EventLog log = new EventLog(3);
+		assertTrue(log.poll(0, 0).isEmpty());
+		for (int i = 0; i < 5; i++) log.publish("s", "t", new JsonObject());
+		// ids 3..5 remain; after=2 is the oldest valid cursor
+		assertEquals(3, log.poll(2, 0).getFirst().id());
+		assertEquals(5, log.poll(2, 0).getLast().id());
+		EventLog.Gone g = assertThrows(EventLog.Gone.class, () -> log.poll(1, 0));
+		assertEquals(3, g.oldest);
+		assertEquals(5, g.latest);
+		assertThrows(EventLog.Gone.class, () -> log.poll(99, 0)); // cursor from another instance
+	}
+
+	@Test
+	void longPollWakesOnPublishAndTimesOut() throws Exception {
+		EventLog log = new EventLog(10);
+		long t0 = System.nanoTime();
+		assertTrue(log.poll(0, 100).isEmpty());
+		assertTrue((System.nanoTime() - t0) / 1_000_000 >= 90);
+		new Thread(() -> {
+			try { Thread.sleep(50); } catch (InterruptedException ignored) {}
+			log.publish("s", "x", new JsonObject());
+		}).start();
+		assertEquals(1, log.poll(0, 5000).size());
+	}
+
+	@Test
+	void parsesAndValidatesActions() {
+		assertEquals(new Action.Move(1, -2, 3), Action.parse("move", json("{\"x\":1,\"y\":-2,\"z\":3.0}")));
+		assertEquals(new Action.PlaceBlock(0, 0, 0, "minecraft:stone"), Action.parse("place_block", json("{\"x\":0,\"y\":0,\"z\":0,\"block_id\":\"stone\"}")));
+		assertEquals(new Action.Inspect(1), Action.parse("inspect", null));
+		assertEquals(new Action.Say("Olá, ação"), Action.parse("say", json("{\"text\":\"  Olá,\\n ação §c\"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("move", json("{\"x\":1.5,\"y\":0,\"z\":0}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("move", json("{\"x\":\"1\",\"y\":0,\"z\":0}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("move", json("{\"x\":1e9,\"y\":0,\"z\":0}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("place_block", json("{\"x\":0,\"y\":0,\"z\":0,\"block_id\":\"mod:thing\"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("inspect", json("{\"radius\":3}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("say", json("{\"text\":\"   \"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("say", json("{\"text\":\"" + "a".repeat(501) + "\"}")));
+		assertThrows(IllegalArgumentException.class, () -> Action.parse("fly", null));
+	}
+
+	@Test
+	void requestIdIsIdempotentPerSession() {
+		Actions actions = new Actions(2);
+		Session s = session();
+		Action say = new Action.Say("oi");
+		assertEquals(202, actions.submit(s, s.id, "r1", say).status());
+		Actions.Outcome again = actions.submit(s, s.id, "r1", new Action.Say("oi"));
+		assertEquals(202, again.status());
+		assertEquals("r1", again.body().get("request_id").getAsString());
+		assertEquals(1, actions.drain().size(), "duplicate must not enqueue twice");
+		assertEquals(409, actions.submit(s, s.id, "r1", new Action.Say("outra")).status());
+		assertEquals(409, actions.submit(s, "sessao-velha", "r2", say).status());
+		s.active = false;
+		assertEquals(409, actions.submit(s, s.id, "r3", say).status());
+	}
+
+	@Test
+	void fullQueueIsRejectedWithoutRemembering() {
+		Actions actions = new Actions(1);
+		Session s = session();
+		assertEquals(202, actions.submit(s, s.id, "a", new Action.Inspect(0)).status());
+		assertEquals(429, actions.submit(s, s.id, "b", new Action.Inspect(0)).status());
+		actions.drain();
+		assertEquals(202, actions.submit(s, s.id, "b", new Action.Inspect(0)).status());
+	}
+
+	@Test
+	void cleansWhisperMarkers() {
+		assertEquals("olá Dot", VoiceInput.cleanTranscript(" [BLANK_AUDIO]\n olá\n Dot [Música]\n"));
+	}
+}

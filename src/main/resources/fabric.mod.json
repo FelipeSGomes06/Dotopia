@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "dotopia",
+	"version": "${version}",
+	"name": "Dotopia",
+	"description": "Prototipo: API REST local para um agente externo (o Dot) conversar por texto/voz e editar o mundo single-player.",
+	"authors": ["Felipe Gomes"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.dotopia.DotopiaClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
