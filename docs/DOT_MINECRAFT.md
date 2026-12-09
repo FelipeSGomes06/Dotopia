@@ -116,7 +116,7 @@ Os eventos que você recebe:
 | `type` | Quando | `data` |
 | --- | --- | --- |
 | `world.opened` | o jogador entrou num mundo (uma vez por entrada) | `level_name`, `dimension`, `position`, `cursor`, `paused` |
-| `player.message` | o jogador falou com você | `source` (`text` = digitou `/dotopia ...`; `voice` = falou segurando V), `text`, `player` |
+| `player.message` | o jogador falou com você | `source` (`text` = digitou `/dotopia ...`; `voice` = falou segurando V), `text`, `player`, `host`, `surroundings` |
 | `action.result` | uma ação sua terminou | `request_id`, `type`, `ok`, `result` ou `error` + `message` |
 | `world.closed` | o jogador saiu do mundo ou fechou o jogo | `reason`, `level_name` |
 
@@ -124,6 +124,21 @@ Todo evento traz `id`, `session_id` e `time_ms`. Entrar de novo no **mesmo** mun
 `session_id` novo. Use sempre o `session_id` do evento a que você está respondendo.
 
 Texto e voz chegam iguais: para você, os dois são `player.message`. O campo `source` só diz por onde veio.
+
+Todo `player.message` traz `surroundings`: o que está em volta de **quem falou**, no instante da fala.
+Leia antes de responder; para ver blocos exatos de uma área, use `inspect`. Só lê chunks já carregados.
+
+| Campo | O que é |
+| --- | --- |
+| `player` | `x`, `y`, `z`, `facing` (`north`/`south`/`east`/`west`), `yaw`, `health`/`max_health`, `food` (0-20), `on_ground`, `in_water`, `creative`, `held_item` |
+| `dimension`, `biome` | onde está |
+| `time_of_day` (0-23999), `is_day`, `raining`, `thundering` | hora e clima |
+| `standing_on` | bloco sob os pés |
+| `obstacles` | 8 direções (`north`, `northeast`, ...; norte = -z, leste = +x): `kind` = `clear` (livre por 16 blocos), `wall` (`block`, `climbable` = dá para subir pulando), `drop` (buraco de 3+ blocos), `lava` ou `unloaded`, com `distance` em blocos |
+| `nearby_blocks` | os 15 blocos mais comuns num cubo de raio `nearby_blocks_radius` (6), com a contagem |
+| `hazards` | o mais próximo de cada perigo até 8 blocos (lava, fogo, cacto, magma, neve fofa, TNT...): `block`, `x`/`y`/`z`, `distance` |
+| `entities` | até 16 entidades mais próximas em 24 blocos: `type`, `name` (jogadores e nomeadas), posição, `distance`, `hostile`, `health` |
+| `chunks` | os 5x5 chunks em volta (`center_cx`, `center_cz`, `radius` 2, `loaded`): cada um com `cx`, `cz`, `loaded` e, se carregado, `surface_min_y`, `surface_max_y`, `surface_block` |
 
 ## Passo 4: responder
 

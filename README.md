@@ -175,7 +175,7 @@ Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` res
 | --- | --- | --- |
 | `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `dimension`, `position`, `cursor`, `paused` |
 | `world.closed` | ao sair do mundo ou fechar o jogo | `reason` (`disconnect`, `client_stopping`), `level_name` |
-| `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` (nome), `host` (`true` se foi quem hospeda) |
+| `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` (nome), `host` (`true` se foi quem hospeda), `surroundings` (o entorno de quem falou; ver `docs/DOT_MINECRAFT.md`) |
 | `action.result` | ao terminar cada ação | `request_id`, `dot` (quem pediu: `local`, `principal` ou `cta_...`), `type`, `ok`, `result` ou `error`+`message` |
 
 Cada entrada gera um `session_id` novo, mesmo quando o mesmo save é reaberto. Mensagens de voz e

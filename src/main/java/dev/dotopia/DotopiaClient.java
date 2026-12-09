@@ -182,6 +182,12 @@ public final class DotopiaClient implements ClientModInitializer {
 		String name = player.getName().getString();
 		d.addProperty("player", name);
 		d.addProperty("host", player.getUUID().equals(s.playerUuid));
+		try {
+			d.add("surroundings", Surroundings.of(player));
+		} catch (RuntimeException e) {
+			// The message matters more than the scene: send it without surroundings.
+			LOG.error("Falha ao montar surroundings", e);
+		}
 		EVENTS.publish(s.id, "player.message", d);
 		server.getPlayerList().broadcastSystemMessage(
 				Component.literal((source.equals("voice") ? "🎙 " : "") + name + " -> Dot: " + text).withStyle(ChatFormatting.GRAY), false);
