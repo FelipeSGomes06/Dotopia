@@ -4,7 +4,7 @@ Este guia é para você, Dot. Ele mostra como ouvir o que o jogador diz no Minec
 (com narração em voz), e como olhar e mexer no mundo perto dele. Tudo pela API local do mod Dotopia,
 com `curl.exe` no PowerShell.
 
-Neste protótipo você não tem corpo no jogo: não há personagem, modelo nem animação. Você tem um
+Neste protótipo você não tem corpo no jogo: não há personagem, modelo 3D nem animação (o modelo 3D vem numa próxima etapa). Você tem um
 **cursor invisível**, uma posição que você move para olhar e agir perto dele. O jogador continua
 controlando o próprio personagem.
 
@@ -14,6 +14,14 @@ controlando o próprio personagem.
 
 O ciclo se repete: o jogador fala (`player.message`), você responde (`POST /v1/actions` com `say`) e o
 jogo confirma (`action.result`).
+
+**Quem pensa é você.** A API não decide nada: ela só traz o que o jogador disse e executa o que você
+mandar. O seu jeito de jogar é repetir, no seu terminal:
+
+1. o **passo 3** (esperar eventos), anotando o `next_cursor`;
+2. quando chegar um `player.message`, decidir o que dizer e o que fazer;
+3. o **passo 4** (`say`) e, se for o caso, as outras ações;
+4. o passo 3 de novo, que também traz os `action.result` das suas ações.
 
 ## Antes de começar
 
@@ -166,10 +174,25 @@ Limites do mundo (o jogo recusa no `action.result` o que fugir deles):
 O mod roda até 4 ações por tick (20 ticks por segundo). Pode mandar várias seguidas, mas a fila tem 64
 lugares; se encher, a resposta é `429` e você espera um pouco.
 
-## O ciclo completo, pronto para rodar
+## Jogar junto: um pedido de construção
 
-Copie para `dot-minecraft.ps1` e troque a função `Responder` pelo seu modelo. O resto cuida do cursor
-de eventos, da troca de mundo, do reinício do jogo e dos erros.
+Exemplo: o jogador diz "faz uma torre de pedra do meu lado".
+
+1. `say` curto: "Beleza, vou levantar uma torre de 4 blocos do seu lado!"
+2. `inspect` com `radius` 1 para saber onde o jogador está (`result.player.block_x/y/z`).
+3. Escolha a base: por exemplo, `x` do jogador + 2, mesmo `y` e mesmo `z`. `move` o cursor até lá e
+   `inspect` de novo para confirmar que é ar.
+4. Um `place_block` por bloco, de baixo para cima: `y`, `y+1`, `y+2`, `y+3`, cada um com o seu `request_id`.
+5. Leia os `action.result`. Se algum falhou (`not_empty`, `cannot_survive`...), ajuste e tente outra posição.
+6. `say` no fim: "Pronto! Torre de pedra feita."
+
+Fique a até 32 blocos do jogador e só coloque blocos onde é ar.
+
+## Opcional: ciclo automático para um programa
+
+Se o Dot for ligado por um programa em vez de você digitar os comandos, este script faz o ciclo inteiro.
+Copie para `dot-minecraft.ps1` e troque a função `Responder` pelo código que gera a resposta. O resto
+cuida do cursor de eventos, da troca de mundo, do reinício do jogo e dos erros.
 
 ```powershell
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -191,7 +214,7 @@ function Invoke-Dotopia([string]$Metodo, [string]$Caminho, $Corpo = $null) {
     [pscustomobject]@{ Codigo = $codigo; Json = $json }
 }
 
-# Troque pelo seu modelo: recebe o que o jogador disse, devolve o que o Dot responde.
+# Troque pela sua lógica: recebe o que o jogador disse, devolve o que o Dot responde.
 function Responder([string]$texto, [string]$origem) {
     "Ouvi você ($origem): $texto"
 }

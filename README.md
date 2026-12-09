@@ -3,7 +3,7 @@
 Mod **client-side** para **Minecraft Java 26.4** (Fabric) que expõe uma **API REST local** para um agente
 externo — o Dot — conversar com o jogador por texto e voz e consultar/editar o mundo single-player.
 
-Neste protótipo o Dot é só uma identidade lógica: não há entidade, NPC, modelo, textura ou animação.
+Neste protótipo o Dot é só uma identidade lógica: não há entidade, NPC, modelo 3D, textura ou animação (o modelo 3D é a próxima etapa).
 O agente controla um **cursor invisível** (posição para a API, sem caminhada) e age perto dele.
 O jogador continua controlando o próprio personagem. MCP, conta do Dot, modelos de linguagem e nuvem
 ficam fora desta entrega.
