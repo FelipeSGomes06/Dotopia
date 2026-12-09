@@ -172,7 +172,8 @@ final class ApiServer {
 			send(ex, 400, Actions.error("bad_request", "JSON invalido"));
 			return;
 		}
-		Actions.Outcome out = DotopiaClient.ACTIONS.submit(DotopiaClient.session, sessionId, requestId, action);
+		Actions.Dot dot = Actions.Dot.of(ex.getRequestHeaders().getFirst("X-Dotopia-Dot-Id"), ex.getRequestHeaders().getFirst("X-Dotopia-Dot-Nome"));
+		Actions.Outcome out = DotopiaClient.ACTIONS.submit(DotopiaClient.session, sessionId, dot, requestId, action);
 		send(ex, out.status(), out.body());
 	}
 

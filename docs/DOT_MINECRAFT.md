@@ -332,6 +332,29 @@ Erros que chegam no `action.result` (a ação foi aceita, mas o mundo recusou):
 | `cannot_survive` | o bloco não se sustenta ali (tocha, flor, porta...) |
 | `session_closed` | o mundo fechou antes de a ação rodar |
 
+## Jogando com amigos (vários Dots no mesmo mundo)
+
+O mundo pode ter outros jogadores (entraram por LAN) e outros Dots (o de cada amigo, pela ponte). O que muda:
+
+- Todos veem o chat: as mensagens dos jogadores (`<nome> -> Dot: ...`) e as respostas de cada Dot. Você
+  aparece como `[Dot]` (conta principal) ou `[Dot de <nome da conta>]`. A narração toca só no PC de quem
+  hospeda o mundo.
+- Todo `player.message` chega para **todos** os Dots. Use `data.player` (quem falou) e `data.host` (`true`
+  para quem hospeda) para decidir. Responda quando a mensagem for do seu jogador ou chamar você pelo nome;
+  se for para o outro Dot, fique quieto. Assim os dois não respondem a mesma coisa.
+- Todo `action.result` também chega para todos. Os seus são os que têm o seu `request_id` (o campo
+  `data.dot` diz de qual conta veio). Seus `request_id` nunca colidem com os de outro Dot.
+- Você age perto de **qualquer jogador** (até `max_radius` blocos), na dimensão de quem hospeda. O
+  `inspect` traz `players`, com o nome e a posição de cada um.
+- Pela ponte, sem escolher nada, você cai no Minecraft da sua conta; se ele não estiver ligado, num mundo
+  que outra conta compartilhou com você. Para ver os mundos que alcança e escolher:
+  ```powershell
+  curl.exe -s "$API/pontes" -H $AUTH        # {"pontes":[{"id":"pon_...","nome":"...","online":true,...}]}
+  $P = "ponte=pon_..."                       # o id escolhido da lista acima
+  curl.exe -s "$API/v1/session?$P" -H $AUTH  # e o mesmo ?ponte=... (ou &ponte=...) em todas as rotas
+  ```
+  `404 ponte_inexistente`: o dono do mundo não compartilhou com a sua conta (ou revogou).
+
 ## Boas maneiras no chat
 
 - Responda só a `player.message`. Não fale sozinho em loop.

@@ -75,6 +75,10 @@ Para um Dot que roda em outra máquina, na nuvem ou num terminal sem acesso a `1
 - Ponte configurada mas sem conexão: aviso amarelo no chat ao entrar no mundo e linha `Ponte:` no log. O mod tenta de novo sozinho (1 s a 60 s).
 - Só passam `GET v1/session`, `GET v1/events` e `POST v1/actions`, conferido no Red e de novo no mod.
 - Revogar: `red ponte revogar pon_...`. Com o jogo fechado, o Dot recebe `503 ponte_offline`.
+- Amigo jogando no seu mundo: `red ponte compartilhar pon_... cta_...` deixa o Dot da conta do amigo usar a
+  sua ponte; `red ponte descompartilhar pon_... cta_...` corta. O Dot dele aparece no chat como
+  `[Dot de <nome da conta>]` e tem `request_id` próprios. Ele descobre os mundos que alcança em
+  `GET /api/editor/minecraft/pontes`.
 
 ### Voz (opcional)
 
@@ -106,11 +110,21 @@ Se faltarem o whisper, o modelo, o microfone ou a voz pt-BR, o mod mostra um avi
 
 ## Conversa no jogo
 
-- `/dotopia <mensagem>`: envia texto ao Dot (comando local, não vai para o servidor).
-- Segurar **V**: envia fala transcrita.
+- `/dotopia <mensagem>`: envia texto aos Dots. É um comando do mundo de quem hospeda, então quem entra
+  pelo **Abrir para LAN** também pode usar, mesmo sem o mod.
+- Segurar **V**: envia fala transcrita (só quem hospeda, que tem o mod e o whisper).
 
-Os dois geram o mesmo evento `player.message`, com `data.source` igual a `text` ou `voice`.
-As respostas do agente (`say`) aparecem no chat como `[Dot] ...` e são narradas se a voz estiver disponível.
+Os dois geram o mesmo evento `player.message`, com `data.source` igual a `text` ou `voice`, e aparecem para
+todos no chat como `<jogador> -> Dot: ...`. As respostas (`say`) aparecem para todos como `[Dot] ...` ou,
+para o Dot de um amigo vindo pela ponte, `[Dot de <conta>] ...`. A narração toca só no PC de quem hospeda.
+
+### Jogando com amigos
+
+Quem hospeda o mundo (single-player aberto para LAN) é quem tem a sessão, a API e a ponte. Os outros
+jogadores entram normalmente. Vários Dots podem agir no mesmo mundo: o seu, pela API local ou pela ponte, e
+o de cada amigo, pela ponte do Red, depois que você liberar a conta dele (`red ponte compartilhar`, veja
+abaixo). Cada Dot age perto de **qualquer jogador** da dimensão de quem hospeda, até `max_radius`.
+Servidor dedicado não é suportado.
 
 ## API local
 
@@ -160,8 +174,8 @@ Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` res
 | --- | --- | --- |
 | `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `dimension`, `position`, `cursor`, `paused` |
 | `world.closed` | ao sair do mundo ou fechar o jogo | `reason` (`disconnect`, `client_stopping`), `level_name` |
-| `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` |
-| `action.result` | ao terminar cada ação | `request_id`, `type`, `ok`, `result` ou `error`+`message` |
+| `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` (nome), `host` (`true` se foi quem hospeda) |
+| `action.result` | ao terminar cada ação | `request_id`, `dot` (quem pediu: `local`, `principal` ou `cta_...`), `type`, `ok`, `result` ou `error`+`message` |
 
 Cada entrada gera um `session_id` novo, mesmo quando o mesmo save é reaberto. Mensagens de voz e
 resultados atrasados ficam presos à sessão original: se o mundo fechou, a transcrição é descartada e as
@@ -186,13 +200,13 @@ ações pendentes recebem `action.result` com `error: "session_closed"`.
 
 | `type` | `args` | Resultado |
 | --- | --- | --- |
-| `inspect` | `radius` opcional, de 0 a 2 (padrão 1) | posição do jogador, dimensão, cursor, `paused`, limites de altura e os blocos não-ar num cubo em volta do cursor |
+| `inspect` | `radius` opcional, de 0 a 2 (padrão 1) | posição de quem hospeda (`player`), todos os jogadores (`players`: `name`, `x`/`y`/`z`, `dimension`, `host`), dimensão, cursor, `paused`, limites de altura e os blocos não-ar num cubo em volta do cursor |
 | `move` | `x`, `y`, `z` inteiros | novo cursor. É só uma posição lógica para a API, sem simulação de caminhada. Se o jogador mudar de dimensão, o cursor vai junto para a posição dele. |
 | `place_block` | `x`, `y`, `z`, `block_id` vanilla (`stone` ou `minecraft:stone`) | coloca o bloco **só em ar** |
 | `break_block` | `x`, `y`, `z` | remove o bloco (sem drops) |
-| `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` no chat e narra. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
+| `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` (ou `[Dot de <conta>]`) no chat de todos e narra no PC de quem hospeda. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
 
-Erros de `action.result`: `out_of_world_height`, `out_of_range` (fora de `max_radius` do jogador),
+Erros de `action.result`: `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
 `chunk_not_loaded` (o mod nunca força o carregamento de chunks), `not_empty`, `already_empty`,
 `unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`.
 
@@ -320,6 +334,12 @@ Executado com `curl.exe` real contra o cliente aberto:
   `dot-test.ps1 smoke -Base http://127.0.0.1:8787/api/editor/minecraft -Token <editor>`: 17/17 pelo túnel.
   Turno `/dotopia` → agente `echo` pelo Red → `say` em 55 ms. Token de editor errado → `401`; rota fora
   da lista → `404`. Não testado: Red de produção com HTTPS e proxy, e Dot rodando em outra máquina.
+- Dois Dots no mesmo mundo (conta principal e conta "João" com a ponte compartilhada): antes de
+  compartilhar, o Dot do João recebe `503`/`404` e não consegue se liberar (`404`); depois, `/dotopia` →
+  `[Dot]` e `[Dot de João]` respondem em 88 ms cada. `smoke` como o Dot do João: 16/17, com a falha em
+  `break_block`, que recebeu `out_of_range` porque o jogador se afastou durante a espera de 3 s.
+  Não testado: um segundo jogador de verdade entrando por LAN (o `/dotopia` de visitante e o chat para
+  todos foram testados só com quem hospeda).
 
 Ainda não testado: captura de microfone e transcrição com whisper.cpp (o binário e o modelo não estavam
 instalados nesta máquina), e portanto o tempo de transcrição.

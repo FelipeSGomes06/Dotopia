@@ -4,22 +4,25 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.Commands;
+// 26.x server commands only accept Minecraft's serializable argument wrappers, not raw Brigadier types.
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,15 +73,17 @@ public final class DotopiaClient implements ClientModInitializer {
 		KeyMapping pushToTalk = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.dotopia.push_to_talk", InputConstants.KEY_V, category));
 		voice = new VoiceInput(CONFIG.voice, pushToTalk);
 
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> dispatcher.register(
-				ClientCommands.literal("dotopia").then(ClientCommands.argument("mensagem", StringArgumentType.greedyString())
+		// A server command on the host's integrated server, so LAN visitors (even without the mod) can talk to the Dot.
+		CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(
+				Commands.literal("dotopia").then(Commands.argument("mensagem", StringArgument.greedyString())
 						.executes(c -> {
+							ServerPlayer p = c.getSource().getPlayer();
 							Session s = session;
-							if (s == null) {
-								c.getSource().sendError(Component.literal("Dotopia: so funciona em um mundo single-player."));
+							if (p == null || s == null || c.getSource().getServer() != Minecraft.getInstance().getSingleplayerServer()) {
+								c.getSource().sendFailure(Component.literal("Dotopia: o Dot ainda nao esta pronto neste mundo."));
 								return 0;
 							}
-							return playerMessage(s, "text", StringArgumentType.getString(c, "mensagem")) ? 1 : 0;
+							return playerMessage(c.getSource().getServer(), s, p, "text", StringArgument.getString(c, "mensagem")) ? 1 : 0;
 						}))));
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> openSession(mc));
@@ -149,10 +154,22 @@ public final class DotopiaClient implements ClientModInitializer {
 		voice.clientTick(mc);
 	}
 
-	/** Typed (/dotopia) and transcribed text share one event. Dropped if its session has ended. Client thread. */
-	static boolean playerMessage(Session s, String source, String raw) {
-		Minecraft mc = Minecraft.getInstance();
-		if (s != session || !s.active || mc.player == null) return false;
+	/** Client thread: the host's transcribed speech goes through the same server-side path as /dotopia. */
+	static void voiceMessage(Session s, String text) {
+		IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+		if (server == null) return;
+		server.execute(() -> {
+			ServerPlayer p = server.getPlayerList().getPlayer(s.playerUuid);
+			if (p != null) playerMessage(server, s, p, "voice", text);
+		});
+	}
+
+	/**
+	 * Server thread. Typed (/dotopia, from any player in the world) and transcribed text share one event,
+	 * echoed to everyone. Dropped if its session has ended.
+	 */
+	static boolean playerMessage(MinecraftServer server, Session s, ServerPlayer player, String source, String raw) {
+		if (s != session || !s.active) return false;
 		String text;
 		try {
 			text = Action.cleanText(raw.length() > Action.MAX_TEXT ? raw.substring(0, Action.MAX_TEXT) : raw);
@@ -162,20 +179,17 @@ public final class DotopiaClient implements ClientModInitializer {
 		JsonObject d = new JsonObject();
 		d.addProperty("source", source);
 		d.addProperty("text", text);
-		d.addProperty("player", mc.player.getName().getString());
+		String name = player.getName().getString();
+		d.addProperty("player", name);
+		d.addProperty("host", player.getUUID().equals(s.playerUuid));
 		EVENTS.publish(s.id, "player.message", d);
-		mc.player.sendSystemMessage(Component.literal((source.equals("voice") ? "🎙 Voce -> Dot: " : "Voce -> Dot: ") + text).withStyle(ChatFormatting.GRAY));
+		server.getPlayerList().broadcastSystemMessage(
+				Component.literal((source.equals("voice") ? "🎙 " : "") + name + " -> Dot: " + text).withStyle(ChatFormatting.GRAY), false);
 		return true;
 	}
 
-	/** Client thread: show the line first, then try TTS; an audio failure never hides the reply. */
+	/** Client thread: the server already showed the line to everyone; TTS plays only on this PC. */
 	static void say(Actions.Pending a, String text) {
-		Minecraft mc = Minecraft.getInstance();
-		if (a.session() != session || mc.player == null) {
-			publishResult(a, null, "session_closed", "a sessao desta acao foi encerrada");
-			return;
-		}
-		mc.player.sendSystemMessage(WorldOps.dotLine(text));
 		JsonObject r = new JsonObject();
 		r.addProperty("displayed", true);
 		r.addProperty("tts", speech.speak(text));
@@ -185,6 +199,7 @@ public final class DotopiaClient implements ClientModInitializer {
 	static void publishResult(Actions.Pending a, JsonObject result, String error, String message) {
 		JsonObject d = new JsonObject();
 		d.addProperty("request_id", a.requestId());
+		d.addProperty("dot", a.dot().id());
 		d.addProperty("type", a.action().type());
 		d.addProperty("ok", error == null);
 		if (error == null) d.add("result", result);

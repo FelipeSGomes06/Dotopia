@@ -65,25 +65,38 @@ class CoreLogicTest {
 		Actions actions = new Actions(2);
 		Session s = session();
 		Action say = new Action.Say("oi");
-		assertEquals(202, actions.submit(s, s.id, "r1", say).status());
-		Actions.Outcome again = actions.submit(s, s.id, "r1", new Action.Say("oi"));
+		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "r1", say).status());
+		Actions.Outcome again = actions.submit(s, s.id, Actions.Dot.LOCAL, "r1", new Action.Say("oi"));
 		assertEquals(202, again.status());
 		assertEquals("r1", again.body().get("request_id").getAsString());
 		assertEquals(1, actions.drain().size(), "duplicate must not enqueue twice");
-		assertEquals(409, actions.submit(s, s.id, "r1", new Action.Say("outra")).status());
-		assertEquals(409, actions.submit(s, "sessao-velha", "r2", say).status());
+		assertEquals(409, actions.submit(s, s.id, Actions.Dot.LOCAL, "r1", new Action.Say("outra")).status());
+		assertEquals(409, actions.submit(s, "sessao-velha", Actions.Dot.LOCAL, "r2", say).status());
 		s.active = false;
-		assertEquals(409, actions.submit(s, s.id, "r3", say).status());
+		assertEquals(409, actions.submit(s, s.id, Actions.Dot.LOCAL, "r3", say).status());
+	}
+
+	@Test
+	void twoDotsHaveSeparateRequestIds() {
+		Actions actions = new Actions(4);
+		Session s = session();
+		Actions.Dot amigo = Actions.Dot.of("cta_0123456789abcdef", "Dot%20de%20Jo%C3%A3o");
+		assertEquals("Dot de João", amigo.name());
+		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "r1", new Action.Say("oi")).status());
+		assertEquals(202, actions.submit(s, s.id, amigo, "r1", new Action.Say("outra")).status(), "same request_id from another Dot is not a conflict");
+		assertEquals(2, actions.drain().size());
+		assertEquals(Actions.Dot.LOCAL, Actions.Dot.of("../x", "y"), "invalid id falls back to the local Dot");
+		assertEquals("Dot", Actions.Dot.of("principal", "%C2%A7c%0A").name(), "control and color codes only = default name");
 	}
 
 	@Test
 	void fullQueueIsRejectedWithoutRemembering() {
 		Actions actions = new Actions(1);
 		Session s = session();
-		assertEquals(202, actions.submit(s, s.id, "a", new Action.Inspect(0)).status());
-		assertEquals(429, actions.submit(s, s.id, "b", new Action.Inspect(0)).status());
+		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "a", new Action.Inspect(0)).status());
+		assertEquals(429, actions.submit(s, s.id, Actions.Dot.LOCAL, "b", new Action.Inspect(0)).status());
 		actions.drain();
-		assertEquals(202, actions.submit(s, s.id, "b", new Action.Inspect(0)).status());
+		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "b", new Action.Inspect(0)).status());
 	}
 
 	@Test

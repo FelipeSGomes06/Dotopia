@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -126,6 +127,12 @@ final class Bridge {
 			} else {
 				HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + config.port + "/" + path + (query.isEmpty() ? "" : "?" + query)))
 						.header("Authorization", "Bearer " + config.token).timeout(TIMEOUT);
+				// Which Dot (Red account) sent it, so the chat names it and its request_ids stay its own.
+				if (p.has("dot") && p.get("dot").isJsonObject()) {
+					JsonObject dot = p.getAsJsonObject("dot");
+					b.header("X-Dotopia-Dot-Id", dot.get("id").getAsString())
+							.header("X-Dotopia-Dot-Nome", URLEncoder.encode(dot.get("nome").getAsString(), StandardCharsets.UTF_8));
+				}
 				if (method.equals("POST")) {
 					JsonElement c = p.get("corpo");
 					b.header("Content-Type", "application/json; charset=utf-8")

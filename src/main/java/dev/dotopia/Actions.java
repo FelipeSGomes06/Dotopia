@@ -2,13 +2,32 @@ package dev.dotopia;
 
 import com.google.gson.JsonObject;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 
 /** Bounded action queue with per-session request_id idempotency. No Minecraft types here. */
 public final class Actions {
-	public record Pending(Session session, String requestId, Action action) {}
+	public record Pending(Session session, Dot dot, String requestId, Action action) {}
+
+	/** Which Dot sent an action. Several can share one world (the host's and a friend's, via the Red bridge). */
+	public record Dot(String id, String name) {
+		public static final Dot LOCAL = new Dot("local", "Dot");
+
+		/** From the bridge headers: account id and URL-encoded display name. Missing or invalid id = the local Dot. */
+		public static Dot of(String id, String encodedName) {
+			if (id == null || !id.matches("[A-Za-z0-9_-]{1,64}")) return LOCAL;
+			String name;
+			try {
+				name = Action.cleanText(URLDecoder.decode(encodedName == null ? "" : encodedName, StandardCharsets.UTF_8));
+			} catch (IllegalArgumentException e) {
+				name = "Dot";
+			}
+			return new Dot(id, name.length() > 40 ? name.substring(0, 40) : name);
+		}
+	}
 
 	public record Outcome(int status, JsonObject body) {}
 
@@ -18,21 +37,23 @@ public final class Actions {
 		queue = new ArrayBlockingQueue<>(capacity);
 	}
 
-	public Outcome submit(Session current, String sessionId, String requestId, Action action) {
+	public Outcome submit(Session current, String sessionId, Dot dot, String requestId, Action action) {
 		if (current == null || !current.active || !current.id.equals(sessionId)) {
 			JsonObject b = error("stale_session", "session_id nao corresponde a sessao ativa");
 			b.addProperty("current_session_id", current != null && current.active ? current.id : null);
 			return new Outcome(409, b);
 		}
 		String fingerprint = action.toString();
+		// Each Dot has its own request_id space, so two Dots never collide.
+		String key = dot.id() + "|" + requestId;
 		synchronized (current) {
-			Session.Accepted prev = current.accepted.get(requestId);
+			Session.Accepted prev = current.accepted.get(key);
 			if (prev != null) {
 				return prev.fingerprint().equals(fingerprint)
 						? new Outcome(202, prev.body().deepCopy())
 						: new Outcome(409, error("request_id_conflict", "request_id ja usado com outro conteudo nesta sessao"));
 			}
-			if (!queue.offer(new Pending(current, requestId, action)))
+			if (!queue.offer(new Pending(current, dot, requestId, action)))
 				return new Outcome(429, error("queue_full", "fila de acoes cheia, tente de novo"));
 			boolean paused = current.snapshot.paused();
 			JsonObject body = new JsonObject();
@@ -42,7 +63,7 @@ public final class Actions {
 			body.addProperty("type", action.type());
 			body.addProperty("paused", paused);
 			if (paused) body.addProperty("note", "jogo pausado: a acao roda no proximo tick do servidor integrado");
-			current.accepted.put(requestId, new Session.Accepted(fingerprint, body));
+			current.accepted.put(key, new Session.Accepted(fingerprint, body));
 			return new Outcome(202, body.deepCopy());
 		}
 	}

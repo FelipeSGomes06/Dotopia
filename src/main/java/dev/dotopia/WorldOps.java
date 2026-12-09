@@ -62,7 +62,8 @@ final class WorldOps {
 				continue;
 			}
 			if (a.action() instanceof Action.Say say) {
-				// Chat and TTS belong to the client thread; the result is published once it is shown.
+				// Everyone in the world sees the line; TTS belongs to the host's client thread, which publishes the result.
+				server.getPlayerList().broadcastSystemMessage(dotLine(a.dot().name(), say.text()), false);
 				Minecraft.getInstance().execute(() -> DotopiaClient.say(a, say.text()));
 				continue;
 			}
@@ -81,7 +82,7 @@ final class WorldOps {
 		return switch (action) {
 			case Action.Inspect in -> inspect(level, player, s, in.radius());
 			case Action.Move m -> {
-				BlockPos pos = target(level, player, m.x(), m.y(), m.z());
+				BlockPos pos = target(level, m.x(), m.y(), m.z());
 				s.moveCursor(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
 				JsonObject r = new JsonObject();
 				r.add("cursor", s.cursorJson());
@@ -89,7 +90,7 @@ final class WorldOps {
 				yield r;
 			}
 			case Action.PlaceBlock p -> {
-				BlockPos pos = target(level, player, p.x(), p.y(), p.z());
+				BlockPos pos = target(level, p.x(), p.y(), p.z());
 				if (!level.getBlockState(pos).isAir()) throw new Reject("not_empty", "o prototipo so coloca blocos em espaco vazio (ar)");
 				Block block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(p.blockId()))
 						.orElseThrow(() -> new Reject("unknown_block", "bloco inexistente: " + p.blockId()));
@@ -102,7 +103,7 @@ final class WorldOps {
 				yield r;
 			}
 			case Action.BreakBlock b -> {
-				BlockPos pos = target(level, player, b.x(), b.y(), b.z());
+				BlockPos pos = target(level, b.x(), b.y(), b.z());
 				BlockState state = level.getBlockState(pos);
 				if (state.isAir()) throw new Reject("already_empty", "nao ha bloco nessa posicao");
 				String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
@@ -123,14 +124,14 @@ final class WorldOps {
 				|| state.getDestroySpeed(level, pos) < 0 || block instanceof LiquidBlock || block instanceof BaseFireBlock;
 	}
 
-	/** Shared bounds checks: build height, radius around the player, already-loaded chunk (never force-loads). */
-	private static BlockPos target(ServerLevel level, ServerPlayer player, int x, int y, int z) {
+	/** Shared bounds checks: build height, radius around any player in this dimension, already-loaded chunk (never force-loads). */
+	private static BlockPos target(ServerLevel level, int x, int y, int z) {
 		BlockPos pos = new BlockPos(x, y, z);
 		if (level.isOutsideBuildHeight(y))
 			throw new Reject("out_of_world_height", "y fora da altura do mundo (" + level.getMinY() + ".." + level.getMaxY() + ")");
 		int r = DotopiaClient.CONFIG.max_radius;
-		if (player.position().distanceToSqr(x + 0.5, y + 0.5, z + 0.5) > (double) r * r)
-			throw new Reject("out_of_range", "alvo a mais de " + r + " blocos do jogador");
+		if (level.players().stream().noneMatch(pl -> pl.position().distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= (double) r * r))
+			throw new Reject("out_of_range", "alvo a mais de " + r + " blocos de qualquer jogador nesta dimensao");
 		if (!level.isLoaded(pos)) throw new Reject("chunk_not_loaded", "chunk nao carregado");
 		return pos;
 	}
@@ -147,6 +148,15 @@ final class WorldOps {
 		p.addProperty("block_y", bp.getY());
 		p.addProperty("block_z", bp.getZ());
 		r.add("player", p);
+		JsonArray players = new JsonArray();
+		for (ServerPlayer o : level.getServer().getPlayerList().getPlayers()) {
+			JsonObject j = posJson(o.blockPosition());
+			j.addProperty("name", o.getName().getString());
+			j.addProperty("dimension", o.level().dimension().identifier().toString());
+			j.addProperty("host", o == player);
+			players.add(j);
+		}
+		r.add("players", players);
 		r.add("cursor", s.cursorJson());
 		r.addProperty("paused", Minecraft.getInstance().isPaused());
 		r.addProperty("max_radius", DotopiaClient.CONFIG.max_radius);
@@ -183,7 +193,7 @@ final class WorldOps {
 		return o;
 	}
 
-	static Component dotLine(String text) {
-		return Component.literal("[Dot] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
+	static Component dotLine(String name, String text) {
+		return Component.literal("[" + name + "] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE));
 	}
 }

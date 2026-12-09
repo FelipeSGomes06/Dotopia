@@ -126,7 +126,7 @@ final class VoiceInput {
 			if (cancelled) return;
 			mc.execute(() -> {
 				if (text.isEmpty()) mc.gui.hud.setOverlayMessage(Component.literal("Nao entendi o audio").withStyle(ChatFormatting.GRAY), false);
-				else DotopiaClient.playerMessage(s, "voice", text);
+				else DotopiaClient.voiceMessage(s, text);
 			});
 		} catch (Exception e) {
 			if (!cancelled) {
