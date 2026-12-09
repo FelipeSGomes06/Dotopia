@@ -333,7 +333,11 @@ Executado com `curl.exe` real contra o cliente aberto:
 - Ponte com o Red (branch `ponte-minecraft` do Dot_No_Android, servidor local em Docker com `http://127.0.0.1:8787`):
   `dot-test.ps1 smoke -Base http://127.0.0.1:8787/api/editor/minecraft -Token <editor>`: 17/17 pelo túnel.
   Turno `/dotopia` → agente `echo` pelo Red → `say` em 55 ms. Token de editor errado → `401`; rota fora
-  da lista → `404`. Não testado: Red de produção com HTTPS e proxy, e Dot rodando em outra máquina.
+  da lista → `404`.
+- Produção (09/12/2026): Red atualizado na VPS, atrás do proxy HTTPS, com credencial de ponte compartilhada
+  com a conta de um amigo. Minecraft do launcher (perfil Fabric Loader 0.20.1 + 26.4, Fabric API
+  0.169.2+26.4): `Ponte conectada a https://...` no log. Não testado ainda: o Dot (agente) chamando pela
+  internet e um amigo de verdade no mesmo mundo.
 - Dois Dots no mesmo mundo (conta principal e conta "João" com a ponte compartilhada): antes de
   compartilhar, o Dot do João recebe `503`/`404` e não consegue se liberar (`404`); depois, `/dotopia` →
   `[Dot]` e `[Dot de João]` respondem em 88 ms cada. `smoke` como o Dot do João: 16/17, com a falha em
