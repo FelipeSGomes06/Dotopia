@@ -98,6 +98,8 @@ As respostas do agente (`say`) aparecem no chat como `[Dot] ...` e são narradas
 
 ## API local
 
+Guia de integração para o agente, passo a passo e com um ciclo pronto em PowerShell: [docs/DOT_MINECRAFT.md](docs/DOT_MINECRAFT.md).
+
 - Endereço: `http://127.0.0.1:<port>` (só loopback). Fica ativa enquanto o cliente estiver aberto, inclusive entre mundos.
 - Em todas as rotas: cabeçalho `Authorization: Bearer <token>`. Sem ele, a resposta é `401`.
 - JSON em UTF-8. Corpo máximo de 16 KB.
