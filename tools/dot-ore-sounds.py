@@ -24,72 +24,75 @@ def mix(track, source, start, gain=1):
     track[i:i + len(part)] += gain * part
 
 
-def ring(track, start, freq, amplitude, decay, attack=.001, bend=0):
-    t = np.arange(len(track) - round(start * SR)) / SR
-    phase = 2 * np.pi * freq * (t + bend * .012 * (1 - np.exp(-t / .012)))
-    env = (1 - np.exp(-t / attack)) * np.exp(-t / decay)
-    mix(track, env * np.sin(phase), start, amplitude)
-
-
-def grain(track, start, low, high, amplitude, decay):
+def grain(track, start, low, high, amplitude, decay, attack=.0008):
     t = np.arange(round(8 * decay * SR)) / SR
     filt = signal.butter(2, (low, high), fs=SR, btype='bandpass', output='sos')
     noise = signal.sosfilt(filt, RNG.standard_normal(len(t)))
-    mix(track, noise / noise.std() * np.exp(-t / decay), start, amplitude)
+    envelope = (1 - np.exp(-t / attack)) * np.exp(-t / decay)
+    mix(track, noise / noise.std() * envelope, start, amplitude)
 
 
-def glass(track, start, freq, amplitude, decay):
-    # Slightly detuned pairs beat slowly like two coupled crystal facets.
-    for ratio, gain, tail in [(1, .70, 1), (1.0038, .30, .85), (2.012, .28, .56),
-                              (2.714, .11, .27), (4.09, .08, .21), (5.43, .032, .16)]:
-        ring(track, start, freq * ratio, amplitude * gain, decay * tail, .0018, .007)
+def facet(track, start, freq, amplitude, decay, attack):
+    # Several nearby modes of a small piece of glass, excited together.
+    for ratio, weight, life in [(1, .61, 1), (1.004, .39, .76), (.990, .21, .44),
+                                (1.51, .09, .52), (2.38, .13, .34), (3.21, .055, .25)]:
+        onset = start + RNG.uniform(0, .0025)
+        t = np.arange(round(7 * life * decay * SR)) / SR
+        f = freq * ratio * RNG.uniform(.997, 1.003)
+        wave = np.sin(2 * np.pi * f * t + RNG.uniform(0, 2 * np.pi))
+        env = (1 - np.exp(-t / attack)) * np.exp(-t / (decay * life))
+        mix(track, wave * env, onset, amplitude * weight)
+
+
+def reflect(y, amount, decay):
+    # A short diffuse tail ties the little impacts together.
+    t = np.arange(round(6 * decay * SR)) / SR
+    ir = RNG.standard_normal(len(t)) * np.exp(-t / decay)
+    ir = signal.sosfilt(signal.butter(2, 3400, fs=SR, output='sos'), ir)
+    mix(y, signal.fftconvolve(y, ir / np.linalg.norm(ir)), .015, amount)
+    return signal.sosfilt(signal.butter(2, (75, 6950), fs=SR, btype='bandpass', output='sos'), y)
 
 
 def impact(index, breaking):
-    y = blank(.64 if breaking else .28)
-    f = (1320, 1481, 1661, 1975)[index]
-    grain(y, 0, 1700, 9800, .26, .006)
-    grain(y, .002, 250, 1360, .29, .019)
-    grain(y, .004, 95, 340, .22, .024)
-    grain(y, .009, 3000, 7400, .075, .022)
-    ring(y, .001, 145 + 7 * index, .54, .018, bend=.76)
-    glass(y, .002, f, .14 if breaking else .19, .064)
-    ring(y, .002, 2.43 * f, .10, .022)
-    for _ in range(4):
-        at = RNG.uniform(.002, .038)
-        grain(y, at, 630, 5400, .14, .003)
-        ring(y, at, RNG.uniform(2300, 5000), .08, .011)
+    y = blank(.78 if breaking else .37)
+    # A rough stone contact with a few independent chips, without a pitch sweep.
+    grain(y, 0, 1420, 7000, .24, .006)
+    grain(y, .001, 340, 1820, .19, .014)
+    grain(y, .002, 102, 325, .20, .018, .0018)
+    grain(y, .007, 1260, 5500, .089, .026)
+    grain(y, .016, 420, 1450, .049, .037, .006)
+    facet(y, .003, (1360, 1520, 1420, 1620)[index], .17, .067, .0019)
+    for _ in range(8):
+        at = RNG.uniform(.002, .081)
+        f = RNG.uniform(860, 3350)
+        grain(y, at, f * .65, f * 1.45, .13 * np.exp(-at * 17), .005)
     if breaking:
-        ring(y, .006, 95, .49, .032, bend=.6)
-        grain(y, .011, 160, 1600, .18, .028)
-        for _ in range(25):
-            at = .006 + RNG.exponential(.065)
-            grain(y, at, 1300, 7800, .15 * np.exp(-at * 7), .005)
-            glass(y, at, RNG.uniform(1880, 4200), .14 * np.exp(-at * 7), .044)
-        for i in range(8):
-            at = .085 + .027 * i + RNG.uniform(0, .024)
-            ring(y, at, RNG.uniform(2650, 6300), .07 * .83 ** i, .035)
-    return np.tanh(y * .95)
+        grain(y, .012, 125, 800, .147, .030, .003)
+        grain(y, .027, 520, 4200, .054, .069, .008)
+        for _ in range(30):
+            at = .006 + RNG.exponential(.07)
+            f = RNG.uniform(1400, 4320)
+            grain(y, at, f * .38, f * 1.58, .136 * np.exp(-at * 8), .007)
+            facet(y, at, f, .095 * np.exp(-at * 7), .038, .0015)
+        for _ in range(9):
+            at = RNG.uniform(.085, .32)
+            grain(y, at, 890, 4300, .045 * np.exp(-at * 5), .007)
+            facet(y, at, RNG.uniform(2350, 3950), .072 * np.exp(-at * 5), .062, .002)
+    return reflect(y, .23, .063)
 
 
 def flourish(index):
     y = blank(1.55)
-    # The note spacing leaves room for the stone fracture.
-    timing = (.068, .169, .294) if index == 0 else (.075, .152, .252)
-    for at, f, a, decay in zip(timing, (659.26, 987.77, 1318.51), (.62, .49, .39), (.224, .209, .24)):
-        glass(y, at, f, a, decay)
-        ring(y, at, f / 2, a * .4, .15, .009, .075)
-        grain(y, at, 2500, 6700, .022, .016)
-    for i in range(7):
-        at = .22 + i * .048 + RNG.uniform(0, .02)
-        f = RNG.choice([1661, 1975, 2637, 2960]) * RNG.uniform(.995, 1.005)
-        ring(y, at, f, .13 * (.88 ** i), .093, .005)
-    # Short diffuse reflections, summed in mono for in-world positioning.
-    t = np.arange(round(.63 * SR)) / SR
-    ir = RNG.normal(size=t.shape) * np.exp(-t / .125)
-    ir = signal.sosfilt(signal.butter(2, 4500, fs=SR, output='sos'), ir)
-    mix(y, signal.fftconvolve(y, ir / np.linalg.norm(ir)), .027, .49)
-    return y
+    # The three pitches emerge from the same fracture, with overlapping attacks.
+    timing = (.049, .124, .216) if index == 0 else (.043, .105, .243)
+    for at, f, a, decay in zip(timing, (659, 988, 1319), (.32, .27, .18), (.16, .213, .225)):
+        facet(y, at, f * RNG.uniform(.994, 1.006), a, decay, .018)
+        grain(y, at, f * .83, f * 1.21, a * .21, .079, .014)
+    for _ in range(14):
+        at = RNG.uniform(.042, .43)
+        f = RNG.choice([1661, 1975, 2637, 2960]) * RNG.uniform(.986, 1.014)
+        facet(y, at, f, .075 * np.exp(-at * 4), RNG.uniform(.042, .10), .008)
+    return reflect(y, .36, .132)
 
 
 def render(name, y, peak):
@@ -107,9 +110,9 @@ def render(name, y, peak):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    hits = [render(f'hit{i+1}', impact(i, False), .46) for i in range(4)]
-    breaks = [render(f'break{i+1}', impact(i, True), .45) for i in range(3)]
-    chimes = [render(f'harvest{i+1}', flourish(i), .18) for i in range(2)]
+    hits = [render(f'hit{i+1}', impact(i, False), .395) for i in range(4)]
+    breaks = [render(f'break{i+1}', impact(i, True), .365) for i in range(3)]
+    chimes = [render(f'harvest{i+1}', flourish(i), .087) for i in range(2)]
     # sounds.json compensates for Minecraft's 0.5x hit and 0.8x break pitch.
     preview = blank(4.65)
     for cycle, order in enumerate([(3, 3, 1, 2), (2, 3, 0, 1)]):

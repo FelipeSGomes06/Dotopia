@@ -20,9 +20,11 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 
 ## Som do Dot Ore
 
-[Ouvir a prévia de duas minerações](Dot-Ore.wav)
+[Ouvir a prévia de duas minerações](Dot-Ore.wav) · [Comparar a versão anterior com a nova](Dot-Ore-comparacao.wav)
 
-O som de mineração usa nove gravações sintetizadas para o Dot Ore. Há quatro variações de impacto, três de fratura e duas da sequência de coleta. Os golpes misturam ruído filtrado de pedra e ressonâncias agudas. Pequenos estalos se espalham na quebra. A coleta acrescenta três notas ascendentes (Mi, Si, Mi) com um eco curto. Colocação, passos e queda continuam usando os sons de ametista do jogo.
+Na comparação, as duas primeiras minerações são da versão anterior. A nova começa perto de 5 s. Ajustei o volume integrado de ambas para cerca de −22 LUFS nessa demonstração. A prévia usa os mesmos volumes relativos do cliente, sem captar outros sons do computador.
+
+O som de mineração usa nove gravações sintetizadas para o Dot Ore. Há quatro variações de impacto, três de fratura e duas da sequência de coleta. Os golpes misturam o contato da pedra e os estalos de pequenas lascas, sem a variação brusca de tom da primeira versão. Para suavizar a coleta, fiz as três notas (Mi, Si, Mi) se sobreporem com ataques graduais e ressonâncias levemente desafinadas. O som ainda é sintetizado. Colocação, passos e queda continuam usando os sons de ametista do jogo.
 
 Os arquivos OGG Vorbis são mono a 48 kHz para o jogo posicionar cada som na origem. O `sounds.json` compensa os multiplicadores de altura do Minecraft 26.4 para golpe e quebra. A coleta usa o evento de mineração bem-sucedida do servidor integrado. Os três eventos têm legendas em português e inglês. A prévia WAV combina os OGG decodificados em duas sequências, nas proporções de volume verificadas no cliente. O volume geral da prévia foi normalizado.
 
@@ -44,10 +46,10 @@ O teste de integração usa `build/client-tests/game` e a porta 18765. O JAR de 
 
 ## Integração pelo Claude
 
-O pacote externo contém o patch completo com as fontes, recursos e teste opcional, uma captura, a prévia e o JAR para teste. Se a versão inicial do minério já estiver aplicada, use somente o patch incremental `dot-ore-audio.patch` no lugar de `dot-ore.patch`. O launcher local fica somente no clone. O patch foi validado em um índice separado na revisão de origem. Somente o Claude deve aplicar as alterações no projeto original. Na raiz da cópia que ele mantém, pode conferir e aplicar com
+O pacote externo contém o patch completo com as fontes, recursos e teste opcional, uma captura, a prévia e o JAR para teste. Para atualizar a versão inicial do minério sem som próprio, use somente `dot-ore-audio.patch`. Se já estiver com o primeiro áudio personalizado (revisão `9e08a8c`), use somente `suavizar.patch`. O launcher local fica somente no clone. O patch foi validado em um índice separado na revisão de origem. Somente o Claude deve aplicar as alterações no projeto original. Na raiz da cópia que ele mantém, pode conferir e aplicar com
 
 ```powershell
-$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dot-Ore-Audio-2026-12-11\dot-ore.patch"
+$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dot-Ore-Audio-Suave-2026-12-11\dot-ore.patch"
 git apply --check "$patch"
 if ($LASTEXITCODE -eq 0) { git apply "$patch" }
 ```
