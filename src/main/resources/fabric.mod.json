@@ -8,6 +8,7 @@
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": {
+		"main": ["dev.dotopia.Dotopia"],
 		"client": ["dev.dotopia.DotopiaClient"]
 	},
 	"depends": {

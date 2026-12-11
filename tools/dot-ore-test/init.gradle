@@ -1,0 +1,22 @@
+// Opt-in only. Package the test separately from the playable mod.
+rootProject {
+	afterEvaluate {
+		loom.runs.named('client') { runDir 'build/client-tests/game' }
+		sourceSets.test.java.srcDir('tools/dot-ore-test/java')
+		def checks = tasks.register('dotOreTestJar', Jar) {
+			archiveClassifier = 'client-tests'
+			destinationDirectory = layout.buildDirectory.dir('client-tests')
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/DotOreGameTest*.class' }
+			from('tools/dot-ore-test/fabric.mod.json')
+		}
+		tasks.named('runClient') {
+			classpath(checks)
+			systemProperty 'fabric.client.gametest', 'true'
+			def config = project.file('build/client-tests/game/config/dotopia.json')
+			doFirst {
+				config.parentFile.mkdirs()
+				if (!config.exists()) config.text = '{"port":18765,"commands_enabled":false,"voice":{"enabled":false},"tts":{"enabled":false}}'
+			}
+		}
+	}
+}
