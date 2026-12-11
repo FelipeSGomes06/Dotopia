@@ -1,0 +1,47 @@
+{
+  "block.dot_ore.hit": {
+    "subtitle": "subtitles.dotopia.dot_ore.hit",
+    "sounds": [
+      {
+        "name": "dotopia:block/dot_ore/hit1",
+        "pitch": 2
+      },
+      {
+        "name": "dotopia:block/dot_ore/hit2",
+        "pitch": 2
+      },
+      {
+        "name": "dotopia:block/dot_ore/hit3",
+        "pitch": 2
+      },
+      {
+        "name": "dotopia:block/dot_ore/hit4",
+        "pitch": 2
+      }
+    ]
+  },
+  "block.dot_ore.break": {
+    "subtitle": "subtitles.dotopia.dot_ore.break",
+    "sounds": [
+      {
+        "name": "dotopia:block/dot_ore/break1",
+        "pitch": 1.25
+      },
+      {
+        "name": "dotopia:block/dot_ore/break2",
+        "pitch": 1.25
+      },
+      {
+        "name": "dotopia:block/dot_ore/break3",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "block.dot_ore.harvest": {
+    "subtitle": "subtitles.dotopia.dot_ore.harvest",
+    "sounds": [
+      "dotopia:block/dot_ore/harvest1",
+      "dotopia:block/dot_ore/harvest2"
+    ]
+  }
+}

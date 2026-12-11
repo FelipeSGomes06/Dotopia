@@ -9,11 +9,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.MapColor;
@@ -22,11 +22,15 @@ public final class Dotopia implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Identifier id = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
+		registerOreSound("hit");
+		registerOreSound("break");
+		SoundEvent harvest = registerOreSound("harvest");
 		var blockKey = ResourceKey.create(Registries.BLOCK, id);
 		var ore = Registry.register(BuiltInRegistries.BLOCK, blockKey, new DotOreBlock(
 				BlockBehaviour.Properties.of().setId(blockKey).mapColor(MapColor.QUARTZ)
 						.strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-						.sound(BlockSoundSets.AMETHYST_BLOCK).lightLevel(state -> 9)));
+						.sound(ResourceKey.create(Registries.BLOCK_SOUND_SET, id))
+						.lightLevel(state -> 9), harvest));
 
 		var itemKey = ResourceKey.create(Registries.ITEM, id);
 		var item = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(ore,
@@ -36,5 +40,10 @@ public final class Dotopia implements ModInitializer {
 
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
 				GenerationStep.Decoration.UNDERGROUND_ORES, ResourceKey.create(Registries.PLACED_FEATURE, id));
+	}
+
+	private static SoundEvent registerOreSound(String action) {
+		Identifier id = Identifier.fromNamespaceAndPath("dotopia", "block.dot_ore." + action);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 }

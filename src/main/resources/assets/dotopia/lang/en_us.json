@@ -1,5 +1,8 @@
 {
 	"block.dotopia.dot_ore": "Dot Ore",
+	"subtitles.dotopia.dot_ore.hit": "Dot Ore clinks",
+	"subtitles.dotopia.dot_ore.break": "Dot Ore shatters",
+	"subtitles.dotopia.dot_ore.harvest": "Dot crystals resonate",
 	"key.category.dotopia.main": "Dotopia",
 	"key.dotopia.push_to_talk": "Talk to Dot (push-to-talk)"
 }

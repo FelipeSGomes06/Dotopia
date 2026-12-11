@@ -2,6 +2,7 @@ package dev.dotopia;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -15,6 +16,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class DotOreGameTest implements FabricClientGameTest {
 	@Override
@@ -63,6 +68,7 @@ public class DotOreGameTest implements FabricClientGameTest {
 							|| z == 3 && y == 1 && x == 1) block = ore;
 					level.setBlockAndUpdate(pos, block.defaultBlockState());
 				}
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
 				player.teleportTo(base.getX() + 1.65, base.getY(), base.getZ() - 0.75);
 				return base;
 			});
@@ -72,6 +78,38 @@ public class DotOreGameTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.waitTicks(14);
 			System.out.println("DOT ORE screenshot " + context.takeScreenshot("dot-ore"));
+
+			// Mine through the client so the test also exercises sound selection and playback.
+			List<String> heard = new ArrayList<>();
+			SoundEventListener listener = (sound, event, distance, audible) -> {
+				String name = sound.getIdentifier().toString();
+				if (name.startsWith("dotopia:block.dot_ore.")) {
+					heard.add(name);
+					System.out.println("DOT AUDIO " + sound.getSound().getLocation()
+							+ " pitch=" + sound.getPitch() + " volume=" + sound.getVolume());
+				}
+			};
+			var variants = Map.of("hit", 4, "break", 3, "harvest", 2);
+			context.runOnClient(mc -> {
+				for (var entry : variants.entrySet()) {
+					var soundId = Identifier.fromNamespaceAndPath("dotopia", "block.dot_ore." + entry.getKey());
+					var event = mc.getSoundManager().getSoundEvent(soundId);
+					if (event == null || event.getWeight() != entry.getValue()) throw new AssertionError(soundId);
+				}
+				mc.getSoundManager().addListener(listener);
+			});
+			try {
+				context.getInput().holdKeyFor(options -> options.keyAttack, 17);
+				context.waitTicks(30);
+				context.runOnClient(mc -> {
+					for (String action : variants.keySet()) {
+						if (!heard.contains("dotopia:block.dot_ore." + action))
+							throw new AssertionError("Missing " + action + " in " + heard);
+					}
+				});
+			} finally {
+				context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
+			}
 		}
 	}
 }
