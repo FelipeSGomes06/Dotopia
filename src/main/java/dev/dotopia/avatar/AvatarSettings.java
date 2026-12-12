@@ -12,6 +12,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 /**
  * {@code config/dotopia-avatar.json}, separate from the Companion Core's {@code dotopia.json} so the optional
@@ -83,14 +87,42 @@ final class AvatarSettings {
 		}
 	}
 
+	/** A malformed field must not discard unrelated settings such as the bound Dot. */
+	private static JsonObject readDocument(String raw) {
+		JsonObject document = JsonParser.parseString(raw).getAsJsonObject();
+		JsonObject defaults = GSON.toJsonTree(new AvatarSettings()).getAsJsonObject();
+		repair(document, defaults);
+		return document;
+	}
+
+	private static void repair(JsonObject document, JsonObject defaults) {
+		for (var field : defaults.entrySet()) {
+			String key = field.getKey();
+			var value = document.get(key);
+			if (value == null) continue;
+			var fallback = field.getValue();
+			if (fallback.isJsonObject() && value.isJsonObject()) {
+				repair(value.getAsJsonObject(), fallback.getAsJsonObject());
+				continue;
+			}
+			if (value.isJsonPrimitive() && fallback.isJsonPrimitive()) {
+				var expected = fallback.getAsJsonPrimitive();
+				var actual = value.getAsJsonPrimitive();
+				if (expected.isBoolean() && actual.isBoolean() || expected.isString() && actual.isString()
+						|| expected.isNumber() && actual.isNumber() && Double.isFinite(actual.getAsDouble())) continue;
+			}
+			document.add(key, fallback);
+		}
+	}
+
 	static AvatarSettings load(Path file) {
 		AvatarSettings settings = new AvatarSettings();
-		boolean write = true;
+		boolean write = Files.notExists(file);
 		if (Files.exists(file)) {
 			try {
-				AvatarSettings read = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), AvatarSettings.class);
+				AvatarSettings read = GSON.fromJson(readDocument(Files.readString(file)), AvatarSettings.class);
 				if (read != null) settings = read;
-			} catch (IOException | JsonParseException e) {
+			} catch (IOException | JsonParseException | IllegalStateException e) {
 				LOG.error("{} is invalid; using defaults for this run: {}", file.getFileName(), e.getMessage());
 				write = false;
 			}
@@ -103,12 +135,49 @@ final class AvatarSettings {
 		settings.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, settings.scale));
 		if (write) {
 			try {
-				Files.createDirectories(file.getParent());
-				Files.writeString(file, GSON.toJson(settings), StandardCharsets.UTF_8);
+				writeAtomic(file, GSON.toJsonTree(settings).getAsJsonObject());
 			} catch (IOException e) {
 				LOG.error("Could not write {}: {}", file, e.getMessage());
 			}
 		}
 		return settings;
+	}
+
+	/** Only replace the appearance, retaining extension keys and newer edits to unrelated fields. */
+	void saveAppearance(Path file, AvatarAppearance value) throws IOException {
+		JsonObject document = GSON.toJsonTree(this).getAsJsonObject();
+		if (Files.exists(file)) {
+			String raw = Files.readString(file);
+			try {
+				JsonObject previous = readDocument(raw);
+				GSON.fromJson(previous, AvatarSettings.class);
+				document = previous;
+			} catch (JsonParseException | IllegalStateException invalid) {
+				Path backup = Files.createTempFile(file.toAbsolutePath().getParent(), "dotopia-avatar-invalid-", ".json");
+				Files.writeString(backup, raw);
+				LOG.warn("Preserved invalid settings in {}", backup.getFileName());
+			}
+		}
+		JsonObject look = document.has("appearance") && document.get("appearance").isJsonObject()
+				? document.getAsJsonObject("appearance") : new JsonObject();
+		GSON.toJsonTree(value).getAsJsonObject().entrySet().forEach(e -> look.add(e.getKey(), e.getValue()));
+		document.add("appearance", look);
+		writeAtomic(file, document);
+		appearance = GSON.fromJson(look, Appearance.class);
+	}
+
+	private static void writeAtomic(Path file, JsonObject document) throws IOException {
+		Path directory = Files.createDirectories(file.toAbsolutePath().getParent());
+		Path temporary = Files.createTempFile(directory, "dotopia-avatar-", ".tmp");
+		try {
+			Files.writeString(temporary, GSON.toJson(document), StandardCharsets.UTF_8);
+			try {
+				Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+			} catch (AtomicMoveNotSupportedException unsupported) {
+				Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} finally {
+			Files.deleteIfExists(temporary);
+		}
 	}
 }

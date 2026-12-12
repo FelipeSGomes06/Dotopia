@@ -46,7 +46,7 @@ public final class AvatarCatalog {
 			JsonObject root = JsonParser.parseString(text).getAsJsonObject();
 			JsonObject release = root.getAsJsonObject("release_v1");
 			Map<String, Set<String>> ids = new HashMap<>();
-			for (String slot : List.of("bodies", "eyes", "accessories", "colors", "materials")) ids.put(slot, Set.copyOf(strings(release.getAsJsonArray(slot))));
+			for (String slot : List.of("bodies", "eyes", "accessories", "colors", "materials")) ids.put(slot, java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(strings(release.getAsJsonArray(slot)))));
 			Map<String, String> fallbacks = new HashMap<>();
 			for (Map.Entry<String, JsonElement> e : release.getAsJsonObject("fallbacks").entrySet())
 				if (e.getValue().isJsonPrimitive() && !e.getKey().startsWith("_")) fallbacks.put(e.getKey(), e.getValue().getAsString());
@@ -62,6 +62,29 @@ public final class AvatarCatalog {
 		} catch (JsonParseException | IllegalStateException | NullPointerException | NumberFormatException e) {
 			throw new GlbFormatException("catalog.v1.json is not a valid V1 catalog", e);
 		}
+	}
+
+	public enum Slot {
+		BODY("bodies", AvatarAppearance::withBody), EYES("eyes", AvatarAppearance::withEyes),
+		COLOR("colors", AvatarAppearance::withColor), MATERIAL("materials", AvatarAppearance::withMaterial),
+		ACCESSORY("accessories", AvatarAppearance::withAccessory);
+
+		private final String key;
+		private final BiFunction<AvatarAppearance, String, AvatarAppearance> replace;
+
+		Slot(String key, BiFunction<AvatarAppearance, String, AvatarAppearance> replace) {
+			this.key = key;
+			this.replace = replace;
+		}
+	}
+
+	public List<String> options(Slot slot) {
+		return List.copyOf(releaseIds.get(slot.key));
+	}
+
+	public AvatarAppearance select(AvatarAppearance current, Slot slot, String id) {
+		if (!releaseIds.get(slot.key).contains(id)) throw new IllegalArgumentException("Unknown V1 option: " + id);
+		return slot.replace.apply(current, id);
 	}
 
 	public AvatarAppearance defaultAppearance() {

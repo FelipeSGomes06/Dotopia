@@ -1,5 +1,10 @@
 package dev.dotopia.avatar;
 
+import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ForkJoinPool;
 import dev.dotopia.CompanionActivity;
 import dev.dotopia.avatar.activity.ActivityState;
 import dev.dotopia.avatar.activity.ActivityTracker;
@@ -68,6 +73,9 @@ public final class AvatarClient implements ClientModInitializer {
 	private static final ActivityState PREVIEW = previewState();
 
 	private AvatarSettings settings;
+	private Path settingsFile;
+	private KeyMapping customize;
+	private long modelRevision;
 	private AvatarLifecycle lifecycle;
 	private AvatarFollower follower;
 	private final PlayerStillness stillness = new PlayerStillness();
@@ -92,7 +100,8 @@ public final class AvatarClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		try {
-			settings = AvatarSettings.load(FabricLoader.getInstance().getConfigDir().resolve("dotopia-avatar.json"));
+			settingsFile = FabricLoader.getInstance().getConfigDir().resolve("dotopia-avatar.json");
+			settings = AvatarSettings.load(settingsFile);
 			lifecycle = new AvatarLifecycle(settings.enabled);
 			follower = new AvatarFollower(settings.placement.toOffsets(), RIG_HOVER_HEIGHT * settings.scale,
 					AvatarFollower.Extent.ofScale(settings.scale));
@@ -102,6 +111,10 @@ public final class AvatarClient implements ClientModInitializer {
 				return;
 			}
 			CompanionActivity.attach();
+			AvatarPreview.register();
+			customize = KeyMappingHelper.registerKeyMapping(
+					new KeyMapping("key.dotopia.customize", InputConstants.KEY_B,
+							KeyMapping.Category.MISC));
 			if (PREVIEW != null) LOG.warn("Avatar: PREVIA SIMULADA do estado {} (dotopia.avatar.preview); nao reflete o Core", PREVIEW);
 			ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> onJoin(mc));
 			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
@@ -133,6 +146,10 @@ public final class AvatarClient implements ClientModInitializer {
 			// Always drained, even paused or outside a world, so the bounded feed never holds stale facts.
 			CompanionActivity.drain(s -> tracker.accept(s, activitySeconds));
 			if (lifecycle.shouldStartLoading()) startLoading(mc);
+			while (customize.consumeClick()) {
+				if (lifecycle.inWorld() && mc.player != null && mc.gui.screen() == null)
+					mc.gui.setScreen(new AppearanceScreen(this));
+			}
 			if (!lifecycle.inWorld() || mc.player == null || mc.level == null) return;
 			// A new world entry, a dimension change (new level) or a respawn (new player) never reuses the follow state.
 			if (followedEntry != lifecycle.worldEntry() || followedLevel != mc.level || followedPlayer != mc.player) {
@@ -164,12 +181,36 @@ public final class AvatarClient implements ClientModInitializer {
 		}
 	}
 
+	CompletableFuture<AppearanceEditor> openEditor(Minecraft mc) {
+		AvatarResources resources = modResources();
+		AvatarAppearance current = settings.appearance.toAppearance();
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				return AvatarCatalog.load(resources);
+			} catch (Exception e) {
+				throw new CompletionException(e);
+			}
+		}).thenApplyAsync(catalog -> new AppearanceEditor(catalog, new AvatarModelLoader(resources, catalog),
+				current, ForkJoinPool.commonPool(), mc), mc);
+	}
+
+	void saveEditor(AppearanceEditor editor) throws IOException {
+		editor.save(settingsFile, settings, model -> {
+			modelRevision++;
+			loadedModel = model;
+			failure = null;
+			lifecycle.loadSucceeded();
+		});
+	}
+
 	private void startLoading(Minecraft mc) {
 		lifecycle.loadStarted();
+		long revision = modelRevision;
 		AvatarResources resources = modResources();
 		AvatarAppearance requested = settings.appearance.toAppearance();
 		CompletableFuture.supplyAsync(() -> loadModel(resources, requested))
 				.whenComplete((loaded, error) -> mc.execute(() -> {
+					if (revision != modelRevision) return;
 					if (error == null) {
 						loadedModel = loaded;
 						lifecycle.loadSucceeded();
@@ -208,7 +249,7 @@ public final class AvatarClient implements ClientModInitializer {
 
 	private void onCollectSubmits(LevelSubmitContext ctx) {
 		AvatarModel m = loadedModel;
-		if (m == null || !lifecycle.shouldRender()) return;
+		if (m == null || !lifecycle.shouldRender() || Minecraft.getInstance().gui.screen() instanceof AppearanceScreen) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		try {
