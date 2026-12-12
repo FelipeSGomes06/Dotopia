@@ -27,6 +27,7 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 - Desenhei os itens em 32 × 32 com facetas brancas, lilás e ciano inspiradas nas duas referências. As 24 imagens da textura formam um ciclo de 2,4 segundos. Para gerar as texturas novamente, rode `java tools/DotiumSprites.java` na raiz do clone com JDK 25.
 - Em primeira pessoa, o jogo desenha a mão da skin do jogador junto ao Dotium. O braço acompanha o movimento do item e respeita a opção de mostrar a manga em cada lado. O encaixe considera os modelos de braço largo e fino. O braço extra só aparece para o jogador local visível, fora do modo espectador. Em terceira pessoa o personagem já tem braços, então essa camada fica desativada.
 - Equipar uma das três formas inicia uma elevação com rotação de 13 ticks. O brilho continua com o item na mão principal ou secundária. As faíscas menores usam as partículas do minério, e as estrelas acompanham a geometria da mão. A opção de partículas mínimas oculta esses enfeites.
+- Aumentei em 20% as partículas contínuas por mão. As estrelas passaram de 10 para 12 no modo normal e de 5 para 6 no reduzido. A chance de soltar uma faísca por tick em primeira pessoa passou de 1/12 para 1/10. Mantive a rajada inicial de três faíscas, o tamanho, a intensidade e o efeito do bloco colocado.
 - O brilho na mão é visual. Ele mantém o cristal visível no escuro sem mudar a iluminação do mundo. Só o bloco colocado emite luz de nível 9.
 - Em novas regiões do Overworld, há quatro tentativas por chunk, com tamanho de veio configurado em 5 e origem entre Y 8 e 48. A geração substitui rochas da tag `stone_ore_replaceables`. A distribuição inicial pode ser ajustada nos arquivos de `worldgen`.
 - O escopo continua sendo o cliente e o servidor integrado para um jogador. O novo registro de bloco pode exigir o mesmo mod nos visitantes da LAN. Não foi testado em rede. Use um mundo separado para evitar perda de blocos ao remover o mod.
@@ -70,12 +71,12 @@ A opção Gradle `-PdotiumPreview=true` grava também 125 quadros do jogo na pas
 O pacote contém o JAR, as prévias e dois patches alternativos. Escolha apenas um de acordo com a versão instalada.
 
 - `dotium.patch` inclui tudo desde a base original `f0c7447`.
-- `dotium-profundidade.patch` aplica somente a correção e o teste à versão com as mãos em `d44c974`.
+- `dotium-particulas.patch` aplica somente o aumento das partículas à versão com profundidade corrigida em `cb69231`.
 
 Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. Somente o Claude deve aplicar a mudança no projeto original. Para a base original, ele pode executar
 
 ```powershell
-$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Profundidade-2026-12-11\dotium.patch"
+$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Particulas-2026-12-11\dotium.patch"
 git apply --check "$patch"
 if ($LASTEXITCODE -eq 0) { git apply "$patch" }
 ```

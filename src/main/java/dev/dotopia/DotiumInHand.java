@@ -116,7 +116,7 @@ final class DotiumInHand implements ItemModel {
 				equippedAt = player.tickCount;
 			}
 			if (mc.options.particles().get() == ParticleStatus.MINIMAL || !mc.options.getCameraType().isFirstPerson()
-					|| (!equipped && player.getRandom().nextInt(12) != 0)) return;
+					|| (!equipped && player.getRandom().nextInt(10) != 0)) return;
 			Vec3 forward = player.getViewVector(1);
 			Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
 			Vec3 down = forward.cross(right);
@@ -175,7 +175,7 @@ final class DotiumInHand implements ItemModel {
 
 		var sparks = mc.getModelManager().getModel(SPARK);
 		if (sparks == null || mc.options.particles().get() == ParticleStatus.MINIMAL) return;
-		int count = mc.options.particles().get() == ParticleStatus.DECREASED ? 5 : 10;
+		int count = mc.options.particles().get() == ParticleStatus.DECREASED ? 6 : 12;
 		for (int i = 0; i < count; i++) {
 			float phase = (time / (22 + i % 4 * 4) + i * .38197F + (context.leftHand() ? .35F : 0)) % 1;
 			float size = (.083F + .029F * (i % 3) + flash * .042F) * (float)Math.pow(Math.sin(phase * Math.PI), 2);
