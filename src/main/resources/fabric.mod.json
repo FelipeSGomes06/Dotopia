@@ -8,7 +8,7 @@
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": {
-		"client": ["dev.dotopia.DotopiaClient"]
+		"client": ["dev.dotopia.DotopiaClient", "dev.dotopia.avatar.AvatarClient"]
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",

@@ -15,11 +15,22 @@ dependencies {
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
+// Canonical V1 avatar release produced by the Avatar Engine. It is the single source of the runtime assets:
+// the build copies the game-ready subset into the jar, so nothing under src/ duplicates it and no Blender or
+// Python is needed to build the mod.
+def avatarRelease = layout.projectDirectory.dir("avatar-engine/exports/release-v1-rc")
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
 	filesMatching("fabric.mod.json") {
 		expand "version": version
+	}
+	from(avatarRelease) {
+		include "models/bodies/**", "models/faces/**", "models/accessories/**"
+		include "textures/**", "contracts/**", "materials/**"
+		include "catalog/catalog.v1.json", "catalog/default-companion-config.v1.json"
+		into "assets/dotopia/avatar"
 	}
 }
 
