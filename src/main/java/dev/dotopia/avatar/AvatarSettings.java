@@ -29,6 +29,40 @@ final class AvatarSettings {
 	float scale = DEFAULT_SCALE;
 	/** Catalog IDs; anything outside the V1 release falls back per the catalog. Null = the catalog default. */
 	Appearance appearance = new Appearance();
+	/** Where the companion floats relative to the player, in blocks. */
+	Placement placement = new Placement();
+
+	/**
+	 * Defaults keep the body inside the first-person view (about 30° right of the crosshair, slightly above eye
+	 * level), clear of the crosshair and of the held item; see the Integration 02 report.
+	 */
+	static final class Placement {
+		static final double MAX_SIDE = 3.0;
+		static final double MIN_FORWARD = 0.5;
+		static final double MAX_FORWARD = 4.0;
+		static final double MAX_HEIGHT = 3.0;
+
+		/** To the player's right (negative = left). */
+		double side = 1.0;
+		/** Ahead of the player. */
+		double forward = 1.7;
+		/** Body centre above the player's feet (player eyes are at 1.62). */
+		double height = 1.72;
+
+		AvatarFollower.Offsets toOffsets() {
+			return new AvatarFollower.Offsets(side, forward, height);
+		}
+
+		void clamp() {
+			side = finiteOr(side, 1.0, -MAX_SIDE, MAX_SIDE);
+			forward = finiteOr(forward, 1.7, MIN_FORWARD, MAX_FORWARD);
+			height = finiteOr(height, 1.72, 0.0, MAX_HEIGHT);
+		}
+
+		private static double finiteOr(double value, double fallback, double min, double max) {
+			return Double.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+		}
+	}
 
 	static final class Appearance {
 		String body = "body_sphere";
@@ -55,6 +89,8 @@ final class AvatarSettings {
 			}
 		}
 		if (settings.appearance == null) settings.appearance = new Appearance();
+		if (settings.placement == null) settings.placement = new Placement();
+		settings.placement.clamp();
 		if (Float.isNaN(settings.scale)) settings.scale = DEFAULT_SCALE;
 		settings.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, settings.scale));
 		if (write) {

@@ -93,14 +93,15 @@ class GlbLoadingTest {
 		// Body (1) + Oval face: two eyes and two relaxed-closed strokes.
 		assertEquals(5, model.parts().size());
 		AvatarModel.Part body = model.parts().getFirst();
-		assertEquals(0xFFFFFFFF, body.argb(), "color_white");
-		float[] bounds = bounds(body.positions());
+		assertEquals(0xFFFFFF, body.material().albedoSrgb(), "color_white");
+		float[] bounds = bounds(RestPose.positions(model, 0));
 		assertEquals(0.75f, (bounds[1] + bounds[4]) / 2, 0.02f, "body centred on the hover node");
 		assertEquals(1.0f, bounds[3] - bounds[0], 0.03f, "body diameter 1.0");
-		for (AvatarModel.Part part : model.parts().subList(1, model.parts().size())) {
-			float[] b = bounds(part.positions());
+		for (int p = 1; p < model.parts().size(); p++) {
+			AvatarModel.Part part = model.parts().get(p);
+			float[] b = bounds(RestPose.positions(model, p));
 			assertTrue(b[5] > 0.4f, part.name() + " sits on the front (+Z) of the body");
-			for (int idx : part.indices()) assertTrue(idx < part.positions().length / 3);
+			for (int idx : part.mesh().indices()) assertTrue(idx < part.mesh().vertexCount());
 		}
 	}
 
@@ -109,10 +110,10 @@ class GlbLoadingTest {
 		AvatarCatalog catalog = AvatarCatalog.load(RESOURCES);
 		AvatarAppearance frogCrown = new AvatarAppearance("body_frog", "color_lime", "eyes_dot", "mat_smooth", "acc_crown");
 		AvatarModel model = new AvatarModelLoader(RESOURCES, catalog).load(frogCrown);
-		AvatarModel.Part crown = model.parts().getLast();
-		assertEquals("head_anchor", crown.bone());
-		float[] b = bounds(crown.positions());
-		float[] bodyBounds = bounds(model.parts().getFirst().positions());
+		int crown = model.parts().size() - 1;
+		assertEquals("head_anchor", model.rig().node(model.parts().get(crown).node()).name());
+		float[] b = bounds(RestPose.positions(model, crown));
+		float[] bodyBounds = bounds(RestPose.positions(model, 0));
 		// r2: crown perched on the character's left eye bump (+X), above the body centre.
 		assertTrue((b[0] + b[3]) / 2 > 0.05f, "crown on the +X side");
 		assertTrue(b[1] > 0.75f && b[4] > bodyBounds[4] - 0.05f, "crown on top of the body");
