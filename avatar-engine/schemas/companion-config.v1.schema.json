@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dotopia/companion-config.v1.schema.json",
+  "title": "DOTOPIA companion configuration (V1)",
+  "description": "Configuração de customização de um companion (V1). Cada campo é um ID do catalog/catalog.json com release 'v1'. Composição modular em runtime: corpo + rosto do estilo + acessório + material + cor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "body",
+    "color",
+    "eyes",
+    "material",
+    "accessory"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "body": {
+      "enum": [
+        "body_flower",
+        "body_sphere",
+        "body_rounded_triangle",
+        "body_capsule",
+        "body_frog",
+        "body_heart",
+        "body_butterfly",
+        "body_bunny",
+        "body_rosette",
+        "body_rounded_polygon",
+        "body_rounded_diamond"
+      ]
+    },
+    "color": {
+      "enum": [
+        "color_white",
+        "color_pink",
+        "color_magenta",
+        "color_purple",
+        "color_blue",
+        "color_cyan",
+        "color_teal",
+        "color_lime",
+        "color_yellow",
+        "color_coral"
+      ]
+    },
+    "eyes": {
+      "enum": [
+        "eyes_oval",
+        "eyes_dot"
+      ]
+    },
+    "material": {
+      "enum": [
+        "mat_smooth",
+        "mat_fuzzy"
+      ]
+    },
+    "accessory": {
+      "enum": [
+        "acc_none",
+        "acc_headphones",
+        "acc_crown",
+        "acc_bow_tie"
+      ]
+    },
+    "expression": {
+      "enum": [
+        "expr_neutral",
+        "expr_relaxed_closed"
+      ],
+      "default": "expr_neutral"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 32,
+      "description": "nome dado pelo jogador (opcional; não afeta assets)"
+    }
+  }
+}

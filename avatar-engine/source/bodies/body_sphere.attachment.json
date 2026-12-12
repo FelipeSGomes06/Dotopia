@@ -1,0 +1,260 @@
+{
+  "body": "body_sphere",
+  "profile_version": "0.1.0-experimental",
+  "space": "relative to bone 'body' (body centre); glTF axes: Y up, +Z front; 1 unit = 1 block",
+  "body_center_height": 0.75,
+  "anchors": {
+    "eye_left": {
+      "position": [
+        0.102829,
+        0.04851,
+        0.486901
+      ],
+      "up": [
+        -0.020048,
+        0.995283,
+        -0.094926
+      ],
+      "surface_normal": [
+        0.205659,
+        0.09702,
+        0.973803
+      ],
+      "bone_z": [
+        0.205659,
+        0.09702,
+        0.973803
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "eye_right": {
+      "position": [
+        -0.102829,
+        0.04851,
+        0.486901
+      ],
+      "up": [
+        0.020048,
+        0.995283,
+        -0.094926
+      ],
+      "surface_normal": [
+        -0.205659,
+        0.09702,
+        0.973803
+      ],
+      "bone_z": [
+        -0.205659,
+        0.09702,
+        0.973803
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "glasses_anchor": {
+      "position": [
+        0.0,
+        0.048626,
+        0.49763
+      ],
+      "up": [
+        -0.0,
+        0.99526,
+        -0.097253
+      ],
+      "surface_normal": [
+        0.0,
+        0.097253,
+        0.99526
+      ],
+      "bone_z": [
+        0.0,
+        0.097253,
+        0.99526
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "head_anchor": {
+      "position": [
+        0.0,
+        0.5,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "surface_normal": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "bone_z": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "left_anchor": {
+      "position": [
+        0.5,
+        0.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "surface_normal": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "bone_z": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "right_anchor": {
+      "position": [
+        -0.5,
+        0.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "surface_normal": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "bone_z": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bottom_anchor": {
+      "position": [
+        0.0,
+        -0.5,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "surface_normal": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "bone_z": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "gaze": {
+    "pivot": "eyes_gaze",
+    "yaw_limit_deg": 12,
+    "pitch_limit_deg": 8,
+    "eye_roll_per_yaw_deg": 2.8,
+    "note": "roll about each eye normal, sign: yaw>0 -> clockwise as seen from the front"
+  },
+  "blink": {
+    "pivot": [
+      "eye_left",
+      "eye_right"
+    ],
+    "morph_target": "blink",
+    "closed_scale": 0.07,
+    "fallback_rigid": "scale local Y of the blink pivot (eyes partially sink, see ADR-0003)"
+  },
+  "eyes": {
+    "style": "eyes_oval",
+    "projected_size_R": [
+      0.18279115403462645,
+      0.27131956618922015
+    ],
+    "separation_R": 0.4123045933698274,
+    "height_R": 0.09725259842540694,
+    "lift": 0.0012
+  },
+  "overrides": {},
+  "forbidden": []
+}

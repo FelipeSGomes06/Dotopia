@@ -1,0 +1,85 @@
+{
+  "_doc": "Definições de material V1 (fonte: dotopia.materials / dotopia.fuzzy). Cor do corpo = colors[id].srgb (converter para linear no shader). mat_smooth = padrão e fallback.",
+  "colors": {
+    "color_white": {
+      "srgb": "#FFFFFF",
+      "measured_swatch": "#FFFFFF"
+    },
+    "color_pink": {
+      "srgb": "#FA71AB",
+      "measured_swatch": "#FA70AB"
+    },
+    "color_magenta": {
+      "srgb": "#DE6ADC",
+      "measured_swatch": "#DD6ADC"
+    },
+    "color_purple": {
+      "srgb": "#A25DFF",
+      "measured_swatch": "#A25BFF"
+    },
+    "color_blue": {
+      "srgb": "#4878FF",
+      "measured_swatch": "#4778FF"
+    },
+    "color_cyan": {
+      "srgb": "#00B0FF",
+      "measured_swatch": "#00B1FF"
+    },
+    "color_teal": {
+      "srgb": "#05BB9F",
+      "measured_swatch": "#04BB9F"
+    },
+    "color_lime": {
+      "srgb": "#B7D80B",
+      "measured_swatch": "#B6D80B"
+    },
+    "color_yellow": {
+      "srgb": "#FFCC39",
+      "measured_swatch": "#FFCC38"
+    },
+    "color_coral": {
+      "srgb": "#FF8066",
+      "measured_swatch": "#FF8066"
+    }
+  },
+  "mat_smooth": {
+    "technique": "matcap",
+    "matcap": "textures/matcap_smooth_golden.png",
+    "fallback": true
+  },
+  "mat_fuzzy": {
+    "technique": "matcap_split",
+    "diffuse": "textures/matcap_fuzzy_diffuse.png",
+    "highlight": "textures/matcap_fuzzy_highlight.png",
+    "detail": "textures/tex_fuzzy_detail.png",
+    "optional_shells": "textures/tex_fur_shell.png",
+    "params": "materials/mat_fuzzy.params.json",
+    "fallback": "mat_smooth"
+  },
+  "accessories": {
+    "technique": "matcap_split",
+    "diffuse": "textures/matcap_accessory_diffuse.png",
+    "highlight": "textures/matcap_accessory_highlight.png",
+    "finishes": "materials/accessory_finishes.json",
+    "parts": {
+      "acc_headphones.frame": [
+        "#2A2A30",
+        "satin"
+      ],
+      "acc_headphones.cushion": [
+        "#1E1E23",
+        "matte"
+      ],
+      "acc_crown.gold": [
+        "#E8B33F",
+        "polished"
+      ],
+      "acc_bow_tie.satin": [
+        "#141418",
+        "satin"
+      ]
+    },
+    "_doc": "cor própria do acessório (não segue a cor do corpo; sem customização de cor no V1)",
+    "_note": "tabela literal (import de dotopia.materials falhou fora do Blender: ModuleNotFoundError)"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "_doc": "Ajuste das silhuetas do Batch II (Fase 3 · T03). Unidades = meia-largura do ícone; origem = centróide.",
+  "heart": {
+    "params": {
+      "lobe_x": 0.490631,
+      "lobe_y": 0.288135,
+      "lobe_r": 0.510454,
+      "tip_y": -0.461347,
+      "tip_r": 0.48698,
+      "k": 0.11
+    },
+    "soft_iou_loss": 0.043228,
+    "iou_vs_icon_contour": 0.9841,
+    "model_centroid_hw": [
+      -0.0,
+      -0.00123
+    ],
+    "non_star_shaped_hw": 0.0,
+    "radial_dev_hw": {
+      "rms": 0.0141,
+      "max": 0.0808
+    },
+    "curvature_model": {
+      "curvature_min": -10.6531,
+      "curvature_max": 1.9579,
+      "curvature_extrema": 304
+    },
+    "curvature_icon_fourier": {
+      "curvature_min": -51.9459,
+      "curvature_max": 4.535,
+      "curvature_extrema": 64
+    },
+    "width_rel_sphere_icon": 0.8748,
+    "height_rel_sphere_icon": 0.7522,
+    "aspect_icon": 1.1626,
+    "aspect_model": 1.098,
+    "curvature_table": {
+      "curvature_min": -9.2311,
+      "curvature_max": 1.9643,
+      "curvature_extrema": 6
+    }
+  },
+  "butterfly": {
+    "params": {
+      "up_x": 0.463062,
+      "up_y": 0.344954,
+      "up_rx": 0.46787,
+      "up_ry": 0.432727,
+      "lo_x": 0.475591,
+      "lo_y": -0.318554,
+      "lo_rx": 0.52675,
+      "lo_ry": 0.432118,
+      "k": 0.097014
+    },
+    "soft_iou_loss": 0.046839,
+    "iou_vs_icon_contour": 0.98239,
+    "model_centroid_hw": [
+      -0.0,
+      -0.0029
+    ],
+    "non_star_shaped_hw": 0.0,
+    "radial_dev_hw": {
+      "rms": 0.012,
+      "max": 0.03096
+    },
+    "curvature_model": {
+      "curvature_min": -12.8801,
+      "curvature_max": 2.7186,
+      "curvature_extrema": 16
+    },
+    "curvature_icon_fourier": {
+      "curvature_min": -21.2917,
+      "curvature_max": 6.9195,
+      "curvature_extrema": 72
+    },
+    "width_rel_sphere_icon": 0.9435,
+    "height_rel_sphere_icon": 0.7233,
+    "aspect_icon": 1.3042,
+    "aspect_model": 1.3128,
+    "curvature_table": {
+      "curvature_min": -12.7872,
+      "curvature_max": 2.7171,
+      "curvature_extrema": 8
+    }
+  },
+  "frog": {
+    "params": {
+      "body_a": 0.987981,
+      "body_b": 0.687272,
+      "body_n": 2.460155,
+      "body_yc": -0.100268,
+      "bump_x": 0.43792,
+      "bump_y": 0.604148,
+      "bump_r": 0.281714,
+      "k": 0.045
+    },
+    "soft_iou_loss": 0.048983,
+    "iou_vs_icon_contour": 0.98564,
+    "model_centroid_hw": [
+      -0.0,
+      0.00058
+    ],
+    "non_star_shaped_hw": 0.0,
+    "radial_dev_hw": {
+      "rms": 0.00831,
+      "max": 0.02852
+    },
+    "curvature_model": {
+      "curvature_min": -14.5167,
+      "curvature_max": 3.5476,
+      "curvature_extrema": 84
+    },
+    "curvature_icon_fourier": {
+      "curvature_min": -81.7276,
+      "curvature_max": 35.8833,
+      "curvature_extrema": 96
+    },
+    "width_rel_sphere_icon": 1.039,
+    "height_rel_sphere_icon": 0.8565,
+    "aspect_icon": 1.2128,
+    "aspect_model": 1.1808
+  }
+}

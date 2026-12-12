@@ -1,0 +1,189 @@
+{
+  "morphs": {
+    "eyes": [
+      "blink",
+      "hide"
+    ],
+    "stroke": [
+      "relax_mid",
+      "relax_line",
+      "relax_vanish"
+    ]
+  },
+  "states": {
+    "expr_neutral": {
+      "blink": 0.0,
+      "hide": 0.0,
+      "relax_mid": 0.0,
+      "relax_line": 1.0,
+      "relax_vanish": 1.0
+    },
+    "expr_blink": {
+      "blink": 1.0,
+      "hide": 0.0,
+      "relax_mid": 0.0,
+      "relax_line": 1.0,
+      "relax_vanish": 1.0
+    },
+    "expr_relaxed_closed": {
+      "blink": 1.0,
+      "hide": 1.0,
+      "relax_mid": 0.0,
+      "relax_line": 0.0,
+      "relax_vanish": 0.0
+    }
+  },
+  "transitions": {
+    "relax_in": {
+      "blink": [
+        [
+          0,
+          0.0
+        ],
+        [
+          5,
+          1.0
+        ]
+      ],
+      "relax_vanish": [
+        [
+          0,
+          1.0
+        ],
+        [
+          5,
+          1.0
+        ],
+        [
+          7,
+          0.0
+        ]
+      ],
+      "hide": [
+        [
+          0,
+          0.0
+        ],
+        [
+          7,
+          0.0
+        ],
+        [
+          9,
+          1.0
+        ]
+      ],
+      "relax_line": [
+        [
+          0,
+          1.0
+        ],
+        [
+          9,
+          1.0
+        ],
+        [
+          15,
+          0.0
+        ]
+      ],
+      "relax_mid": [
+        [
+          0,
+          0.0
+        ],
+        [
+          9,
+          0.0
+        ],
+        [
+          15,
+          1.0
+        ],
+        [
+          21,
+          0.0
+        ]
+      ]
+    },
+    "relax_out": {
+      "blink": [
+        [
+          16,
+          1.0
+        ],
+        [
+          21,
+          0.0
+        ]
+      ],
+      "relax_vanish": [
+        [
+          14,
+          0.0
+        ],
+        [
+          16,
+          1.0
+        ],
+        [
+          21,
+          1.0
+        ]
+      ],
+      "hide": [
+        [
+          12,
+          1.0
+        ],
+        [
+          14,
+          0.0
+        ],
+        [
+          21,
+          0.0
+        ]
+      ],
+      "relax_line": [
+        [
+          6,
+          0.0
+        ],
+        [
+          12,
+          1.0
+        ],
+        [
+          21,
+          1.0
+        ]
+      ],
+      "relax_mid": [
+        [
+          0,
+          0.0
+        ],
+        [
+          6,
+          1.0
+        ],
+        [
+          12,
+          0.0
+        ],
+        [
+          21,
+          0.0
+        ]
+      ]
+    },
+    "length_frames": 21,
+    "fps": 30
+  },
+  "rules": [
+    "morph targets stay on the offset surface (never below the body)",
+    "visibility changes only where features coincide (closed-eye line)",
+    "weights are linear (glTF); relax_mid keeps the arc->line path above the surface"
+  ]
+}

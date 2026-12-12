@@ -1,0 +1,25 @@
+{
+  "spec": {
+    "p": 28.0,
+    "lobe": 0.55,
+    "blob": 0.9,
+    "blob_soft": 1.25,
+    "rim": 0.22,
+    "rim_power": 3.0,
+    "chroma": 0.2
+  },
+  "finishes": {
+    "satin": {
+      "spec_level": 0.3,
+      "roughness": 0.5,
+      "specular": 0.35,
+      "_doc": "plástico acetinado (moldura)"
+    },
+    "matte": {
+      "spec_level": 0.13,
+      "roughness": 0.85,
+      "specular": 0.15,
+      "_doc": "almofada / tecido fosco"
+    }
+  }
+}

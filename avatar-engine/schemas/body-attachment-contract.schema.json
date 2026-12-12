@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dotopia.local/schemas/body-attachment-contract.schema.json",
+  "title": "DOTOPIA Body Attachment Contract — v1.0.0-experimental",
+  "description": "Contrato genérico por corpo (Fase 2 · T02): anchors, slots de encaixe por categoria (olhos, expressão, óculos, chapéus, fones, gravata/laço, laterais, topo), volumes proibidos (keepouts), movimento secundário e regras de clearance. Posições em metros relativas ao bone 'body' (centro do corpo), eixos glTF (Y-up, frente +Z), 1 m = 1 bloco. Campos *_blender estão em eixos Blender (Z-up, frente -Y) e servem ao pipeline de assets. Gerado por scripts/generate/avatar_components.py; nunca editar à mão.",
+  "type": "object",
+  "required": ["contract_version", "body", "family", "space", "body_center_height", "body_radius_R_m", "anchors", "slots", "keepouts", "secondary_motion", "clearance_rules"],
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "frame": {
+      "type": "object",
+      "required": ["position", "surface_normal", "tangent"],
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "surface_normal": { "$ref": "#/$defs/vec3" },
+        "tangent": { "$ref": "#/$defs/vec3" }
+      }
+    },
+    "slot_transform": {
+      "type": "object",
+      "required": ["bone", "position", "normal", "tangent", "fit_mode"],
+      "properties": {
+        "bone": { "type": "string" },
+        "position": { "$ref": "#/$defs/vec3" },
+        "normal": { "$ref": "#/$defs/vec3" },
+        "tangent": { "$ref": "#/$defs/vec3" },
+        "fit_mode": { "enum": ["transform", "transform_plus_temple_fit", "shape_fit"] }
+      }
+    },
+    "lift": {
+      "type": "object",
+      "required": ["source", "runtime"],
+      "properties": { "source": { "type": "number", "minimum": 0 }, "runtime": { "type": "number", "minimum": 0 } }
+    },
+    "keepout": {
+      "type": "object",
+      "required": ["type", "centre", "centre_m_blender", "radii_m", "rotation_matrix"],
+      "properties": {
+        "type": { "enum": ["ellipsoid"] },
+        "centre": { "$ref": "#/$defs/vec3" },
+        "centre_m_blender": { "$ref": "#/$defs/vec3" },
+        "radii_m": { "$ref": "#/$defs/vec3" },
+        "rotation_matrix": { "type": "array", "items": { "$ref": "#/$defs/vec3" }, "minItems": 3, "maxItems": 3 }
+      }
+    }
+  },
+  "properties": {
+    "contract_version": { "type": "string", "pattern": "^1\\.0\\.0-experimental$" },
+    "body": { "type": "string", "pattern": "^body_[a-z0-9_]+$" },
+    "family": { "type": "string" },
+    "space": { "type": "string" },
+    "body_center_height": { "type": "number", "minimum": 0 },
+    "body_radius_R_m": { "type": "number", "exclusiveMinimum": 0 },
+    "anchors": {
+      "type": "object",
+      "required": ["eye_left", "eye_right", "glasses_anchor", "head_anchor", "left_anchor", "right_anchor", "bottom_anchor"],
+      "additionalProperties": { "$ref": "#/$defs/frame" }
+    },
+    "slots": {
+      "type": "object",
+      "required": ["eyes", "expression", "eyewear", "headwear", "headphones", "neck_front", "side_left", "side_right", "top"],
+      "properties": {
+        "eyes": {
+          "type": "object",
+          "required": ["bones", "fit_mode", "eye_centre_R", "lift_m", "gaze"],
+          "properties": {
+            "bones": { "type": "array", "items": { "type": "string" } },
+            "fit_mode": { "enum": ["shape_fit"] },
+            "eye_centre_R": { "$ref": "#/$defs/vec2" },
+            "lift_m": { "$ref": "#/$defs/lift" },
+            "gaze": {
+              "type": "object",
+              "required": ["pivot_bone", "pivot_position", "yaw_limit_deg", "pitch_limit_deg"],
+              "properties": {
+                "pivot_bone": { "type": "string" },
+                "pivot_position": { "$ref": "#/$defs/vec3" },
+                "yaw_limit_deg": { "type": "number" },
+                "pitch_limit_deg": { "type": "number" }
+              }
+            }
+          }
+        },
+        "expression": {
+          "type": "object",
+          "required": ["bones", "fit_mode", "lift_m", "morphs", "states", "transitions", "rules"],
+          "properties": {
+            "lift_m": { "$ref": "#/$defs/lift" },
+            "morphs": {
+              "type": "object",
+              "required": ["eyes", "stroke"],
+              "properties": {
+                "eyes": { "type": "array", "items": { "type": "string" } },
+                "stroke": { "type": "array", "items": { "type": "string" } }
+              }
+            },
+            "states": { "type": "object", "required": ["expr_neutral", "expr_blink", "expr_relaxed_closed"] },
+            "transitions": { "type": "object", "required": ["relax_in", "relax_out", "length_frames", "fps"] },
+            "rules": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "eyewear": {
+          "allOf": [{ "$ref": "#/$defs/slot_transform" }],
+          "type": "object",
+          "required": ["bridge", "temple_left", "temple_right", "min_gap_to_face_features_m"],
+          "properties": {
+            "bridge": { "$ref": "#/$defs/vec3" },
+            "temple_left": { "$ref": "#/$defs/vec3" },
+            "temple_right": { "$ref": "#/$defs/vec3" },
+            "min_gap_to_face_features_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "headwear": {
+          "allOf": [{ "$ref": "#/$defs/slot_transform" }],
+          "type": "object",
+          "required": ["crown", "silhouette_front_R", "silhouette_side_R", "keepouts"],
+          "properties": {
+            "crown": { "$ref": "#/$defs/vec3" },
+            "silhouette_front_R": { "type": "array", "items": { "$ref": "#/$defs/vec2" } },
+            "silhouette_side_R": { "type": "array", "items": { "$ref": "#/$defs/vec2" } },
+            "keepouts": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "headphones": {
+          "type": "object",
+          "required": ["bone", "fit_mode", "min_gap_m"],
+          "properties": {
+            "bone": { "type": "string" },
+            "fit_mode": { "enum": ["shape_fit"] },
+            "fit_R_blender_axes": { "type": ["object", "null"] },
+            "min_gap_m": { "type": "number", "minimum": 0 }
+          }
+        },
+        "neck_front": { "$ref": "#/$defs/slot_transform" },
+        "side_left": { "$ref": "#/$defs/slot_transform" },
+        "side_right": { "$ref": "#/$defs/slot_transform" },
+        "top": { "$ref": "#/$defs/slot_transform" }
+      }
+    },
+    "keepouts": { "type": "object", "additionalProperties": { "$ref": "#/$defs/keepout" } },
+    "secondary_motion": {
+      "type": "object",
+      "required": ["morphs", "weight_range"],
+      "properties": {
+        "morphs": { "type": "array", "items": { "type": "string" } },
+        "weight_range": { "$ref": "#/$defs/vec2" },
+        "vertex_groups": { "type": "array", "items": { "type": "string" } },
+        "deg_at_weight_1": { "type": ["number", "null"] }
+      }
+    },
+    "clearance_rules": {
+      "type": "object",
+      "required": ["default_min_gap_m", "intersections_forbidden"],
+      "properties": {
+        "default_min_gap_m": { "type": "number", "minimum": 0 },
+        "intersections_forbidden": { "const": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,1081 @@
+{
+ "task": "phase-04/task-02",
+ "generated": "2026-12-12 09:50:39",
+ "counts": {
+  "built": 23,
+  "pending": 33,
+  "reused_t01": 11,
+  "stale_t01": 10
+ },
+ "new_styles_built": "11/44",
+ "round_vp_rebuilt": "12/22",
+ "active_stage": "SUSPENSA (2026-12-12 09:50) — V1 Release Sprint: T02 arquivada como trabalho adiado (pós-V1). Nada foi apagado.",
+ "next_action": "Retomar só depois do V1, com aprovação. Estado exato: Round/VP reconstruídos em sphere, frog, heart, rounded_triangle, butterfly, bunny (12/22); build de eyes_round capsule interrompido antes de salvar (arquivo T01 intacto); estilos novos 11/44 válidos (starry frog/heart invalidados pela escala por corpo; cópias em superseded/).",
+ "next_command": "BODIES=capsule,flower,rosette,rounded_polygon,rounded_diamond,rounded_triangle,butterfly,heart,frog,sphere,bunny TAG=resume SKIP=7,8,9,10,11 bash scripts/run_phase4_t02.sh 1   (idempotente: --skip-done)",
+ "iterations": {
+  "starry": "1 de 3: ajuste de escala por corpo (regra de pegada, sem mudar a forma); lift por caminho testado e rejeitado (meia piscada flutuaria 3,4 mm); sem novas iterações (estratégia enxuta, 2026-12-12)",
+  "winged": "2 (ponta: iteração 2 = retângulo arredondado)",
+  "half_lidded": "1 (reamostragem do contorno por perímetro)",
+  "round_vp_two_tone": "protótipo esfera: 9 builds; transferência de anel pupila→esclera"
+ },
+ "blockers": [
+  "Fora do escopo V1 (Round, VP, Winged, Starry, Ringed, Half-lidded adiados por decisão do Breno, 2026-12-12)",
+  "Starry: builds anteriores de sapo/coração (escala 1) substituídos; cópias em previews/phase-04-task-02/superseded/",
+  "Flutuações acima da meta seguem como exceções documentadas (backlog), nunca como resolvidas"
+ ],
+ "decisions": [
+  "Hipótese 'lift empurrado pela meia piscada' REFUTADA no runtime do coração: o estado aberto domina (−1,29 mm a 3/2°; −0,52 mm estático a 0,2°)",
+  "Lift por caminho (bulge) descartado: 2,75 vs 2,77 mm",
+  "Estratégia enxuta (pedido do Breno, 2026-12-12): Starry só com protótipo rápido; renders/regressão representativos; validação geométrica em todas as combinações",
+  "Starry: escala por corpo pela regra de pegada (esfera 1,0; flor 1,0; coelho 0,9; roseta 0,9; coração 0,85; cápsula 0,85; polígono 0,85; losango 0,85; borboleta 0,8; triângulo 0,75; sapo 0,75 × 0,7)",
+  "Sonda runtime do coração: escala 0,85 → 1,60 mm (escala 1: 2,77 mm)"
+ ],
+ "deliverables": {
+  "compositions_t02_list": "37/77",
+  "glb_files": 0,
+  "validation_json": 5,
+  "face_regression_results": 1,
+  "small_size_results": 0,
+  "renders_png": 0,
+  "videos": 0,
+  "sheets": 0,
+  "report": false,
+  "review_package_files": 0,
+  "canonical_zip": false,
+  "zip_parts": 0,
+  "sealed": false
+ },
+ "stages": [
+  {
+   "id": "1",
+   "stage": "preflight",
+   "category": "preflight",
+   "start": "2026-12-11 17:51:57",
+   "end": "2026-12-11 19:23:51",
+   "seconds": "5514",
+   "note": "referencias, IDs, gerador, decisoes V1",
+   "result": "preflight ok; escopo V1, roadmap, specs"
+  },
+  {
+   "id": "2",
+   "stage": "proto_round_sphere",
+   "category": "prototype",
+   "start": "2026-12-11 18:06:57",
+   "end": "2026-12-11 18:38:40",
+   "seconds": "1904",
+   "note": "Round esfera: correcao 2 tons + meia piscada lid + rim",
+   "result": "Round esfera: 9 builds de prototipo; regressao PASS"
+  },
+  {
+   "id": "3",
+   "stage": "proto_new_styles",
+   "category": "prototype",
+   "start": "2026-12-11 18:41:06",
+   "end": "2026-12-11 19:23:52",
+   "seconds": "2566",
+   "note": "4 estilos novos + VP: prototipos em corpos representativos",
+   "result": "esfera: 4 estilos + Round; fixes: T reamostrado, asa, anel da pupila, sem probe de step-down runtime"
+  },
+  {
+   "id": "4",
+   "stage": "s1_rebuild_round_vp",
+   "category": "rebuild",
+   "start": "2026-12-11 19:23:52",
+   "end": "2026-12-11 21:05:31",
+   "seconds": "6099",
+   "note": "Round+VP, reuse limits: sphere,frog,heart,rounded_triangle,butterfly",
+   "result": "10 built"
+  },
+  {
+   "id": "5",
+   "stage": "s2_build_new",
+   "category": "generation",
+   "start": "2026-12-11 21:05:31",
+   "end": "2026-12-12 01:22:17",
+   "seconds": "15406",
+   "note": "winged,starry,ringed,half_lidded: sphere,frog,heart,rounded_triangle,butterfly",
+   "result": "13 built"
+  },
+  {
+   "id": "6",
+   "stage": "s1_rebuild_round_vp",
+   "category": "rebuild",
+   "start": "2026-12-12 09:46:56",
+   "end": "",
+   "seconds": "",
+   "note": "Round+VP, reuse limits: rounded_triangle,butterfly,heart,frog,sphere,bunny,capsule,flower,rosette,rounded_polygon,rounded_diamond",
+   "result": ""
+  }
+ ],
+ "combinations": [
+  {
+   "key": "eyes_round__sphere",
+   "body": "sphere",
+   "style": "round",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_round__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.65,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_vertical_pupil__sphere",
+   "body": "sphere",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.128,
+   "rt_mm": 1.54,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_dot__sphere",
+   "body": "sphere",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_dot__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.329,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_winged__sphere",
+   "body": "sphere",
+   "style": "winged",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_winged__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.711,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_starry__sphere",
+   "body": "sphere",
+   "style": "starry",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_starry__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.105,
+   "rt_mm": 2.239,
+   "src_ok": true,
+   "rt_class": "exception",
+   "flag": "escala 1,0 (inalterado)"
+  },
+  {
+   "key": "eyes_ringed__sphere",
+   "body": "sphere",
+   "style": "ringed",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_ringed__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.563,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_half_lidded__sphere",
+   "body": "sphere",
+   "style": "half_lidded",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_half_lidded__sphere.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.708,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_round__frog",
+   "body": "frog",
+   "style": "round",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_round__frog.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.606,
+   "rt_mm": 1.396,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_vertical_pupil__frog",
+   "body": "frog",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__frog.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.803,
+   "rt_mm": 1.01,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_dot__frog",
+   "body": "frog",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_dot__frog.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.257,
+   "rt_mm": 0.457,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__frog",
+   "body": "frog",
+   "style": "winged",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_winged__frog.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.312,
+   "rt_mm": 0.891,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_starry__frog",
+   "body": "frog",
+   "style": "starry",
+   "status": "pending",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_starry__frog.blend"
+  },
+  {
+   "key": "eyes_ringed__frog",
+   "body": "frog",
+   "style": "ringed",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_ringed__frog.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.381,
+   "rt_mm": 1.217,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_half_lidded__frog",
+   "body": "frog",
+   "style": "half_lidded",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_half_lidded__frog.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.578,
+   "rt_mm": 1.882,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_round__heart",
+   "body": "heart",
+   "style": "round",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_round__heart.blend",
+   "limits_deg": [
+    3.0,
+    2.0
+   ],
+   "src_mm": 1.748,
+   "rt_mm": 1.507,
+   "src_ok": false,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_vertical_pupil__heart",
+   "body": "heart",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__heart.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.751,
+   "rt_mm": 1.924,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_dot__heart",
+   "body": "heart",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_dot__heart.blend",
+   "limits_deg": [
+    10.0,
+    7.0
+   ],
+   "src_mm": 0.46,
+   "rt_mm": 1.104,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_winged__heart",
+   "body": "heart",
+   "style": "winged",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_winged__heart.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.979,
+   "rt_mm": 1.956,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_starry__heart",
+   "body": "heart",
+   "style": "starry",
+   "status": "pending",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_starry__heart.blend"
+  },
+  {
+   "key": "eyes_ringed__heart",
+   "body": "heart",
+   "style": "ringed",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_ringed__heart.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.688,
+   "rt_mm": 0.939,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_half_lidded__heart",
+   "body": "heart",
+   "style": "half_lidded",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_half_lidded__heart.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.67,
+   "rt_mm": 1.813,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_round__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "round",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_round__rounded_triangle.blend",
+   "limits_deg": [
+    3.0,
+    2.0
+   ],
+   "src_mm": 0.802,
+   "rt_mm": 1.704,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_vertical_pupil__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__rounded_triangle.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.753,
+   "rt_mm": 1.17,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_dot__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_dot__rounded_triangle.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.329,
+   "rt_mm": 1.304,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_winged__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "winged",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_winged__rounded_triangle.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.893,
+   "rt_mm": 3.302,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_starry__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "starry",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "ringed",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__rounded_triangle",
+   "body": "rounded_triangle",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__butterfly",
+   "body": "butterfly",
+   "style": "round",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_round__butterfly.blend",
+   "limits_deg": [
+    3.0,
+    2.0
+   ],
+   "src_mm": 0.408,
+   "rt_mm": 0.528,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_vertical_pupil__butterfly",
+   "body": "butterfly",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__butterfly.blend",
+   "limits_deg": [
+    3.0,
+    2.0
+   ],
+   "src_mm": 0.39,
+   "rt_mm": 0.706,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_dot__butterfly",
+   "body": "butterfly",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": true,
+   "face_file": "source/faces/styles/eyes_dot__butterfly.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.175,
+   "rt_mm": 0.601,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__butterfly",
+   "body": "butterfly",
+   "style": "winged",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__butterfly",
+   "body": "butterfly",
+   "style": "starry",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__butterfly",
+   "body": "butterfly",
+   "style": "ringed",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__butterfly",
+   "body": "butterfly",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": true,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__bunny",
+   "body": "bunny",
+   "style": "round",
+   "status": "built",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__bunny.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.417,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_vertical_pupil__bunny",
+   "body": "bunny",
+   "style": "vertical_pupil",
+   "status": "built",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__bunny.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.1,
+   "rt_mm": 1.56,
+   "src_ok": true,
+   "rt_class": "exception"
+  },
+  {
+   "key": "eyes_dot__bunny",
+   "body": "bunny",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__bunny.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.0,
+   "rt_mm": 1.16,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_winged__bunny",
+   "body": "bunny",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__bunny",
+   "body": "bunny",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__bunny",
+   "body": "bunny",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__bunny",
+   "body": "bunny",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__capsule",
+   "body": "capsule",
+   "style": "round",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__capsule.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.643,
+   "rt_mm": 1.124,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_vertical_pupil__capsule",
+   "body": "capsule",
+   "style": "vertical_pupil",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__capsule.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.921,
+   "rt_mm": 1.358,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_dot__capsule",
+   "body": "capsule",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__capsule.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.05,
+   "rt_mm": 0.442,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__capsule",
+   "body": "capsule",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__capsule",
+   "body": "capsule",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__capsule",
+   "body": "capsule",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__capsule",
+   "body": "capsule",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__flower",
+   "body": "flower",
+   "style": "round",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__flower.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.689,
+   "rt_mm": 1.147,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_vertical_pupil__flower",
+   "body": "flower",
+   "style": "vertical_pupil",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__flower.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.5,
+   "rt_mm": 0.842,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_dot__flower",
+   "body": "flower",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__flower.blend",
+   "limits_deg": [
+    8.0,
+    6.0
+   ],
+   "src_mm": 0.061,
+   "rt_mm": 0.442,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__flower",
+   "body": "flower",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__flower",
+   "body": "flower",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__flower",
+   "body": "flower",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__flower",
+   "body": "flower",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__rosette",
+   "body": "rosette",
+   "style": "round",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__rosette.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.812,
+   "rt_mm": 0.992,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_vertical_pupil__rosette",
+   "body": "rosette",
+   "style": "vertical_pupil",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__rosette.blend",
+   "limits_deg": [
+    10.0,
+    7.0
+   ],
+   "src_mm": 0.797,
+   "rt_mm": 0.769,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_dot__rosette",
+   "body": "rosette",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__rosette.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.424,
+   "rt_mm": 0.704,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__rosette",
+   "body": "rosette",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__rosette",
+   "body": "rosette",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__rosette",
+   "body": "rosette",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__rosette",
+   "body": "rosette",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "round",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__rounded_polygon.blend",
+   "limits_deg": [
+    4.0,
+    3.0
+   ],
+   "src_mm": 0.358,
+   "rt_mm": 0.461,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_vertical_pupil__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "vertical_pupil",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__rounded_polygon.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.672,
+   "rt_mm": 0.713,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_dot__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__rounded_polygon.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.296,
+   "rt_mm": 0.573,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__rounded_polygon",
+   "body": "rounded_polygon",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_round__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "round",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_round__rounded_diamond.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.758,
+   "rt_mm": 0.947,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_vertical_pupil__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "vertical_pupil",
+   "status": "stale_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_vertical_pupil__rounded_diamond.blend",
+   "limits_deg": [
+    6.0,
+    4.0
+   ],
+   "src_mm": 0.826,
+   "rt_mm": 1.039,
+   "src_ok": true,
+   "rt_class": "provisional"
+  },
+  {
+   "key": "eyes_dot__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "dot",
+   "status": "reused_t01",
+   "representative": false,
+   "face_file": "source/faces/styles/eyes_dot__rounded_diamond.blend",
+   "limits_deg": [
+    12.0,
+    8.0
+   ],
+   "src_mm": 0.256,
+   "rt_mm": 0.796,
+   "src_ok": true,
+   "rt_class": "strict"
+  },
+  {
+   "key": "eyes_winged__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "winged",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_starry__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "starry",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_ringed__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "ringed",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  },
+  {
+   "key": "eyes_half_lidded__rounded_diamond",
+   "body": "rounded_diamond",
+   "style": "half_lidded",
+   "status": "pending",
+   "representative": false,
+   "face_file": null
+  }
+ ]
+}

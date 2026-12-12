@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dotopia.local/schemas/catalog.schema.json",
+  "title": "DOTOPIA Asset Catalog",
+  "type": "object",
+  "required": ["catalog_version", "bodies", "eyes", "expressions", "eyewear", "accessories", "colors", "materials", "compatibility_rules"],
+  "$defs": {
+    "status": { "enum": ["planned", "in_progress", "review", "approved"] },
+    "item": {
+      "type": "object",
+      "required": ["id", "ui_order"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+(_[a-z0-9]+)+$" },
+        "ui_order": { "type": "integer", "minimum": 1 },
+        "status": { "$ref": "#/$defs/status" },
+        "notes": { "type": "string" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "required": ["type", "a", "b"],
+      "properties": {
+        "type": { "enum": ["forbid", "requires_variant"] },
+        "a": { "type": "string" },
+        "b": { "type": "string" },
+        "variant": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "catalog_version": { "type": "string" },
+    "bodies": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^body_" }, "family": { "enum": ["radial_body", "sdf_body"] } }, "required": ["family"] } ] } },
+    "eyes": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^eyes_" }, "layers": { "type": "array", "items": { "type": "string" }, "minItems": 1 } } } ] } },
+    "expressions": { "type": "array", "items": { "type": "object", "required": ["id"], "properties": { "id": { "pattern": "^expr_" } } } },
+    "eyewear": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^eyewear_" } } } ] } },
+    "accessories": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^acc_" }, "anchor": { "type": ["string", "null"] } } } ] } },
+    "colors": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^color_" }, "srgb": { "type": "string", "pattern": "^#[0-9A-F]{6}$" } }, "required": ["srgb"] } ] } },
+    "materials": { "type": "array", "items": { "allOf": [ { "$ref": "#/$defs/item" }, { "properties": { "id": { "pattern": "^mat_" } } } ] } },
+    "compatibility_rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+    "presets": { "type": "array" }
+  }
+}

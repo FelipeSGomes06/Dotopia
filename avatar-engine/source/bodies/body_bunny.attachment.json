@@ -1,0 +1,245 @@
+{
+  "body": "body_bunny",
+  "family": "sdf_body",
+  "profile_version": "0.2.0-experimental",
+  "space": "relative to bone 'body' (body centre); glTF axes: Y up, +Z front; 1 unit = 1 block",
+  "body_center_height": 0.75,
+  "anchors": {
+    "eye_left": {
+      "position": [
+        0.200968,
+        0.115,
+        0.443155
+      ],
+      "surface_normal": [
+        0.401937,
+        0.23,
+        0.886311
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "eye_right": {
+      "position": [
+        -0.153545,
+        0.115,
+        0.461735
+      ],
+      "surface_normal": [
+        -0.30709,
+        0.23,
+        0.923469
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "glasses_anchor": {
+      "position": [
+        0.025466,
+        0.115,
+        0.485928
+      ],
+      "surface_normal": [
+        0.050933,
+        0.23,
+        0.971857
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "head_anchor": {
+      "position": [
+        0.0,
+        0.5,
+        -0.0
+      ],
+      "surface_normal": [
+        0,
+        1,
+        0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "left_anchor": {
+      "position": [
+        0.5,
+        0.0,
+        -0.0
+      ],
+      "surface_normal": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "right_anchor": {
+      "position": [
+        -0.5,
+        0.0,
+        -0.0
+      ],
+      "surface_normal": [
+        -1.0,
+        0.0,
+        -0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "bottom_anchor": {
+      "position": [
+        0.0,
+        -0.5,
+        -0.0
+      ],
+      "surface_normal": [
+        0.0,
+        -1.0,
+        -0.0
+      ],
+      "rotation_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "gaze": {
+    "pivot": "eyes_gaze",
+    "pivot_position": [
+      -0.0,
+      0.0,
+      -0.0
+    ],
+    "method": "rigid rotation about the centre of the sphere fitted to the face region",
+    "face_fit_radius_m": 0.5,
+    "face_fit_rms_m": 2.1684468842216796e-15,
+    "yaw_limit_deg": 12,
+    "pitch_limit_deg": 8,
+    "eye_roll_per_yaw_deg": 2.8
+  },
+  "face": {
+    "yaw_deg": 3.0,
+    "eye_centre_R": [
+      0.355,
+      0.23
+    ],
+    "stroke_offset_R": [
+      0.0,
+      0.0
+    ]
+  },
+  "blink": {
+    "morph_target": "blink",
+    "closed_scale": 0.07,
+    "method": "local squash + re-projection onto the body SDF"
+  },
+  "expressions": {
+    "expr_relaxed_closed": {
+      "morphs": {
+        "eyes": [
+          "blink",
+          "hide"
+        ],
+        "stroke": [
+          "relax_mid",
+          "relax_line",
+          "relax_vanish"
+        ]
+      },
+      "see": "contracts/body_bunny.contract.json"
+    }
+  },
+  "secondary_motion": {
+    "morphs": [
+      "ear_left_sway",
+      "ear_right_sway"
+    ],
+    "vertex_groups": [
+      "ear_left",
+      "ear_right"
+    ],
+    "sway_deg_at_weight_1": 8.0
+  },
+  "acc_headphones": {
+    "cup_contact": [
+      0.9589,
+      -0.2773,
+      0.06
+    ],
+    "gap": 0.004,
+    "band": {
+      "plane_y": -0.2773,
+      "centre_xz": [
+        0.0,
+        0.1
+      ],
+      "radius": 1.157,
+      "thickness": 0.096,
+      "width": 0.13
+    },
+    "fit": {
+      "front_most_surface_under_band_R": -0.1823,
+      "clearance_R": 0.03
+    },
+    "_doc": "R units, eixos Blender do corpo. Plano da banda derivado do SDF: passa à frente das orelhas (ref_01)."
+  },
+  "overrides": {},
+  "forbidden": []
+}

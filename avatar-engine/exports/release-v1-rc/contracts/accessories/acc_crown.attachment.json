@@ -1,0 +1,708 @@
+{
+ "accessory": "acc_crown",
+ "design": {
+  "ring_r": 0.165,
+  "band_t": 0.027,
+  "band_h": 0.066,
+  "round": 0.011,
+  "points": 5,
+  "point_h": 0.08,
+  "point_r0": 0.034,
+  "point_r1": 0.013,
+  "lean_deg": 9.0,
+  "ball_r": 0.02,
+  "blend": 0.013,
+  "_iter": "it2 (2026-12-12): +40 % (it1 ring_r 0.118 ficou pequena demais nos renders); assento centrado preferido",
+  "_doc": "coroa pequena de 5 pontas arredondadas com bolinhas (ref_05, ícone 'crown'); aro liso; dourada"
+ },
+ "gap_m": 0.0015,
+ "canonical": {
+  "tris": 63740,
+  "tris_rt": 1100,
+  "non_manifold_edges": 0,
+  "non_manifold_edges_rt": 0,
+  "bbox_m": [
+   [
+    -0.1914,
+    -0.2003,
+    -0.0022
+   ],
+   [
+    0.1915,
+    0.1785,
+    0.153
+   ]
+  ]
+ },
+ "bodies": {
+  "sphere": {
+   "scale": 1.0,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00764,
+   "min_body_distance_rt_mesh_m": -0.00734,
+   "min_face_distance_m": 0.47185,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.0,
+     0.0,
+     0.467812
+    ],
+    "rotation_matrix": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0,
+      1.0
+     ]
+    ],
+    "uniform_scale": 1.0
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.0,
+     0.467812,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "uniform_scale": 1.0
+   },
+   "build_s": 1.6,
+   "seat_float_m": 0.0,
+   "seat_min_m": 0.0,
+   "embed_m": 0.00764,
+   "x0": 0.0,
+   "y0": 0.0,
+   "axis_normal_weight": 0.5,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "bunny": {
+   "scale": 0.62,
+   "fit_ok": true,
+   "runtime_push_m": 0.00608,
+   "min_body_distance_m": -0.00218,
+   "min_body_distance_rt_mesh_m": -0.008,
+   "min_face_distance_m": 0.30868,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.039615,
+     -0.178266,
+     0.45943
+    ],
+    "rotation_matrix": [
+     [
+      0.997394,
+      0.022278,
+      0.068619
+     ],
+     [
+      0.0,
+      0.951131,
+      -0.308788
+     ],
+     [
+      -0.072145,
+      0.307983,
+      0.948653
+     ]
+    ],
+    "uniform_scale": 0.62
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.039615,
+     0.45943,
+     0.178266
+    ],
+    "rotation_quat_xyzw": [
+     0.156213,
+     -0.005642,
+     -0.035652,
+     0.987064
+    ],
+    "uniform_scale": 0.62
+   },
+   "build_s": 50.7,
+   "seat_float_m": 0.0065,
+   "seat_min_m": -0.00686,
+   "embed_m": 0.00804,
+   "x0": 0.04,
+   "y0": -0.18,
+   "axis_normal_weight": 0.85,
+   "keepout_min_norm": {
+    "ear_right": 1.086,
+    "ear_left": 1.273
+   },
+   "keepout_ok": true,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "capsule": {
+   "scale": 0.62,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00801,
+   "min_body_distance_rt_mesh_m": -0.00745,
+   "min_face_distance_m": 0.32371,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.0,
+     0.0,
+     0.342212
+    ],
+    "rotation_matrix": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0,
+      1.0
+     ]
+    ],
+    "uniform_scale": 0.62
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.0,
+     0.342212,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "uniform_scale": 0.62
+   },
+   "build_s": 76.9,
+   "seat_float_m": 0.00942,
+   "seat_min_m": -0.00783,
+   "embed_m": 0.00801,
+   "x0": 0.0,
+   "y0": 0.0,
+   "axis_normal_weight": 0.5,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "rounded_triangle": {
+   "scale": 0.7,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00803,
+   "min_body_distance_rt_mesh_m": -0.00667,
+   "min_face_distance_m": 0.33399,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     -0.0,
+     0.0,
+     0.529496
+    ],
+    "rotation_matrix": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      -0.0,
+      -0.0,
+      1.0
+     ]
+    ],
+    "uniform_scale": 0.7
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     -0.0,
+     0.529496,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     -0.0,
+     1.0
+    ],
+    "uniform_scale": 0.7
+   },
+   "build_s": 247.1,
+   "seat_float_m": 0.00755,
+   "seat_min_m": -0.00086,
+   "embed_m": 0.00803,
+   "x0": 0.0,
+   "y0": 0.0,
+   "axis_normal_weight": 0.5,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "flower": {
+   "scale": 0.7,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00803,
+   "min_body_distance_rt_mesh_m": -0.00729,
+   "min_face_distance_m": 0.40529,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     -0.007033,
+     0.0,
+     0.465738
+    ],
+    "rotation_matrix": [
+     [
+      0.954497,
+      -0.0,
+      0.298222
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      -0.298222,
+      -0.0,
+      0.954497
+     ]
+    ],
+    "uniform_scale": 0.7
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     -0.007033,
+     0.465738,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     -0.150837,
+     0.988559
+    ],
+    "uniform_scale": 0.7
+   },
+   "build_s": 266.3,
+   "seat_float_m": 0.00859,
+   "seat_min_m": -0.00306,
+   "embed_m": 0.00803,
+   "x0": 0.0,
+   "y0": 0.0,
+   "axis_normal_weight": 0.85,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "frog": {
+   "scale": 0.55,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00563,
+   "min_body_distance_rt_mesh_m": -0.00448,
+   "min_face_distance_m": 0.05679,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.263245,
+     -0.139997,
+     0.420226
+    ],
+    "rotation_matrix": [
+     [
+      0.948204,
+      3.1e-05,
+      0.317662
+     ],
+     [
+      0.0,
+      1.0,
+      -9.7e-05
+     ],
+     [
+      -0.317662,
+      9.2e-05,
+      0.948204
+     ]
+    ],
+    "uniform_scale": 0.55
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.263245,
+     0.420226,
+     0.139997
+    ],
+    "rotation_quat_xyzw": [
+     4.8e-05,
+     -8e-06,
+     -0.160929,
+     0.986966
+    ],
+    "uniform_scale": 0.55
+   },
+   "build_s": 86.9,
+   "seat_float_m": 0.00223,
+   "seat_min_m": 0.00217,
+   "embed_m": 0.00563,
+   "x0": 0.274,
+   "y0": -0.14,
+   "axis_normal_weight": 1.0,
+   "bump_crest_m": [
+    0.274,
+    -0.14,
+    0.4523
+   ],
+   "tilt_out_deg": 18.5,
+   "crown_above_eye_m": 0.00779,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "heart": {
+   "scale": 0.78,
+   "fit_ok": true,
+   "runtime_push_m": 0.00111,
+   "min_body_distance_m": -0.00698,
+   "min_body_distance_rt_mesh_m": -0.008,
+   "min_face_distance_m": 0.32931,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.127585,
+     0.0,
+     0.308175
+    ],
+    "rotation_matrix": [
+     [
+      0.944837,
+      0.0,
+      -0.32754
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.32754,
+      -0.0,
+      0.944837
+     ]
+    ],
+    "uniform_scale": 0.78
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.127585,
+     0.308175,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.166076,
+     0.986113
+    ],
+    "uniform_scale": 0.78
+   },
+   "build_s": 219.0,
+   "seat_float_m": 0.00746,
+   "seat_min_m": -0.00986,
+   "embed_m": 0.00801,
+   "x0": 0.12,
+   "y0": 0.0,
+   "axis_normal_weight": 0.85,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "butterfly": {
+   "scale": 0.85,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00804,
+   "min_body_distance_rt_mesh_m": -0.00691,
+   "min_face_distance_m": 0.26232,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     -0.167029,
+     0.0,
+     0.327179
+    ],
+    "rotation_matrix": [
+     [
+      0.979628,
+      -0.0,
+      0.200823
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      -0.200823,
+      -0.0,
+      0.979628
+     ]
+    ],
+    "uniform_scale": 0.85
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     -0.167029,
+     0.327179,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     -0.100927,
+     0.994894
+    ],
+    "uniform_scale": 0.85
+   },
+   "build_s": 216.9,
+   "seat_float_m": 0.00852,
+   "seat_min_m": -0.00186,
+   "embed_m": 0.00804,
+   "x0": -0.16,
+   "y0": 0.0,
+   "axis_normal_weight": 0.85,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "rosette": {
+   "scale": 0.48,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00804,
+   "min_body_distance_rt_mesh_m": -0.00668,
+   "min_face_distance_m": 0.37908,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     -0.035746,
+     0.0,
+     0.480653
+    ],
+    "rotation_matrix": [
+     [
+      0.965536,
+      0.0,
+      -0.260269
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.260269,
+      -0.0,
+      0.965536
+     ]
+    ],
+    "uniform_scale": 0.48
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     -0.035746,
+     0.480653,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.13127,
+     0.991347
+    ],
+    "uniform_scale": 0.48
+   },
+   "build_s": 353.1,
+   "seat_float_m": 0.00785,
+   "seat_min_m": -0.00523,
+   "embed_m": 0.00804,
+   "x0": -0.04,
+   "y0": 0.0,
+   "axis_normal_weight": 0.85,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "rounded_polygon": {
+   "scale": 0.85,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.008,
+   "min_body_distance_rt_mesh_m": -0.00682,
+   "min_face_distance_m": 0.29656,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     0.042128,
+     0.0,
+     0.467089
+    ],
+    "rotation_matrix": [
+     [
+      0.997872,
+      0.0,
+      -0.065208
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.065208,
+      -0.0,
+      0.997872
+     ]
+    ],
+    "uniform_scale": 0.85
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     0.042128,
+     0.467089,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.032621,
+     0.999468
+    ],
+    "uniform_scale": 0.85
+   },
+   "build_s": 158.3,
+   "seat_float_m": 0.00985,
+   "seat_min_m": -0.0052,
+   "embed_m": 0.008,
+   "x0": 0.04,
+   "y0": 0.0,
+   "axis_normal_weight": 0.5,
+   "rt_clear_ok": true,
+   "pass": true
+  },
+  "rounded_diamond": {
+   "scale": 0.7,
+   "fit_ok": true,
+   "runtime_push_m": 0.0,
+   "min_body_distance_m": -0.00801,
+   "min_body_distance_rt_mesh_m": -0.00757,
+   "min_face_distance_m": 0.35474,
+   "face_clear_ok": true,
+   "tris_rt": 1100,
+   "transform_blender": {
+    "translation_m": [
+     -0.067654,
+     0.0,
+     0.454178
+    ],
+    "rotation_matrix": [
+     [
+      0.911876,
+      0.0,
+      -0.410467
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.410467,
+      -0.0,
+      0.911876
+     ]
+    ],
+    "uniform_scale": 0.7
+   },
+   "transform_gltf_body_space": {
+    "translation_m": [
+     -0.067654,
+     0.454178,
+     -0.0
+    ],
+    "rotation_quat_xyzw": [
+     0.0,
+     0.0,
+     0.20991,
+     0.977721
+    ],
+    "uniform_scale": 0.7
+   },
+   "build_s": 225.1,
+   "seat_float_m": 0.00884,
+   "seat_min_m": -0.00164,
+   "embed_m": 0.00801,
+   "x0": -0.08,
+   "y0": 0.0,
+   "axis_normal_weight": 0.85,
+   "rt_clear_ok": true,
+   "pass": true
+  }
+ },
+ "merged_rebuild": {
+  "rebuilt": [
+   "frog"
+  ],
+  "kept_from_previous": [
+   "sphere",
+   "bunny",
+   "capsule",
+   "rounded_triangle",
+   "flower",
+   "heart",
+   "butterfly",
+   "rosette",
+   "rounded_polygon",
+   "rounded_diamond"
+  ]
+ },
+ "build_s": 89.8,
+ "pass": true
+}

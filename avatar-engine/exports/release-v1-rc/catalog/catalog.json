@@ -1,0 +1,498 @@
+{
+  "$schema": "../schemas/catalog.schema.json",
+  "catalog_version": "0.1.0",
+  "updated": "2026-12-12",
+  "notes": "Identificadores provisórios. Ordem 'ui_order' segue as abas do app nas referências. status: planned | in_progress | review | approved.",
+  "bodies": [
+    {
+      "id": "body_flower",
+      "ui_order": 1,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "nuvem ~6 lóbulos; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_sphere",
+      "ui_order": 2,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "Golden Model (Phase 1)",
+      "release": "v1"
+    },
+    {
+      "id": "body_rounded_triangle",
+      "ui_order": 3,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "volume inflado; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_capsule",
+      "ui_order": 4,
+      "family": "sdf_body",
+      "status": "approved",
+      "notes": "orientação horizontal; T03: estádio varrido (família sdf_body); Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_frog",
+      "ui_order": 5,
+      "family": "sdf_body",
+      "status": "approved",
+      "notes": "protuberâncias dos olhos fazem parte do corpo; T04: runtime refinado sob os olhos (exceção de orçamento 4.432 tris); Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04. Exceções aceitas: orçamento do corpo (4.432 tris) e do avatar com fones (6.282); continuidade runtime 13,8° (provisória, para avaliação futura de LOD)",
+      "release": "v1"
+    },
+    {
+      "id": "body_heart",
+      "ui_order": 6,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "volume inflado; T03: entalhe raso; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_butterfly",
+      "ui_order": 7,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "4 lóbulos em X; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_bunny",
+      "ui_order": 8,
+      "family": "sdf_body",
+      "status": "approved",
+      "notes": "orelhas fazem parte do corpo; Golden Composite (Phase 2)",
+      "release": "v1"
+    },
+    {
+      "id": "body_rosette",
+      "ui_order": 9,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "borda ondulada: 12 lóbulos medidos (ref_02), lóbulo no topo; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_rounded_polygon",
+      "ui_order": 10,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "hexágono regular arredondado girado 15° (medido; lê-se como polígono irregular rotacionado); Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    },
+    {
+      "id": "body_rounded_diamond",
+      "ui_order": 11,
+      "family": "radial_body",
+      "status": "approved",
+      "notes": "quadrado a 45° arredondado, volume em domo; Fase 3 aceita (2026-12-10): geometria aprovada artisticamente (revisão do ChatGPT), com exceções técnicas documentadas no relatório T04",
+      "release": "v1"
+    }
+  ],
+  "eyes": [
+    {
+      "id": "eyes_winged",
+      "ui_order": 1,
+      "layers": [
+        "shape"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T02: 1 tom, contorno 'winged' (asa para fora); aguardando aprovação",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyes_oval",
+      "ui_order": 2,
+      "layers": [
+        "shape"
+      ],
+      "status": "approved",
+      "notes": "Golden Model; estilo de referência da Fase 1–3 (aprovado com a Fase 3)",
+      "release": "v1"
+    },
+    {
+      "id": "eyes_starry",
+      "ui_order": 3,
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T02: 2 tons (esclera + estrela + ponto escuros, uma malha); camada 'sparkle' do plano = pupila escura; aguardando aprovação",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyes_vertical_pupil",
+      "ui_order": 4,
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T01; T02: fechado de 2 tons corrigido, meio-piscar squash, faixa de borda em corpos claros; aguardando aprovação",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyes_dot",
+      "ui_order": 5,
+      "layers": [
+        "shape"
+      ],
+      "status": "approved",
+      "notes": "Fase 4 · T01 (rosto inalterado na T02); aguardando aprovação · aprovado no V1 Release Candidate (Breno, 2026-12-12)",
+      "release": "v1"
+    },
+    {
+      "id": "eyes_round",
+      "ui_order": 6,
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T01; T02: fechado de 2 tons corrigido, meio-piscar squash, faixa de borda em corpos claros; aguardando aprovação",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyes_ringed",
+      "ui_order": 7,
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T02: 2 tons (anel claro + disco escuro); camada 'ring' do plano = esclera; brilho interno do ícone não modelado; aguardando aprovação",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyes_half_lidded",
+      "ui_order": 8,
+      "layers": [
+        "shape"
+      ],
+      "status": "review",
+      "notes": "Fase 4 · T02: 1 tom, contorno em T (pálpebra + pupila numa forma só); aguardando aprovação",
+      "release": "post_v1"
+    }
+  ],
+  "expressions": [
+    {
+      "id": "expr_neutral",
+      "release": "v1"
+    },
+    {
+      "id": "expr_blink",
+      "release": "v1"
+    },
+    {
+      "id": "expr_happy",
+      "release": "v1"
+    },
+    {
+      "id": "expr_sad",
+      "release": "v1"
+    },
+    {
+      "id": "expr_surprised",
+      "release": "v1"
+    },
+    {
+      "id": "expr_confused",
+      "release": "v1"
+    },
+    {
+      "id": "expr_relaxed_closed",
+      "release": "v1"
+    },
+    {
+      "id": "expr_sleeping",
+      "release": "v1"
+    }
+  ],
+  "eyewear": [
+    {
+      "id": "eyewear_none",
+      "ui_order": 1,
+      "status": "approved",
+      "release": "v1"
+    },
+    {
+      "id": "eyewear_monocle",
+      "ui_order": 2,
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyewear_oval_frames",
+      "ui_order": 3,
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyewear_square_shades",
+      "ui_order": 4,
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyewear_cat_eye_shades",
+      "ui_order": 5,
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "eyewear_round_shades",
+      "ui_order": 6,
+      "status": "planned",
+      "release": "post_v1"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "acc_none",
+      "ui_order": 1,
+      "anchor": null,
+      "status": "approved",
+      "release": "v1"
+    },
+    {
+      "id": "acc_headphones",
+      "ui_order": 2,
+      "anchor": "head_anchor",
+      "status": "planned",
+      "release": "v1"
+    },
+    {
+      "id": "acc_bow_tie",
+      "ui_order": 3,
+      "anchor": "bottom_anchor",
+      "status": "approved",
+      "release": "v1",
+      "slot": "neck_front",
+      "notes": "V1 (2026-12-12): desenho canônico único (asas arredondadas + nó), escuro #141418 acetinado; encaixe por corpo no slot neck_front (source/accessories/acc_bow_tie.attachment.json); aguardando aprovação · anchor de catálogo mantido (bottom_anchor); no runtime a malha é filha do bone 'body' (slot neck_front) · aprovado no V1 Release Candidate (Breno, 2026-12-12)",
+      "bone": "body"
+    },
+    {
+      "id": "acc_soft_cap",
+      "ui_order": 4,
+      "anchor": "head_anchor",
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "acc_rounded_hat",
+      "ui_order": 5,
+      "anchor": "head_anchor",
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "acc_beret",
+      "ui_order": 6,
+      "anchor": "head_anchor",
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "acc_antenna",
+      "ui_order": 7,
+      "anchor": "head_anchor",
+      "status": "planned",
+      "release": "post_v1"
+    },
+    {
+      "id": "acc_side_tuft",
+      "ui_order": 8,
+      "anchor": "left_anchor",
+      "status": "planned",
+      "notes": "lado a confirmar (miniatura mostra topo-esquerda da imagem)",
+      "release": "post_v1"
+    },
+    {
+      "id": "acc_crown",
+      "ui_order": 9,
+      "anchor": "head_anchor",
+      "status": "approved",
+      "release": "v1",
+      "slot": "headwear",
+      "notes": "V1 (2026-12-12): coroa canônica de 5 pontas com bolinhas, dourada #E8B33F polida; assento por corpo no topo (source/accessories/acc_crown.attachment.json); aguardando aprovação · aprovado no V1 Release Candidate (Breno, 2026-12-12); sapo: coroa sobre a protuberância do olho esquerdo, inclinada para fora (ajuste pedido na aprovação)"
+    }
+  ],
+  "colors": [
+    {
+      "id": "color_white",
+      "ui_order": 1,
+      "srgb": "#FFFFFF",
+      "measured_swatch": "#FFFFFF",
+      "release": "v1"
+    },
+    {
+      "id": "color_pink",
+      "ui_order": 2,
+      "srgb": "#FA71AB",
+      "measured_swatch": "#FA70AB",
+      "release": "v1"
+    },
+    {
+      "id": "color_magenta",
+      "ui_order": 3,
+      "srgb": "#DE6ADC",
+      "measured_swatch": "#DD6ADC",
+      "release": "v1"
+    },
+    {
+      "id": "color_purple",
+      "ui_order": 4,
+      "srgb": "#A25DFF",
+      "measured_swatch": "#A25BFF",
+      "release": "v1"
+    },
+    {
+      "id": "color_blue",
+      "ui_order": 5,
+      "srgb": "#4878FF",
+      "measured_swatch": "#4778FF",
+      "release": "v1"
+    },
+    {
+      "id": "color_cyan",
+      "ui_order": 6,
+      "srgb": "#00B0FF",
+      "measured_swatch": "#00B1FF",
+      "release": "v1"
+    },
+    {
+      "id": "color_teal",
+      "ui_order": 7,
+      "srgb": "#05BB9F",
+      "measured_swatch": "#04BB9F",
+      "release": "v1"
+    },
+    {
+      "id": "color_lime",
+      "ui_order": 8,
+      "srgb": "#B7D80B",
+      "measured_swatch": "#B6D80B",
+      "release": "v1"
+    },
+    {
+      "id": "color_yellow",
+      "ui_order": 9,
+      "srgb": "#FFCC39",
+      "measured_swatch": "#FFCC38",
+      "release": "v1"
+    },
+    {
+      "id": "color_coral",
+      "ui_order": 10,
+      "srgb": "#FF8066",
+      "measured_swatch": "#FF8066",
+      "release": "v1"
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat_smooth",
+      "ui_order": 1,
+      "status": "planned",
+      "release": "v1"
+    },
+    {
+      "id": "mat_fuzzy",
+      "ui_order": 2,
+      "status": "planned",
+      "release": "v1"
+    }
+  ],
+  "compatibility_rules": [],
+  "presets": [
+    {
+      "id": "preset_golden_sphere",
+      "body": "body_sphere",
+      "eyes": "eyes_oval",
+      "eyewear": "eyewear_none",
+      "accessory": "acc_none",
+      "color": "color_white",
+      "material": "mat_smooth",
+      "expression": "expr_neutral"
+    },
+    {
+      "id": "preset_pixie",
+      "body": "body_bunny",
+      "eyes": null,
+      "eyewear": "eyewear_none",
+      "accessory": "acc_headphones",
+      "color": "color_pink",
+      "material": "mat_fuzzy",
+      "expression": "expr_relaxed_closed",
+      "notes": "eyes = null: estilo base não determinável pelas referências atuais"
+    }
+  ],
+  "release_v1": {
+    "_doc": "Escopo V1 reduzido aprovado pelo Breno (2026-12-12, V1 Release Sprint). Itens com release 'post_v1' são adiados, não apagados.",
+    "bodies": [
+      "body_flower",
+      "body_sphere",
+      "body_rounded_triangle",
+      "body_capsule",
+      "body_frog",
+      "body_heart",
+      "body_butterfly",
+      "body_bunny",
+      "body_rosette",
+      "body_rounded_polygon",
+      "body_rounded_diamond"
+    ],
+    "eyes": [
+      "eyes_oval",
+      "eyes_dot"
+    ],
+    "eyewear": [
+      "eyewear_none"
+    ],
+    "accessories": [
+      "acc_none",
+      "acc_headphones",
+      "acc_crown",
+      "acc_bow_tie"
+    ],
+    "colors": [
+      "color_white",
+      "color_pink",
+      "color_magenta",
+      "color_purple",
+      "color_blue",
+      "color_cyan",
+      "color_teal",
+      "color_lime",
+      "color_yellow",
+      "color_coral"
+    ],
+    "materials": [
+      "mat_smooth",
+      "mat_fuzzy"
+    ],
+    "theoretical_combinations": 1760,
+    "default_config": {
+      "body": "body_sphere",
+      "color": "color_white",
+      "eyes": "eyes_oval",
+      "material": "mat_smooth",
+      "accessory": "acc_none",
+      "expression": "expr_neutral"
+    },
+    "fallbacks": {
+      "material": "mat_smooth",
+      "eyes": "eyes_oval",
+      "accessory": "acc_none",
+      "body": "body_sphere",
+      "color": "color_white",
+      "_doc": "[proposta] valor usado quando o ID pedido está fora do V1, é desconhecido ou o asset não carrega"
+    },
+    "status": "approved (Breno, 2026-12-12) — produção de assets da V1 encerrada"
+  }
+}

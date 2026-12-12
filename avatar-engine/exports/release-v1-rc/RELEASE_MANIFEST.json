@@ -1,0 +1,1015 @@
+{
+  "release": "DOTOPIA V1 asset release candidate",
+  "date": "2026-12-12",
+  "status": "release-candidate: formato GLB do contrato EXPERIMENTAL (ADR-0004) ainda não confirmado no renderer do mod",
+  "canonical_v1": {
+    "bodies": 11,
+    "eyes": [
+      "eyes_oval",
+      "eyes_dot"
+    ],
+    "accessories": [
+      "acc_none",
+      "acc_headphones",
+      "acc_crown",
+      "acc_bow_tie"
+    ],
+    "colors": 10,
+    "materials": [
+      "mat_smooth",
+      "mat_fuzzy"
+    ],
+    "theoretical_combinations": 1760
+  },
+  "not_included": "Fase 4 · T02 (adiada): Round, Vertical Pupil, Winged, Starry, Ringed, Half-lidded; óculos; demais acessórios; avatares especiais",
+  "counts": {
+    "glb_body": 11,
+    "glb_face": 22,
+    "glb_accessory": 33
+  },
+  "expected": {
+    "glb_body": 11,
+    "glb_face": 22,
+    "glb_accessory": 33
+  },
+  "missing_sources": [],
+  "complete": true,
+  "files": [
+    {
+      "path": "models/bodies/body_sphere.glb",
+      "kind": "glb_body",
+      "id": "body_sphere",
+      "bytes": 116476,
+      "sha256": "db3dd414428cd1af0e0e3e7a8cc86c0e57269bc59c5b04547d3cd15bee5175ee",
+      "source": "exports/experimental/phase-03-task-04/body_sphere.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__sphere.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_sphere",
+      "bytes": 125812,
+      "sha256": "73902765906b9b6f5499d28f7d18b70d71b15fb995a4e8f48c32318cb65f8914",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__sphere.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__sphere.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_sphere",
+      "bytes": 131584,
+      "sha256": "6d47d3b9c8d433f32a1eb2d1b4082989f393b01792c54a71de6023eb9e53be05",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__sphere.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__sphere.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_sphere",
+      "bytes": 33180,
+      "sha256": "ed87b74111fe46253cf57fcccd33dc6c5a96801ecab14f3fce7b4057b8f96c75",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__sphere.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__sphere.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_sphere",
+      "bytes": 25028,
+      "sha256": "f02b76d1967c01528f547d73e9cbd478fcd37e26cc585b02b4e2b10b98e1c822",
+      "source": "exports/experimental/release-v1-rc/acc_crown__sphere.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__sphere.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_sphere",
+      "bytes": 17908,
+      "sha256": "edec5e3a184714c006d2e0adf07f95ca4e0c5bae347a1bc0f580ca4dda97612c",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__sphere.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_sphere.contract.json",
+      "kind": "contract",
+      "id": "body_sphere",
+      "bytes": 29825,
+      "sha256": "c825df6768587147552258024437a0f278bad64c5cbe30e9f3fe0df7595ae121",
+      "source": "source/bodies/contracts/body_sphere.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_bunny.glb",
+      "kind": "glb_body",
+      "id": "body_bunny",
+      "bytes": 236640,
+      "sha256": "8eb681c8fefaffbadc5fc2c1213393d39901177e8ef8b5ae56059809b819390e",
+      "source": "exports/experimental/phase-03-task-04/body_bunny.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__bunny.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_bunny",
+      "bytes": 126120,
+      "sha256": "1c9d38db27d623a19337d6e6ec93c43dfca4dd598037aa8273a50e065759a951",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__bunny.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__bunny.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_bunny",
+      "bytes": 133448,
+      "sha256": "39b686293ae1f77ac2bc3fed4eb6b3a4d5624a18873d509ac2418393573d84b3",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__bunny.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__bunny.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_bunny",
+      "bytes": 33160,
+      "sha256": "0006d04b590db4557c60a81e97d78a5aecaf8c6bec7da83ef79340d3f075f7da",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__bunny.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__bunny.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_bunny",
+      "bytes": 25008,
+      "sha256": "a8b14e553a9f93e0c6e2e8ea47194a80365ecddd3be16e8da92ec1a3500ca9fe",
+      "source": "exports/experimental/release-v1-rc/acc_crown__bunny.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__bunny.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_bunny",
+      "bytes": 17960,
+      "sha256": "eba7cb3cd6d3dda7e291b3e5b85eed38dcace913c75696cf146f822ddbe2f346",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__bunny.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_bunny.contract.json",
+      "kind": "contract",
+      "id": "body_bunny",
+      "bytes": 31517,
+      "sha256": "569080319e51e7ad3900d0ee5b7a1bcb92874512419ae4bd6c9fddb6ad6c37af",
+      "source": "source/bodies/contracts/body_bunny.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_capsule.glb",
+      "kind": "glb_body",
+      "id": "body_capsule",
+      "bytes": 142412,
+      "sha256": "b3e5354abc2d79efb5f0f937231aa5e70f178d40830c72ac931b0b27ae550544",
+      "source": "exports/experimental/phase-03-task-04/body_capsule.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__capsule.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_capsule",
+      "bytes": 303252,
+      "sha256": "c20959fddc8c37fe03a97344d8a6b3525d7d4d3e0081f3d3f7ddb4bcb08771f4",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__capsule.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__capsule.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_capsule",
+      "bytes": 352244,
+      "sha256": "26ebdb45d34e09c286dcb6faaa24374beb45079d1d5bd7346807563c2d26bf77",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__capsule.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__capsule.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_capsule",
+      "bytes": 33268,
+      "sha256": "f9121e0fa954b3ff9ad532e2d3bb29e771e370620aa4697137ba3101a5f23295",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__capsule.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__capsule.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_capsule",
+      "bytes": 25072,
+      "sha256": "3f9ed4bdec431953b7021ba59093976ccd930953cddd26a1da11611caa97f78e",
+      "source": "exports/experimental/release-v1-rc/acc_crown__capsule.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__capsule.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_capsule",
+      "bytes": 17980,
+      "sha256": "0e4826d51c6f6eec77fecd63a5e1c4cc829fd5b994fe2d3b6b842f25ad716c02",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__capsule.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_capsule.contract.json",
+      "kind": "contract",
+      "id": "body_capsule",
+      "bytes": 68790,
+      "sha256": "e9efb5fa5226081645783fc2d03fe708800ca4d5396dcafc24bd30cf4d6317b6",
+      "source": "source/bodies/contracts/body_capsule.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_rounded_triangle.glb",
+      "kind": "glb_body",
+      "id": "body_rounded_triangle",
+      "bytes": 144656,
+      "sha256": "69f4fd85080402e4a3557443ee2ea5a3b2435d3e8adb5b6adc4110da9a6cb2f8",
+      "source": "exports/experimental/phase-03-task-04/body_rounded_triangle.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__rounded_triangle.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_rounded_triangle",
+      "bytes": 308876,
+      "sha256": "54a1560cf96f6caa953e0e28be8e1e0767e4a8ed4d0e71218c1a88084b78aaed",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__rounded_triangle.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__rounded_triangle.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_rounded_triangle",
+      "bytes": 352080,
+      "sha256": "5684521dda93108b31fae091b942725a9f57fbc27caef5b88c2c0e445f21f1ea",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__rounded_triangle.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__rounded_triangle.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_rounded_triangle",
+      "bytes": 33336,
+      "sha256": "f168745901ba99b323abfa99d3a65d3e20a0cbd53692784f917d9ce07b3c54a4",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__rounded_triangle.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__rounded_triangle.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_rounded_triangle",
+      "bytes": 25112,
+      "sha256": "76485fb0f40e3629e3ad7107f23b137ad64296007c77c649350c9c5d614530ca",
+      "source": "exports/experimental/release-v1-rc/acc_crown__rounded_triangle.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__rounded_triangle.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_rounded_triangle",
+      "bytes": 18140,
+      "sha256": "596a7c3c7b01171936a4a096a1c214a2d814e7437e3211412f71d55316908ebb",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__rounded_triangle.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_rounded_triangle.contract.json",
+      "kind": "contract",
+      "id": "body_rounded_triangle",
+      "bytes": 68518,
+      "sha256": "45c9f7ba64e3381c70b0033d2f1462b01f1b79c7676c02d3c2996c006bb2a16a",
+      "source": "source/bodies/contracts/body_rounded_triangle.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_flower.glb",
+      "kind": "glb_body",
+      "id": "body_flower",
+      "bytes": 140408,
+      "sha256": "024e5d66c6a5daefe7284411a081ff21ad68d46b54a021dbffac23649104f47c",
+      "source": "exports/experimental/phase-03-task-04/body_flower.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__flower.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_flower",
+      "bytes": 309280,
+      "sha256": "3d38344c647c98e250708fc6db182b84272a99b36817524ba62c7d54612faf18",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__flower.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__flower.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_flower",
+      "bytes": 351920,
+      "sha256": "d277717d988b47c08757c7bcd997216046c8ca7bf542806c1c5d61c1e6f3dbf7",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__flower.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__flower.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_flower",
+      "bytes": 33296,
+      "sha256": "ea0079dcc9766e2827ca09202eb6ded978b9feaa86e292a0aaf170b22b0d7524",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__flower.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__flower.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_flower",
+      "bytes": 25100,
+      "sha256": "583f67fc16d17420b8298aadf55c872c917af746cf40cacd5932e8be4cc46c12",
+      "source": "exports/experimental/release-v1-rc/acc_crown__flower.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__flower.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_flower",
+      "bytes": 18060,
+      "sha256": "b1b9735f9f741edefafaee08b78eccf7468f8d2758d41e3132bdf97b01cce35d",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__flower.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_flower.contract.json",
+      "kind": "contract",
+      "id": "body_flower",
+      "bytes": 68518,
+      "sha256": "9e04422dff05fde397c1370d309f0b51d0c10e012adab1e945dc8ab1c714429c",
+      "source": "source/bodies/contracts/body_flower.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_frog.glb",
+      "kind": "glb_body",
+      "id": "body_frog",
+      "bytes": 162752,
+      "sha256": "97354260ab3bc04047cdc0505ce42d2d3d905856addeecfd95085b2f03b73137",
+      "source": "exports/experimental/phase-03-task-04/body_frog.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__frog.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_frog",
+      "bytes": 303356,
+      "sha256": "eb0b325c0657a3840491cfe660df3847a055d25e38c85a3a4fb4fd3a4f2c3324",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__frog.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__frog.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_frog",
+      "bytes": 352144,
+      "sha256": "64537b20fcc7111240720c1361f7163ede0201b5a77e11f8fd84faf8a92298ce",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__frog.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__frog.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_frog",
+      "bytes": 33268,
+      "sha256": "2e7761d7e6d63e6308cd9ec47dbb39bbb2dc6bc388eaa812e69cf7093d246a98",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__frog.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__frog.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_frog",
+      "bytes": 25116,
+      "sha256": "abb5987ae98e2cd87505b7f11e66efbc68daa98f4365c76ff90249a712864140",
+      "source": "exports/experimental/release-v1-rc/acc_crown__frog.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__frog.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_frog",
+      "bytes": 18016,
+      "sha256": "d29d08b87b99b8b47397c4615feaab436f5da904c84dc073bfd649079b759de8",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__frog.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_frog.contract.json",
+      "kind": "contract",
+      "id": "body_frog",
+      "bytes": 69378,
+      "sha256": "84e192e0cbfa658e9f4365fef6c7b1829c189dcea0128ab361278f674ad7d01b",
+      "source": "source/bodies/contracts/body_frog.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_heart.glb",
+      "kind": "glb_body",
+      "id": "body_heart",
+      "bytes": 139528,
+      "sha256": "63d73c6abdec4c0385823aeab7afa55a5222b1ec57529d9b7f4a1270cf592b32",
+      "source": "exports/experimental/phase-03-task-04/body_heart.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__heart.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_heart",
+      "bytes": 303452,
+      "sha256": "6703b2a6868c89115a6bfcab4cef2da199f1826fd781bc20e353fbc99fc5ec96",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__heart.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__heart.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_heart",
+      "bytes": 352276,
+      "sha256": "d095913aa9dacff694ea21ebbc1cbbaec35c9e1231d19f168bb2bd896fc58761",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__heart.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__heart.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_heart",
+      "bytes": 33324,
+      "sha256": "412b1b968ea88f47b721c535edd280a1eba4f9c01ddb7027b61e4e1bd92b965e",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__heart.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__heart.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_heart",
+      "bytes": 25140,
+      "sha256": "970761f197ac7ad516c7b0537c585859090a9200a7e7a04a61dcd620ddc70458",
+      "source": "exports/experimental/release-v1-rc/acc_crown__heart.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__heart.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_heart",
+      "bytes": 17964,
+      "sha256": "33c6f1580d2c5e32a46ee32c6cd7effce4f831c53452e050b6c7acb1895d7076",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__heart.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_heart.contract.json",
+      "kind": "contract",
+      "id": "body_heart",
+      "bytes": 68719,
+      "sha256": "1876563f8849e6641ee698bd78a458ce7729d6388f0de2827d78c49816d065ac",
+      "source": "source/bodies/contracts/body_heart.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_butterfly.glb",
+      "kind": "glb_body",
+      "id": "body_butterfly",
+      "bytes": 144864,
+      "sha256": "ebf85baff862de4b67ebc6f517d9bcb25a896d9acb7f14d1abc6aab3a1e392a4",
+      "source": "exports/experimental/phase-03-task-04/body_butterfly.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__butterfly.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_butterfly",
+      "bytes": 303056,
+      "sha256": "7b66f473bf0d3c2a744e0b77729ce317579def084563c67f6b25f84850450a39",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__butterfly.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__butterfly.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_butterfly",
+      "bytes": 351616,
+      "sha256": "41b4813a8d9591cee6d823c5b4db1d49b9c49e1c344134545cae77a92bbef56f",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__butterfly.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__butterfly.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_butterfly",
+      "bytes": 33368,
+      "sha256": "847b6a58fb9b5f17ff9256d8b72c319c88d7228e08834faefa2fe727c572317f",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__butterfly.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__butterfly.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_butterfly",
+      "bytes": 25168,
+      "sha256": "72acd279250c0705c270fb236a24cacdd68e67c342d6b23a38f583389e811631",
+      "source": "exports/experimental/release-v1-rc/acc_crown__butterfly.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__butterfly.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_butterfly",
+      "bytes": 17960,
+      "sha256": "9ed9dc80ec7ca82dcf01ce720d005eb45c4e63121770095c118358e0797a2696",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__butterfly.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_butterfly.contract.json",
+      "kind": "contract",
+      "id": "body_butterfly",
+      "bytes": 68671,
+      "sha256": "7ec90500bf6f1bf542e14fd5cc851473af54f742de2904494653033cde9b41ba",
+      "source": "source/bodies/contracts/body_butterfly.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_rosette.glb",
+      "kind": "glb_body",
+      "id": "body_rosette",
+      "bytes": 148900,
+      "sha256": "94b2bab277a64ffd36612053750c01d7286c937634a6f11ee2bd8f846cb92015",
+      "source": "exports/experimental/phase-03-task-04/body_rosette.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__rosette.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_rosette",
+      "bytes": 303568,
+      "sha256": "f35fa843ceda4f7cf9b2551bd12fd8d23976a139e2ff50872a367e2d35e553ac",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__rosette.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__rosette.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_rosette",
+      "bytes": 352312,
+      "sha256": "0197f8fd96e0f466aaf276605b6b97105f29610475f3133d20c23bc29933acb1",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__rosette.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__rosette.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_rosette",
+      "bytes": 33228,
+      "sha256": "5b8d8184a85f7f6819bf11e309a7d3b554786d85491ce87a42014ed881a99ad4",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__rosette.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__rosette.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_rosette",
+      "bytes": 25036,
+      "sha256": "df59c1ea77f8c7556c7e663f125e210c487140a2b872c178d9c526e1c69e4fe4",
+      "source": "exports/experimental/release-v1-rc/acc_crown__rosette.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__rosette.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_rosette",
+      "bytes": 17996,
+      "sha256": "2e22d98e65c128949b33f0e4b08e7c125ded239e874f4c571dd7c802392da88d",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__rosette.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_rosette.contract.json",
+      "kind": "contract",
+      "id": "body_rosette",
+      "bytes": 68995,
+      "sha256": "050e5e4110b5264031116c382358e569a39459b4d1eafc906b3e6d7b67e431c1",
+      "source": "source/bodies/contracts/body_rosette.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_rounded_polygon.glb",
+      "kind": "glb_body",
+      "id": "body_rounded_polygon",
+      "bytes": 140156,
+      "sha256": "bca69667529e189f14b0da4c326c3c2966363d92c76db3b9d74d4164d1d7d387",
+      "source": "exports/experimental/phase-03-task-04/body_rounded_polygon.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__rounded_polygon.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_rounded_polygon",
+      "bytes": 303872,
+      "sha256": "8d9661d8008a42a911ee75914fd572afbed60486a78449d73db534ba8e1bac46",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__rounded_polygon.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__rounded_polygon.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_rounded_polygon",
+      "bytes": 352448,
+      "sha256": "105861fe5c837c61532add32359ae227f02fa768b02fd34348d2bf000640fb64",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__rounded_polygon.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__rounded_polygon.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_rounded_polygon",
+      "bytes": 33464,
+      "sha256": "65afe64fbc58fa09b161d06966b24ea478688fe35eafc2acac2598280195e227",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__rounded_polygon.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__rounded_polygon.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_rounded_polygon",
+      "bytes": 25268,
+      "sha256": "ada55e099933acd045c4ed9ee91684c768264da58ebab44403126f4b54aec79f",
+      "source": "exports/experimental/release-v1-rc/acc_crown__rounded_polygon.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__rounded_polygon.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_rounded_polygon",
+      "bytes": 18128,
+      "sha256": "e0854cfa2e9aa12e0369fd9fc4094c1aadcb9ea091cf6da83cdc2e2ca92d08cf",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__rounded_polygon.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_rounded_polygon.contract.json",
+      "kind": "contract",
+      "id": "body_rounded_polygon",
+      "bytes": 68939,
+      "sha256": "1b6f369fd835d050fcb5214636cb2f9dc75012a9fcdb705c8f2d8259c8ed3d43",
+      "source": "source/bodies/contracts/body_rounded_polygon.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "models/bodies/body_rounded_diamond.glb",
+      "kind": "glb_body",
+      "id": "body_rounded_diamond",
+      "bytes": 151000,
+      "sha256": "0ca14f7fcdec78f026fd05cb5a506c065d4e05ba368e624af27c23582a5294ea",
+      "source": "exports/experimental/phase-03-task-04/body_rounded_diamond.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_oval/face_oval__rounded_diamond.glb",
+      "kind": "glb_face",
+      "id": "eyes_oval@body_rounded_diamond",
+      "bytes": 303908,
+      "sha256": "a72dc90daab0b746402d971d498a26cbfd72b4ab26ac20c6c7d9e9b4c361cea1",
+      "source": "exports/experimental/phase-03-task-04/face_oval_relaxed__rounded_diamond.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/faces/eyes_dot/face_dot__rounded_diamond.glb",
+      "kind": "glb_face",
+      "id": "eyes_dot@body_rounded_diamond",
+      "bytes": 352104,
+      "sha256": "6b135fa345a3da338baa4ec585fceaa894f0a595cd08401780d2de86367780a9",
+      "source": "exports/experimental/phase-04-task-01/face_dot_relaxed__rounded_diamond.experimental.glb",
+      "origin": "phase-04-task-01 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_headphones/acc_headphones__rounded_diamond.glb",
+      "kind": "glb_accessory",
+      "id": "acc_headphones@body_rounded_diamond",
+      "bytes": 33516,
+      "sha256": "7d31cc19584537a1c661442ac9477658d0e28e9ecb7b3fc97fc65cf777e31891",
+      "source": "exports/experimental/phase-03-task-04/acc_headphones__rounded_diamond.experimental.glb",
+      "origin": "phase-03-task-04 (selada)"
+    },
+    {
+      "path": "models/accessories/acc_crown/acc_crown__rounded_diamond.glb",
+      "kind": "glb_accessory",
+      "id": "acc_crown@body_rounded_diamond",
+      "bytes": 25284,
+      "sha256": "84a87b7e17ab869cfb36d4ecba91967a16bf666cc03e9a0651db85c36ec8d308",
+      "source": "exports/experimental/release-v1-rc/acc_crown__rounded_diamond.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "models/accessories/acc_bow_tie/acc_bow_tie__rounded_diamond.glb",
+      "kind": "glb_accessory",
+      "id": "acc_bow_tie@body_rounded_diamond",
+      "bytes": 18116,
+      "sha256": "8451f4d3cfecb99fe84fb866eeca13dfbc9cacbb0b4b15e338a66b31e36c8727",
+      "source": "exports/experimental/release-v1-rc/acc_bow_tie__rounded_diamond.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)"
+    },
+    {
+      "path": "contracts/bodies/body_rounded_diamond.contract.json",
+      "kind": "contract",
+      "id": "body_rounded_diamond",
+      "bytes": 69045,
+      "sha256": "a136f5a994e89aaa4eb848c47775cee78d61f785b9a5263b0b884879f0279086",
+      "source": "source/bodies/contracts/body_rounded_diamond.contract.json",
+      "origin": "source"
+    },
+    {
+      "path": "samples/v1_mix__bunny_purple_fuzzy_dot_hp.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__bunny_purple_fuzzy_dot_hp",
+      "bytes": 347532,
+      "sha256": "354068ace12686c51a3c8f93d976d8d25681de51c5196a9c0cd79001c5085e3f",
+      "source": "exports/experimental/release-v1-rc/v1_mix__bunny_purple_fuzzy_dot_hp.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__butterfly_magenta_fuzzy_oval_bow.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__butterfly_magenta_fuzzy_oval_bow",
+      "bytes": 436476,
+      "sha256": "8a49b3a7be59d205404871a6018b2cea26106ad2e3f2dbf538af79ad06d66e98",
+      "source": "exports/experimental/release-v1-rc/v1_mix__butterfly_magenta_fuzzy_oval_bow.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__capsule_yellow_smooth_oval_hp.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__capsule_yellow_smooth_oval_hp",
+      "bytes": 423332,
+      "sha256": "54a6b4f8c55c11d2674f5b18d77a3ea1cf31faaa3249ec5cc547a28074fad851",
+      "source": "exports/experimental/release-v1-rc/v1_mix__capsule_yellow_smooth_oval_hp.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__diamond_cyan_fuzzy_dot_crown.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__diamond_cyan_fuzzy_dot_crown",
+      "bytes": 500408,
+      "sha256": "9443bddfc98b60ad72caeb24db4e4187cea39da58c2bc43aa1bcf442ebeda88e",
+      "source": "exports/experimental/release-v1-rc/v1_mix__diamond_cyan_fuzzy_dot_crown.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__frog_lime_smooth_dot_bow.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__frog_lime_smooth_dot_bow",
+      "bytes": 476764,
+      "sha256": "d5b2a2ab2b22db77ac1918583e5394f70c281fc09f8af3860dd8c28af59f5e30",
+      "source": "exports/experimental/release-v1-rc/v1_mix__frog_lime_smooth_dot_bow.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__heart_coral_fuzzy_oval_crown.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__heart_coral_fuzzy_oval_crown",
+      "bytes": 437200,
+      "sha256": "ce8eabe3204fe35bbac7cccfb8d01a2980ea5bc61751b1a4837923b4e37be468",
+      "source": "exports/experimental/release-v1-rc/v1_mix__heart_coral_fuzzy_oval_crown.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__rosette_teal_fuzzy_dot_none.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__rosette_teal_fuzzy_dot_none",
+      "bytes": 477044,
+      "sha256": "104adcfe2e20a8edefd117a96a143b887dc57254f386da714aab1932226c89be",
+      "source": "exports/experimental/release-v1-rc/v1_mix__rosette_teal_fuzzy_dot_none.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "samples/v1_mix__sphere_white_smooth_oval_none.glb",
+      "kind": "glb_sample_avatar",
+      "id": "v1_mix__sphere_white_smooth_oval_none",
+      "bytes": 190484,
+      "sha256": "5cc8b8790905d4b8d4a4468742a1718a02478d5f304c740436014c62d9b86711",
+      "source": "exports/experimental/release-v1-rc/v1_mix__sphere_white_smooth_oval_none.experimental.glb",
+      "origin": "release-v1-rc (sprint V1)",
+      "note": "avatar completo de teste (composição de exemplo; não é preset oficial)"
+    },
+    {
+      "path": "contracts/accessories/acc_crown.attachment.json",
+      "kind": "attachment",
+      "id": "acc_crown",
+      "bytes": 12715,
+      "sha256": "c518c3a6ab21db00974660d20af52fadea631a515e200a167acbcad88ce34f6b",
+      "source": "source/accessories/acc_crown.attachment.json",
+      "origin": "source (acc_v1.py)"
+    },
+    {
+      "path": "contracts/accessories/acc_bow_tie.attachment.json",
+      "kind": "attachment",
+      "id": "acc_bow_tie",
+      "bytes": 12235,
+      "sha256": "4adfc6e281a77d53c264e4e0a28bd1963287bc9faf9d7422ebc3a7ac10e46e10",
+      "source": "source/accessories/acc_bow_tie.attachment.json",
+      "origin": "source (acc_v1.py)"
+    },
+    {
+      "path": "catalog/catalog.json",
+      "kind": "metadata",
+      "id": "catalog",
+      "bytes": 13879,
+      "sha256": "898015a17fb59b9ac7986ccebbd370ea44d790a2ed1df2cc997908bb788f21f0",
+      "source": "catalog/catalog.json",
+      "origin": "source"
+    },
+    {
+      "path": "catalog/catalog.schema.json",
+      "kind": "metadata",
+      "id": "catalog.schema",
+      "bytes": 2530,
+      "sha256": "c0ada863df63a957d9c9c6396838fda19fa145b85605af85ec6c3dc124fe9d50",
+      "source": "schemas/catalog.schema.json",
+      "origin": "source"
+    },
+    {
+      "path": "catalog/companion-config.v1.schema.json",
+      "kind": "metadata",
+      "id": "companion-config.v1.schema",
+      "bytes": 1807,
+      "sha256": "f283159ef6d7782e2822f04ec044e12b69ab92f9c06f4830f474b14da1a4f1ed",
+      "source": "schemas/companion-config.v1.schema.json",
+      "origin": "source"
+    },
+    {
+      "path": "catalog/default-companion-config.v1.json",
+      "kind": "metadata",
+      "id": "default-companion-config.v1",
+      "bytes": 192,
+      "sha256": "d27d3e7efc9a3b2fde71eaef4d2cc6186a0e43830f9249689a050c14fd809253",
+      "source": "catalog/default-companion-config.v1.json",
+      "origin": "source"
+    },
+    {
+      "path": "contracts/body-attachment-contract.schema.json",
+      "kind": "metadata",
+      "id": "body-attachment-contract.schema",
+      "bytes": 7445,
+      "sha256": "d13b958ab0a3b9de174552d10db503ca13798866b4ecd5e3dd3ccd15ec0bea9f",
+      "source": "schemas/body-attachment-contract.schema.json",
+      "origin": "source"
+    },
+    {
+      "path": "catalog/catalog.v1.json",
+      "kind": "metadata",
+      "id": "catalog_v1",
+      "origin": "gerado",
+      "bytes": 10159,
+      "sha256": "ccd2931c10df2d3f4dd645554db3b1dbb82975444e4b187f53d75034a9b42c33"
+    },
+    {
+      "path": "materials/mat_fuzzy.params.json",
+      "kind": "material",
+      "id": "mat_fuzzy.params",
+      "bytes": 945,
+      "sha256": "9b89703a619c29e22d90f501ce48c3f2f1a2ac0b47949c8840f9f25c19c7913d",
+      "source": "source/materials/mat_fuzzy.params.json",
+      "origin": "source"
+    },
+    {
+      "path": "materials/accessory_finishes.json",
+      "kind": "material",
+      "id": "accessory_finishes",
+      "bytes": 471,
+      "sha256": "3077b036a28b2889c5d8e47b1616013a5ea99d2f9f886ba0f6011922fdabb47f",
+      "source": "source/materials/accessory_finishes.json",
+      "origin": "source"
+    },
+    {
+      "path": "materials/golden_sphere_shading.json",
+      "kind": "material",
+      "id": "golden_sphere_shading",
+      "bytes": 775,
+      "sha256": "2631ef85ddc878516fd74aa9ae7232f58e336f5333b21c42af1dae15685aaa1d",
+      "source": "source/materials/golden_sphere_shading.json",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_accessory_diffuse.png",
+      "kind": "texture",
+      "id": "matcap_accessory_diffuse",
+      "bytes": 84184,
+      "sha256": "d14f059f22629b7610cb3d7b8382e9937e4102ae8a99fa2f5f052ee69697642e",
+      "source": "source/materials/matcap_accessory_diffuse.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_accessory_highlight.png",
+      "kind": "texture",
+      "id": "matcap_accessory_highlight",
+      "bytes": 93165,
+      "sha256": "6b0ab992219cc483358c48c85dd16848c89626c9a7c98d191f8e86b7831a500a",
+      "source": "source/materials/matcap_accessory_highlight.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_fuzzy.png",
+      "kind": "texture",
+      "id": "matcap_fuzzy",
+      "bytes": 90565,
+      "sha256": "91764e3d569b5c17f78daa7f9f20f65586604411148600cb3a0380acf65519b6",
+      "source": "source/materials/matcap_fuzzy.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_fuzzy_diffuse.png",
+      "kind": "texture",
+      "id": "matcap_fuzzy_diffuse",
+      "bytes": 97484,
+      "sha256": "98d9e1d949d72a6665c8be80ec03f6cf9b253a7355bc136948151fb3f4df39e6",
+      "source": "source/materials/matcap_fuzzy_diffuse.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_fuzzy_highlight.png",
+      "kind": "texture",
+      "id": "matcap_fuzzy_highlight",
+      "bytes": 112598,
+      "sha256": "c2551b4984a57f519d45a11e4fada1cdfdc7e87365412d52fe784295d910804d",
+      "source": "source/materials/matcap_fuzzy_highlight.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/matcap_smooth_golden.png",
+      "kind": "texture",
+      "id": "matcap_smooth_golden",
+      "bytes": 89372,
+      "sha256": "d46293a00a7eb7c3432e1d518924f7b71c588dd4a13c33a26ec359d7ad4ef525",
+      "source": "source/materials/matcap_smooth_golden.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/tex_fur_shell.png",
+      "kind": "texture",
+      "id": "tex_fur_shell",
+      "bytes": 275889,
+      "sha256": "d1e75666bced34ef8159d65423a58b550e965a5772bb8b1efac98a06da02ee45",
+      "source": "source/materials/textures/tex_fur_shell.png",
+      "origin": "source"
+    },
+    {
+      "path": "textures/tex_fuzzy_detail.png",
+      "kind": "texture",
+      "id": "tex_fuzzy_detail",
+      "bytes": 330314,
+      "sha256": "7878fece905e1ac9eb8bdfa8329d0ed88d403f3a02639f0911cc46e770251ace",
+      "source": "source/materials/textures/tex_fuzzy_detail.png",
+      "origin": "source"
+    },
+    {
+      "path": "materials/materials.v1.json",
+      "kind": "material",
+      "id": "materials_v1",
+      "origin": "gerado",
+      "bytes": 2384,
+      "sha256": "484f9199c65c9f875ae41c302d651507ff2b45cf612d8d0a6ac77fae28112266"
+    },
+    {
+      "path": "contracts/expressions.v1.json",
+      "kind": "contract",
+      "id": "expressions",
+      "origin": "gerado (dotopia.expressions)",
+      "bytes": 2887,
+      "sha256": "a0d831a938b3b6d497886735f19f5bcf2b4c93932cc7a1f60794b85711fe46af"
+    },
+    {
+      "path": "contracts/face_fitting.v1.json",
+      "kind": "contract",
+      "id": "face_fitting",
+      "origin": "gerado",
+      "bytes": 3498,
+      "sha256": "317f5f91f32ee824d022c39dceb7bc4e503368bd29d45a6ca009f529ff47431c"
+    },
+    {
+      "path": "docs/runtime-integration-handoff.md",
+      "kind": "doc",
+      "id": "handoff",
+      "bytes": 47427,
+      "sha256": "4a28852ad30e4e494c61839627b14b2ddaacdd0c0f8fb489ea0ef76f13d10726",
+      "source": "docs/architecture/runtime-integration-handoff.md",
+      "origin": "docs"
+    }
+  ]
+}

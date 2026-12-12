@@ -38,3 +38,15 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# avatar-engine: local outputs and editable binaries stay out of Git
+# (.blend sources live in the local asset workspace until a Git LFS decision; see avatar-engine/README.md)
+avatar-engine/previews/
+avatar-engine/review-package/
+avatar-engine/exports/experimental/
+avatar-engine/exports/_scratch/
+avatar-engine/references/
+*.blend
+*.blend1
+__pycache__/
+*.pyc

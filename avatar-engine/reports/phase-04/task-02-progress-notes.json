@@ -1,0 +1,33 @@
+{
+ "active_stage": "SUSPENSA (2026-12-12 09:50) — V1 Release Sprint: T02 arquivada como trabalho adiado (pós-V1). Nada foi apagado.",
+ "next_action": "Retomar só depois do V1, com aprovação. Estado exato: Round/VP reconstruídos em sphere, frog, heart, rounded_triangle, butterfly, bunny (12/22); build de eyes_round capsule interrompido antes de salvar (arquivo T01 intacto); estilos novos 11/44 válidos (starry frog/heart invalidados pela escala por corpo; cópias em superseded/).",
+ "next_command": "BODIES=capsule,flower,rosette,rounded_polygon,rounded_diamond,rounded_triangle,butterfly,heart,frog,sphere,bunny TAG=resume SKIP=7,8,9,10,11 bash scripts/run_phase4_t02.sh 1   (idempotente: --skip-done)",
+ "iterations": {
+  "starry": "1 de 3: ajuste de escala por corpo (regra de pegada, sem mudar a forma); lift por caminho testado e rejeitado (meia piscada flutuaria 3,4 mm); sem novas iterações (estratégia enxuta, 2026-12-12)",
+  "winged": "2 (ponta: iteração 2 = retângulo arredondado)",
+  "half_lidded": "1 (reamostragem do contorno por perímetro)",
+  "round_vp_two_tone": "protótipo esfera: 9 builds; transferência de anel pupila→esclera"
+ },
+ "blockers": [
+  "Fora do escopo V1 (Round, VP, Winged, Starry, Ringed, Half-lidded adiados por decisão do Breno, 2026-12-12)",
+  "Starry: builds anteriores de sapo/coração (escala 1) substituídos; cópias em previews/phase-04-task-02/superseded/",
+  "Flutuações acima da meta seguem como exceções documentadas (backlog), nunca como resolvidas"
+ ],
+ "decisions": [
+  "Hipótese 'lift empurrado pela meia piscada' REFUTADA no runtime do coração: o estado aberto domina (−1,29 mm a 3/2°; −0,52 mm estático a 0,2°)",
+  "Lift por caminho (bulge) descartado: 2,75 vs 2,77 mm",
+  "Estratégia enxuta (pedido do Breno, 2026-12-12): Starry só com protótipo rápido; renders/regressão representativos; validação geométrica em todas as combinações",
+  "Starry: escala por corpo pela regra de pegada (esfera 1,0; flor 1,0; coelho 0,9; roseta 0,9; coração 0,85; cápsula 0,85; polígono 0,85; losango 0,85; borboleta 0,8; triângulo 0,75; sapo 0,75 × 0,7)",
+  "Sonda runtime do coração: escala 0,85 → 1,60 mm (escala 1: 2,77 mm)"
+ ],
+ "combo_flags": {
+  "eyes_starry__sphere": "escala 1,0 (inalterado)"
+ },
+ "remaining": [
+  "7 builds representativos (triângulo: starry, ringed, half_lidded; borboleta: 4 estilos novos)",
+  "6 corpos restantes: Round/VP (reconstrução T02) + 4 estilos novos",
+  "controles negativos (passo 3)",
+  "composição, GLB + reimportação, validação, renders, vídeos, regressão facial, tamanhos pequenos, regressão final",
+  "inventário, folhas 00–12, backlog, handoff r7, docs, relatório, pacote, ZIP + partes, selo, envio"
+ ]
+}
