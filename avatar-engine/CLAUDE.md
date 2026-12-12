@@ -1,5 +1,14 @@
 # DOTOPIA Assets — instruções permanentes para Claude Code
 
+> **No repositório compartilhado (desde 2026-12-12, Integration 01):** este arquivo vale dentro de `avatar-engine/`;
+> a visão do projeto inteiro está no `CLAUDE.md` da raiz. Caminhos deste texto são relativos a `avatar-engine/`.
+> Reconciliações: (1) "renderer não implementar" vale para o **módulo de geração**, que continua independente do
+> Minecraft; o renderer do jogo existe em `src/main/java/dev/dotopia/avatar/` (Avatar Runtime). (2) "Dev externo"
+> = o Companion Core, mantido em conjunto por Breno e Felipe. (3) Caminhos absolutos (`C:\Tools\...`,
+> `C:\Python314`) são exemplos da máquina do Breno; use as variáveis `BLENDER` e o Python do sistema da sua máquina.
+> (4) `.blend`, `previews/`, `review-package/`, `exports/experimental/` e `references/` ficam fora do Git; o
+> workspace local original (com a Fase 4 · T02 suspensa) continua sendo o arquivo de trabalho dessas saídas.
+
 DOTOPIA é um mod de Minecraft Java com companions inteligentes inspirados nos Dots.
 Este workspace contém **somente o pipeline de assets visuais** (modelagem, materiais, rig, animação, export, validação).
 Gameplay, renderer, entidades, LLM e UI pertencem ao desenvolvedor externo do mod — não implementar.

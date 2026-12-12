@@ -1,0 +1,22 @@
+{
+  "_comment": "GET /v1/events?after=2&wait_ms=25000 -> 200. Resultados chegam como action.result (DotopiaClient.publishResult 205-217). Valores fictícios.",
+  "instance_id": "00000000-0000-0000-0000-00000000a001",
+  "events": [
+    { "id": 3, "session_id": "00000000-0000-0000-0000-00000000b001", "type": "action.result", "time_ms": 1765000000400,
+      "data": { "request_id": "req-0001", "dot": "local", "type": "say", "ok": true, "result": { "displayed": true, "tts": "queued" } } },
+    { "id": 4, "session_id": "00000000-0000-0000-0000-00000000b001", "type": "action.result", "time_ms": 1765000000450,
+      "data": { "request_id": "req-0002", "dot": "local", "type": "inspect", "ok": true,
+        "result": { "dimension": "minecraft:overworld",
+          "player": { "x": 10.5, "y": 64.0, "z": -3.5, "block_x": 10, "block_y": 64, "block_z": -4 },
+          "players": [ { "x": 10, "y": 64, "z": -4, "name": "EXAMPLE_PLAYER", "dimension": "minecraft:overworld", "host": true } ],
+          "cursor": { "dimension": "minecraft:overworld", "x": 10, "y": 64, "z": -4 },
+          "paused": false, "max_radius": 32, "min_y": -64, "max_y": 319, "radius": 1,
+          "blocks": [ { "x": 10, "y": 63, "z": -4, "block": "minecraft:grass_block" } ],
+          "air": 18, "unloaded": 0, "outside_height": 0 } } },
+    { "id": 5, "session_id": "00000000-0000-0000-0000-00000000b001", "type": "action.result", "time_ms": 1765000000500,
+      "data": { "request_id": "req-0003", "dot": "local", "type": "place_block", "ok": true, "result": { "x": 11, "y": 64, "z": -3, "placed": "minecraft:torch" } } },
+    { "id": 6, "session_id": "00000000-0000-0000-0000-00000000b001", "type": "action.result", "time_ms": 1765000000550,
+      "data": { "request_id": "req-0004", "dot": "local", "type": "command", "ok": false, "error": "commands_disabled", "message": "comandos desligados em config/dotopia.json (commands_enabled)" } }
+  ],
+  "next_cursor": 6
+}

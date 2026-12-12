@@ -1,0 +1,25 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.4 Comunicação entre Minecraft, API e Dot
+sequenceDiagram
+    autonumber
+    participant P as Jogador
+    participant S as Server thread
+    participant L as EventLog
+    participant A as ApiServer
+    participant R as Red (opcional)
+    participant D as Agente Dot
+
+    D->>A: GET /v1/events?after=N&wait_ms=20000
+    P->>S: /dotopia faz uma torre
+    S->>S: Surroundings.of(player)
+    S->>L: publish player.message
+    L-->>A: notifyAll
+    A-->>D: 200 events + next_cursor
+    D->>A: POST /v1/actions type=say
+    A-->>D: 202 accepted
+    D->>A: POST /v1/actions type=place_block
+    A-->>D: 202 accepted
+    S->>S: WorldOps.onServerTick executa ate 4 acoes
+    S->>L: publish action.result
+    D->>A: GET /v1/events?after=M
+    A-->>D: 200 action.result ok
+    Note over D,R: Pelo Red o fluxo e identico, com o Red repassando cada pedido ao mod via long poll de saida

@@ -50,3 +50,6 @@ avatar-engine/references/
 *.blend1
 __pycache__/
 *.pyc
+
+# local Minecraft/launcher logs
+/logs/

@@ -1,0 +1,161 @@
+# Derivado do código do commit f0c7447 (ApiServer.java, Actions.java, Action.java, EventLog.java, Session.java,
+# DotopiaClient.java, WorldOps.java) durante a análise de handoff de 2026-12-10. Não é publicado pelo projeto.
+# Valores de exemplo são fictícios.
+openapi: 3.1.0
+info:
+  title: Dotopia local API
+  version: "v1 (mod 0.1.0)"
+  description: >
+    API REST local do mod Dotopia (Minecraft Java 26.4, Fabric). Escuta só em 127.0.0.1.
+    O agente externo (Dot) lê eventos e envia ações; o mod executa ações no servidor integrado do host.
+servers:
+  - url: http://127.0.0.1:8765
+    description: Porta padrão (config.port, 1024-65535)
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Token de config/dotopia.json (gerado na primeira execução, 48 hex). Comparação em tempo constante.
+  parameters:
+    DotId:
+      name: X-Dotopia-Dot-Id
+      in: header
+      required: false
+      description: Id do Dot ([A-Za-z0-9_-]{1,64}); inválido ou ausente = "local". Enviado pela Bridge.
+      schema: { type: string }
+    DotNome:
+      name: X-Dotopia-Dot-Nome
+      in: header
+      required: false
+      description: Nome do Dot URL-encoded; limpo e truncado em 40 caracteres.
+      schema: { type: string }
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string, examples: [unauthorized, bad_request, not_found, method_not_allowed, internal_error, shutting_down] }
+        message: { type: string }
+    Position:
+      type: object
+      properties:
+        x: { type: number }
+        y: { type: number }
+        z: { type: number }
+        block_x: { type: integer }
+        block_y: { type: integer }
+        block_z: { type: integer }
+    Cursor:
+      type: object
+      properties:
+        dimension: { type: string, examples: ["minecraft:overworld"] }
+        x: { type: integer }
+        y: { type: integer }
+        z: { type: integer }
+    Session:
+      type: object
+      properties:
+        session_id: { type: string, format: uuid }
+        level_name: { type: string }
+        dimension: { type: string }
+        position: { $ref: "#/components/schemas/Position" }
+        cursor: { $ref: "#/components/schemas/Cursor" }
+        paused: { type: boolean }
+    Event:
+      type: object
+      required: [id, session_id, type, time_ms, data]
+      properties:
+        id: { type: integer, format: int64, description: Monotônico por instância do jogo }
+        session_id: { type: string }
+        type: { type: string, enum: [world.opened, world.closed, player.message, action.result] }
+        time_ms: { type: integer, format: int64 }
+        data: { type: object, description: "Ver schemas/event.schema.json" }
+    ActionRequest:
+      type: object
+      required: [session_id, request_id, type]
+      properties:
+        session_id: { type: string, minLength: 1, maxLength: 64 }
+        request_id: { type: string, minLength: 1, maxLength: 64 }
+        type: { type: string, enum: [inspect, move, place_block, break_block, say, command] }
+        args: { type: object, description: "Ver schemas/action-request.schema.json" }
+    Accepted:
+      type: object
+      properties:
+        accepted: { type: boolean, const: true }
+        session_id: { type: string }
+        request_id: { type: string }
+        type: { type: string }
+        paused: { type: boolean }
+        note: { type: string }
+paths:
+  /v1/session:
+    get:
+      summary: Sessão atual (null no menu, em multiplayer remoto ou antes da promoção)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instance_id: { type: string, format: uuid }
+                  session: { oneOf: [ { $ref: "#/components/schemas/Session" }, { type: "null" } ] }
+                  latest_event_id: { type: integer, format: int64 }
+        "401": { description: Token ausente/incorreto, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "405": { description: Método diferente de GET }
+  /v1/events:
+    get:
+      summary: Long poll de eventos com id > after
+      parameters:
+        - { name: after, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: wait_ms, in: query, schema: { type: integer, minimum: 0, maximum: 25000, default: 0 }, description: "Valores maiores são truncados em 25000" }
+      responses:
+        "200":
+          description: Até 100 eventos (vazio após timeout)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instance_id: { type: string }
+                  events: { type: array, items: { $ref: "#/components/schemas/Event" } }
+                  next_cursor: { type: integer, format: int64 }
+        "400": { description: bad_request (after/wait_ms inválidos) }
+        "401": { description: unauthorized }
+        "410":
+          description: cursor_out_of_window
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Error" }
+                  - type: object
+                    properties:
+                      instance_id: { type: string }
+                      oldest_available: { type: integer }
+                      latest: { type: integer }
+                      resume_after: { type: integer }
+        "429": { description: too_many_waiters (mais de 4 long polls) }
+  /v1/actions:
+    post:
+      summary: Enfileira uma ação (o resultado chega como evento action.result)
+      parameters:
+        - $ref: "#/components/parameters/DotId"
+        - $ref: "#/components/parameters/DotNome"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ActionRequest" }
+            example: { session_id: "00000000-0000-4000-8000-0000000000aa", request_id: "place-0001", type: place_block, args: { x: 11, y: 66, z: 90, block_id: "minecraft:gold_block" } }
+      responses:
+        "202": { description: Aceita (ou repetição idêntica), content: { application/json: { schema: { $ref: "#/components/schemas/Accepted" } } } }
+        "400": { description: bad_request }
+        "401": { description: unauthorized }
+        "409": { description: "stale_session (com current_session_id) ou request_id_conflict" }
+        "413": { description: body_too_large (> 16384 bytes) }
+        "429": { description: queue_full }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dotopia/appearance-config.PROPOSED.schema.json",
+  "title": "PROPOSED — configuracao de aparencia do avatar (NAO e o schema atual)",
+  "description": "Proposta para analise baseada no objeto conceitual do briefing. Nada disto existe no codigo (commit f0c7447). Chave sugerida: dot.id (local | principal | cta_...).",
+  "type": "object",
+  "required": ["schemaVersion", "avatarId", "bodyId", "eyeStyleId", "eyewearId", "accessoryId", "colorId", "materialId"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "avatarId": { "type": "string", "pattern": "^[a-z0-9_-]{1,64}$" },
+    "ownerId": { "type": "string", "description": "Sugestao: dot.id do companion (local, principal, cta_...)." },
+    "bodyId": { "type": "string", "description": "Um dos 11 corpos do catalogo." },
+    "eyeStyleId": { "type": "string", "description": "Um dos 8 estilos de olhos." },
+    "eyewearId": { "type": "string", "description": "Uma das 6 opcoes, incluindo none.", "default": "none" },
+    "accessoryId": { "type": "string", "description": "Uma das 9 opcoes, incluindo none.", "default": "none" },
+    "colorId": { "type": "string", "description": "Uma das 10 cores." },
+    "materialId": { "enum": ["smooth", "fuzzy"] }
+  },
+  "examples": [
+    { "schemaVersion": 1, "avatarId": "example_avatar", "ownerId": "local", "bodyId": "body_01", "eyeStyleId": "eyes_01", "eyewearId": "none", "accessoryId": "headphones", "colorId": "color_03", "materialId": "smooth" }
+  ]
+}

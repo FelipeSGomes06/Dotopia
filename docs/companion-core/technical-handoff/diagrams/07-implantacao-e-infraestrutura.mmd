@@ -1,0 +1,21 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.7 Implantação e infraestrutura
+flowchart LR
+    subgraph Dev["Desenvolvimento"]
+        gradle["gradlew build / runClient<br/>JDK 25"]
+        jar["build/libs/dotopia-0.1.0.jar"]
+        gradle --> jar
+    end
+    subgraph Jogador["PC do jogador (Windows)"]
+        launcher["Launcher oficial<br/>perfil Fabric 0.20.1 + 26.4"]
+        mods[".minecraft/mods<br/>dotopia + fabric-api"]
+        cfgf[".minecraft/config/dotopia.json"]
+        wdir[".minecraft/dotopia/whisper"]
+        launcher --> mods
+    end
+    subgraph Producao["VPS"]
+        caddy["Proxy HTTPS"]
+        redsvc["red + painel + SQLite"]
+        caddy --> redsvc
+    end
+    jar -- "copia manual" --> mods
+    mods -- "HTTPS saida" --> caddy

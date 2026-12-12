@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dotopia/action-request.schema.json",
+  "title": "Dotopia POST /v1/actions request",
+  "description": "Derivado de ApiServer.actions (ApiServer.java:149-178) e Action.parse (Action.java:46-100), commit f0c7447. Números devem ser inteiros (3.0 é aceito; 1.5 não). Corpo total <= 16384 bytes.",
+  "type": "object",
+  "required": ["session_id", "request_id", "type"],
+  "properties": {
+    "session_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "request_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "type": { "enum": ["inspect", "move", "place_block", "break_block", "say", "command"] },
+    "args": { "type": ["object", "null"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "inspect" } } },
+      "then": { "properties": { "args": { "type": ["object", "null"], "properties": { "radius": { "type": "integer", "minimum": 0, "maximum": 2, "default": 1 } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "enum": ["move", "break_block"] } } },
+      "then": { "properties": { "args": { "$ref": "#/$defs/xyz" } }, "required": ["args"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "place_block" } } },
+      "then": {
+        "required": ["args"],
+        "properties": {
+          "args": {
+            "allOf": [ { "$ref": "#/$defs/xyz" } ],
+            "required": ["block_id"],
+            "properties": { "block_id": { "type": "string", "maxLength": 74, "pattern": "^(minecraft:)?[a-z0-9_]{1,64}$" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "say" } } },
+      "then": { "required": ["args"], "properties": { "args": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "maxLength": 500, "description": "Limpo: sem codigos de secao nem controles; vazio rejeitado" } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "command" } } },
+      "then": { "required": ["args"], "properties": { "args": { "type": "object", "required": ["command"], "properties": { "command": { "type": "string", "maxLength": 257, "description": "Com ou sem barra inicial; 1..256 caracteres apos limpeza" } } } } }
+    }
+  ],
+  "$defs": {
+    "coord": { "type": "integer", "minimum": -30000000, "maximum": 30000000 },
+    "xyz": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "properties": { "x": { "$ref": "#/$defs/coord" }, "y": { "$ref": "#/$defs/coord" }, "z": { "$ref": "#/$defs/coord" } }
+    }
+  }
+}

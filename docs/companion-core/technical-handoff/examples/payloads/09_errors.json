@@ -1,0 +1,10 @@
+{
+  "_comment": "Erros representativos. API local do mod: {error, message} (Actions.error). Erros próprios do Red: {erro, mensagem, campos} (Dot_No_Android/backend/src/main.rs:71-72).",
+  "mod_401": { "error": "unauthorized", "message": "use Authorization: Bearer <token>" },
+  "mod_409_stale_session": { "error": "stale_session", "message": "session_id nao corresponde a sessao ativa", "current_session_id": "00000000-0000-0000-0000-00000000b002" },
+  "mod_409_request_id_conflict": { "error": "request_id_conflict", "message": "request_id ja usado com outro conteudo nesta sessao" },
+  "mod_410_cursor_out_of_window": { "error": "cursor_out_of_window", "message": "cursor fora do buffer; recomece de after=99", "instance_id": "00000000-0000-0000-0000-00000000a001", "oldest_available": 100, "latest": 199, "resume_after": 99 },
+  "mod_413": { "error": "body_too_large", "message": "maximo 16384 bytes" },
+  "mod_429_queue_full": { "error": "queue_full", "message": "fila de acoes cheia, tente de novo" },
+  "red_503_ponte_offline": { "erro": "ponte_offline", "mensagem": "Nenhum Minecraft ao seu alcance está ligado à ponte agora.", "campos": [] }
+}

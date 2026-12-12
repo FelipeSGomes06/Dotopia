@@ -1,0 +1,261 @@
+{
+  "manifest_version": 1,
+  "generated_for": "DOTOPIA Companion Core — Technical Handoff",
+  "analysis_date": "2026-12-10",
+  "analysis_mode": "read-only; no source, config, dependency, branch or infrastructure changes; no production requests; no AI credits consumed",
+  "primary_repository": {
+    "name": "Dotopia",
+    "branch": "main",
+    "commit": "f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1",
+    "commit_date": "2026-12-09T10:13:03-03:00",
+    "commit_subject": "Envia ao Dot o entorno de quem fala a cada mensagem",
+    "working_tree_at_start": "clean (git status --porcelain empty)",
+    "working_tree_at_end": "only untracked handoff paths: dotopia-integration-handoff/, DOTOPIA-CompanionCore-Technical-Handoff.zip, DOTOPIA-CompanionCore-Technical-Handoff.zip.sha256",
+    "tracked_files": 29,
+    "files": [
+      {
+        "path": ".gitattributes",
+        "sha256": "168f60b28bfc7530b82e44d174372ebda4089dd1f1acb9a564b9532bc8aa49b4",
+        "bytes": 223
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "deaee5a3f9afc1815456d2b9c1330c553cb5c23d4396c7a8174022f424f12f42",
+        "bytes": 277
+      },
+      {
+        "path": "README.md",
+        "sha256": "4d23cb5d2e1447dd5c8ce86f1494ca4eafdd61407b741e72ad149fab36da6e45",
+        "bytes": 20449,
+        "read": true
+      },
+      {
+        "path": "build.gradle",
+        "sha256": "d1089211c435ea9c6ee49a87af76d4d590031424288300472b148a4e9890fd31",
+        "bytes": 977,
+        "read": true
+      },
+      {
+        "path": "docs/DOT_MINECRAFT.md",
+        "sha256": "1708cc6d791c7da7765c3e495d20d3c656c6069f46ad95668823a6caad939b89",
+        "bytes": 22951,
+        "read": true
+      },
+      {
+        "path": "gradle.properties",
+        "sha256": "6c4c95d43a8ac0f85f8680fa6643791ab13b8a6c4212f996697593f00cd78cc8",
+        "bytes": 432,
+        "read": true
+      },
+      {
+        "path": "gradle/wrapper/gradle-wrapper.jar",
+        "sha256": "3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98",
+        "bytes": 48749
+      },
+      {
+        "path": "gradle/wrapper/gradle-wrapper.properties",
+        "sha256": "ffe4af3144342cf1745fd6627d356f4c3be583cdd8d72a8effa4a91fda724b67",
+        "bytes": 290,
+        "read": true
+      },
+      {
+        "path": "gradlew",
+        "sha256": "a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59",
+        "bytes": 8656
+      },
+      {
+        "path": "gradlew.bat",
+        "sha256": "f17917f8dbe61182b149273ee78090fec1197442c3f38276af907bfa5190db16",
+        "bytes": 4888
+      },
+      {
+        "path": "settings.gradle",
+        "sha256": "613e95f01fc3aa23be3efb7e2127069030115acb7739477a182684bc38283136",
+        "bytes": 182,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Action.java",
+        "sha256": "178fa26fc36764bf984509f5c7f517116dcfb447ef800bb972d9f3d4de661331",
+        "bytes": 3755,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Actions.java",
+        "sha256": "6ffcbbb002962d741c0a3a190b18abc1a3829282bd9712f2325ed3e3d242db6e",
+        "bytes": 3355,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/ApiServer.java",
+        "sha256": "c70c594afe66fd172baf70c1dc5281a195bc0fbf831cefc8f5d78632444feaa8",
+        "bytes": 8290,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Bridge.java",
+        "sha256": "91571f7dc14c9b31190ae7093cd498f63992f33993a7e036303a43b803a96bb6",
+        "bytes": 6730,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Config.java",
+        "sha256": "d3341f9dd8004ecaecdde6aa669a82e5939c32e10e1652f9361d129732813ce4",
+        "bytes": 3375,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/DotopiaClient.java",
+        "sha256": "9414c70e5d48c995160fc1fcfbb3c222222cc9724c2b19a8b9a1c96287858d2c",
+        "bytes": 10017,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/EventLog.java",
+        "sha256": "6c68c178bc074e12ad8a71a2a99d89205b2b3fe73f31efbd58d38da44f5cf056",
+        "bytes": 2329,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Session.java",
+        "sha256": "b35e583ae2a1723f83b3311be1f9ed5f9daabf6bf8edc2375f3ec4347280f6cf",
+        "bytes": 2700,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Speech.java",
+        "sha256": "43a8a4c7e01fdcecb6b5098196517a78247bec828c2a6a02877de161bc880009",
+        "bytes": 3669,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/Surroundings.java",
+        "sha256": "37d118cfe20005373098658cd4b6a8938284dba7351f2d985818085007901743",
+        "bytes": 10389,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/VoiceInput.java",
+        "sha256": "a8c99edd239c717805f1de7f37fc14f4e260ea3d99b03e4e9fd9e6d841338958",
+        "bytes": 8666,
+        "read": true
+      },
+      {
+        "path": "src/main/java/dev/dotopia/WorldOps.java",
+        "sha256": "62dcea5b5cf90c376d6f4ab7f1515f6ada15bbc0ba9d649c7961a224d5f1775c",
+        "bytes": 11480,
+        "read": true
+      },
+      {
+        "path": "src/main/resources/assets/dotopia/lang/en_us.json",
+        "sha256": "8c2e91be92ab83844e4f30c985c848b1edc5bc2beda2e3ec4ef55270d628cd15",
+        "bytes": 103,
+        "read": true
+      },
+      {
+        "path": "src/main/resources/assets/dotopia/lang/pt_br.json",
+        "sha256": "4d5bd1d95dc88f4b0aa08b0062698e09d1c1bb7aeda5f76c27ad80c85eaaf887",
+        "bytes": 112,
+        "read": true
+      },
+      {
+        "path": "src/main/resources/dotopia/speak.ps1",
+        "sha256": "403e3e62f599ac48bb72ed950363cf345d7c1ccbcb01c5800ade8833191dff8a",
+        "bytes": 1058,
+        "read": true
+      },
+      {
+        "path": "src/main/resources/fabric.mod.json",
+        "sha256": "091ed27b354dbe9f7254a5c9cead68d0c88cb20efccfe2cfa0155a8d9a93d9af",
+        "bytes": 485,
+        "read": true
+      },
+      {
+        "path": "src/test/java/dev/dotopia/CoreLogicTest.java",
+        "sha256": "627058196272dfe6ac76b8f6924bb1060c2b58f381c5490188897d935ea8a7b0",
+        "bytes": 5535,
+        "read": true
+      },
+      {
+        "path": "tools/dot-test.ps1",
+        "sha256": "8d5d2c5a822d6b799a349b37e3e876e2b19167897c4fe21f685b571572a5ce5d",
+        "bytes": 10738,
+        "read": true
+      }
+    ],
+    "excluded_from_analysis_on_purpose": [
+      "run/config/dotopia.json (holds the real API token and bridge credential: never opened)",
+      "run/saves/** (player worlds)",
+      "run/logs/** (only specific non-sensitive lines extracted, see evidence/log-excerpt-sanitized.md)"
+    ]
+  },
+  "build_artifacts_observed": [
+    {
+      "path": "build/libs/dotopia-0.1.0.jar",
+      "sha256": "9719cd2e786e146fdd9ee915e8d44c66bcb7c7951d28ecfab4d89be900ffb048",
+      "bytes": 79021,
+      "note": "not tracked; built 2026-12-09; not included in the ZIP"
+    },
+    {
+      "path": "build/test-results/test/TEST-dev.dotopia.CoreLogicTest.xml",
+      "sha256": "92dae80c11a400cd0b1a990ce1977b8e4c7a2f9d467c7f199f9b0245be55bdac",
+      "note": "prior run 2026-12-09T13:02:30.863Z, 7/7 passed; sanitized copy in evidence/"
+    }
+  ],
+  "secondary_repository": {
+    "name": "Dot_No_Android (Red server + Android app + art)",
+    "branch": "main",
+    "commit": "4623409e3794e77c0f8a6d4e27feaf6e25def3e5",
+    "working_tree": "pre-existing untracked red-ponte.tgz (left untouched)",
+    "files_read": [
+      {
+        "path": "backend/src/ponte.rs",
+        "sha256": "7ecae0e2a219359a390bc9ef32e60cbb0ad4c91ab51acd77e1f68a8f4d2c32cc"
+      },
+      {
+        "path": "backend/src/main.rs",
+        "sha256": "d269186b10fd6060ad503b27a9a5b69a61addd5d16ae10de030f8012530a2c72"
+      },
+      {
+        "path": "backend/src/contas.rs",
+        "sha256": "09f99c9339a06a692575b2e21ce5672153f6509065672d25120205cbeec00f96"
+      },
+      {
+        "path": "backend/migrations/0003_ponte.sql",
+        "sha256": "d5db2617660b6326ed200f2bbbeaabc493e51337c1dd3b13abd245aa541de247"
+      },
+      {
+        "path": "arte/dot3d/index.html",
+        "sha256": "07074ce8529949b370d1dea2a84b5389a07b4467e82b7048e8f9daa0ec163faf"
+      }
+    ]
+  },
+  "dependencies": {
+    "minecraft": "26.4 (Java Edition, official Mojang names)",
+    "fabric_loader": "0.20.1",
+    "fabric_api": "0.169.2+26.4",
+    "fabric_rendering_v1": "30.0.3+766e951ba2 (transitive, from fabric-api)",
+    "fabric_loom": "1.19.7",
+    "java": "25 (toolchain; JDK 25.0.5.1+2 used locally)",
+    "gradle": "9.8.2 (wrapper)",
+    "gson": "provided by Minecraft runtime",
+    "junit_jupiter": "5.13.4 (test only)",
+    "external_runtime_tools": [
+      "whisper-cli (whisper.cpp) + ggml model, optional, local",
+      "Windows PowerShell + System.Speech, optional, local"
+    ],
+    "red_server": "Rust/Axum/SQLite (see secondary_repository)"
+  },
+  "tools_used_in_analysis": [
+    "git (read-only commands)",
+    "javap from JDK 25 (read-only, on cached Gradle jars)",
+    "python 3 (hashing, JSON validation, ZIP)",
+    "grep/sed (read-only)"
+  ],
+  "commands_attempted_and_failed": [
+    {
+      "command": "gradlew test --offline (JAVA_HOME=JDK 25)",
+      "result": "java.io.IOException: Unable to establish loopback connection (sandbox/host limitation); not retried with other means"
+    }
+  ]
+}

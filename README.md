@@ -3,7 +3,7 @@
 Mod **client-side** para **Minecraft Java 26.4** (Fabric) que expõe uma **API REST local** para um agente
 externo — o Dot — conversar com o jogador por texto e voz e consultar/editar o mundo single-player.
 
-Neste protótipo o Dot é só uma identidade lógica: não há entidade, NPC, modelo 3D, textura ou animação (o modelo 3D é a próxima etapa).
+Neste protótipo o Dot é uma identidade lógica: não há entidade nem NPC. Desde a Integration 01, um avatar 3D opcional (só no cliente, sem animação ainda) acompanha o jogador; ver `docs/integration/integration-01-report.md`.
 O agente controla um **cursor invisível** (posição para a API, sem caminhada) e age perto dele.
 O jogador continua controlando o próprio personagem. MCP, conta do Dot, modelos de linguagem e nuvem
 ficam fora desta entrega.
@@ -318,6 +318,7 @@ Código em `src\main\java\dev\dotopia`:
 | `VoiceInput` | push-to-talk, Java Sound, whisper-cli |
 | `Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
 | `Bridge` | ponte opcional com o Red: long poll de saída, repassa à API local |
+| `avatar/` | Avatar Runtime opcional: carrega os GLB da release V1 (`avatar-engine/`), compõe e desenha o avatar; config `config/dotopia-avatar.json` |
 
 ## Validação (08/12/2026, Windows 11, `runClient`, mundo descartável)
 

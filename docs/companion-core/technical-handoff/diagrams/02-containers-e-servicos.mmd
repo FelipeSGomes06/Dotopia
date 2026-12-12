@@ -1,0 +1,33 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.2 Containers e serviços
+flowchart TB
+    subgraph PC["PC do host"]
+        subgraph JVM["Processo do Minecraft (JVM 25)"]
+            client["Cliente Minecraft<br/>Render thread"]
+            server["Servidor integrado<br/>Server thread"]
+            api["ApiServer<br/>127.0.0.1:8765"]
+            bridge["Bridge<br/>cliente HTTPS"]
+            voice["VoiceInput"]
+            speech["Speech"]
+        end
+        cfg[("config/dotopia.json")]
+        wcli["whisper-cli.exe + modelo ggml"]
+        ps["powershell.exe speak.ps1"]
+        localAgent["Agente Dot local (opcional)"]
+    end
+    subgraph VPS["VPS"]
+        proxy["Proxy HTTPS (Caddy/nginx)"]
+        redbin["red (Axum)"]
+        db[("SQLite red.db")]
+    end
+    remoteAgent["Agente Dot remoto"]
+
+    client --- server
+    api --> cfg
+    voice --> wcli
+    speech --> ps
+    localAgent --> api
+    bridge --> api
+    bridge --> proxy
+    proxy --> redbin
+    redbin --> db
+    remoteAgent --> proxy

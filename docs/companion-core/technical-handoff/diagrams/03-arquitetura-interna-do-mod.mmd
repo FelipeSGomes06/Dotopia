@@ -1,0 +1,35 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.3 Arquitetura interna do mod
+flowchart LR
+    subgraph Entrada
+        http["ApiServer.handle"]
+        cmd["Comando /dotopia"]
+        ptt["VoiceInput (tecla V)"]
+        br["Bridge.handle"]
+    end
+    subgraph Nucleo["Nucleo sem tipos do Minecraft"]
+        action["Action.parse<br/>validacao"]
+        actions["Actions.submit<br/>fila + idempotencia"]
+        events["EventLog<br/>buffer + long poll"]
+        session["Session<br/>snapshot + cursor"]
+    end
+    subgraph Minecraft["Adaptadores Minecraft"]
+        client["DotopiaClient<br/>ciclo de sessao"]
+        world["WorldOps.onServerTick"]
+        sur["Surroundings.of"]
+    end
+    speech["Speech (TTS)"]
+
+    br --> http
+    http --> action --> actions
+    http --> events
+    http --> session
+    cmd --> client
+    ptt --> client
+    client --> sur
+    client --> events
+    client --> session
+    actions --> world
+    world --> events
+    world --> session
+    world --> client
+    client --> speech

@@ -1,0 +1,34 @@
+{
+  "_comment": "GET /v1/events?after=1&wait_ms=25000 -> 200. Valores fictícios. Formato: EventLog.Event.toJson + DotopiaClient.playerMessage (171-195) + Surroundings.of. surroundings pode faltar se a coleta falhar.",
+  "instance_id": "00000000-0000-0000-0000-00000000a001",
+  "events": [
+    {
+      "id": 2,
+      "session_id": "00000000-0000-0000-0000-00000000b001",
+      "type": "player.message",
+      "time_ms": 1765000000000,
+      "data": {
+        "source": "text",
+        "text": "Dot, coloca uma tocha aqui do meu lado",
+        "player": "EXAMPLE_PLAYER",
+        "host": true,
+        "surroundings": {
+          "player": { "x": 10.5, "y": 64.0, "z": -3.5, "facing": "north", "yaw": 180.0, "health": 20.0, "max_health": 20.0, "food": 20, "on_ground": true, "in_water": false, "creative": false, "held_item": "minecraft:stone_pickaxe" },
+          "dimension": "minecraft:overworld",
+          "biome": "minecraft:plains",
+          "time_of_day": 13500,
+          "is_day": false,
+          "raining": false,
+          "thundering": false,
+          "standing_on": "minecraft:grass_block",
+          "obstacles": [ { "direction": "north", "kind": "clear", "distance": 4 } ],
+          "nearby_blocks_radius": 4,
+          "nearby_blocks": { "minecraft:grass_block": 60, "minecraft:dirt": 30 },
+          "hazards": [],
+          "entities": []
+        }
+      }
+    }
+  ],
+  "next_cursor": 2
+}

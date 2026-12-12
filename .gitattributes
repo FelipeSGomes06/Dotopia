@@ -16,3 +16,6 @@
 
 # Canonical V1 release: byte-exact (RELEASE_MANIFEST.json holds sha256 of every file)
 avatar-engine/exports/release-v1-rc/** -text
+
+# Original handoff documents: byte-exact against their SHA256SUMS.txt
+docs/companion-core/technical-handoff/** -text
