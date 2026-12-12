@@ -22,7 +22,7 @@ Este arquivo orienta qualquer sessão no repositório inteiro. Instruções espe
 CLAUDE.md, README.md, build.gradle, settings.gradle, gradle.properties, gradlew(.bat), gradle/
 src/main/java/dev/dotopia/          Companion Core (API, sessão, ações, voz, TTS, ponte, percepção)
 src/main/java/dev/dotopia/avatar/   Avatar Runtime (carrega GLB, compõe e desenha o avatar no jogo)
-src/main/resources/                 fabric.mod.json, lang, speak.ps1, textura branca do avatar
+src/main/resources/                 fabric.mod.json, lang, speak.ps1, shader do avatar (`shaders/core/avatar.*`), textura branca de fallback
 src/test/java/dev/dotopia/          JUnit (CoreLogicTest + testes do avatar)
 avatar-engine/                      Avatar Engine (fonte dos assets; independente do Minecraft)
   exports/release-v1-rc/            release V1 canônica (fonte única dos assets de runtime)
@@ -74,6 +74,11 @@ Loom 1.19.7, Gradle wrapper 9.8.2, Java 25.
   1 unidade = 1 bloco, origem do `root` no chão, `hover` a 0,75, corpo com diâmetro 1,0; rig semântico de 14 nós em
   todo GLB; malhas rígidas (sem skinning); morphs para expressões; acessórios **já encaixados** por corpo (não
   aplicar offset extra); cor do corpo = `colors[id].srgb` do catálogo.
+- Composição: o rig vem do corpo; um componente define a pose de repouso dos nós que **só ele** usa (o rosto Dot
+  posiciona `eye_left/right` diferente do Oval gravado no corpo). Trilhas de clipe que só repetem a pose de repouso
+  do próprio arquivo são descartadas (a `idle` do corpo chaveia todos os nós).
+- Materiais: Smooth = matcap `smooth_golden` × cor; Fuzzy = matcap split + `tex_fuzzy_detail` com os parâmetros de
+  `materials/mat_fuzzy.params.json`; olhos e acessórios usam o material do próprio GLB (extras `dotopia_runtime_*`).
 - IDs fora da V1 → fallback do catálogo (`release_v1.fallbacks`).
 
 ## 7. Escopo atual (V1, congelado)
@@ -81,8 +86,9 @@ Loom 1.19.7, Gradle wrapper 9.8.2, Java 25.
   avatares especiais. 1.760 combinações teóricas, composição modular em runtime. Release r2 (coroa do sapo assimétrica).
 - Produção de assets da V1 **encerrada**: não regenerar corpos, rostos ou acessórios. Fase 4 · T02 e backlog pós-V1
   (Round, VP, Winged, Starry, Ringed, Half-lidded, eyewear, demais acessórios) só com aprovação.
-- Integração em fases: Integration 01 = repositório unificado + prova de renderização; Integration 02 = matcap/Fuzzy,
-  expressões, vínculo com sessões e ações do Core. Fora do escopo até decisão: UI de customização completa,
+- Integração em fases: Integration 01 = repositório unificado + prova de renderização; Integration 02 = runtime V1
+  (rig/pose/morphs, matcap Smooth/Fuzzy, posição em 1ª pessoa, idle/piscar/relaxar); Integration 03 = olhar e vínculo
+  com sessões e ações do Core (só com aprovação). Fora do escopo até decisão: UI de customização completa,
   sincronização multiplayer, novas mecânicas.
 
 ## 8. Segurança
@@ -108,6 +114,7 @@ Loom 1.19.7, Gradle wrapper 9.8.2, Java 25.
   config própria (`config/dotopia-avatar.json`, `enabled: false` desliga), e qualquer falha dele é registrada e
   desliga só o avatar. Nenhuma instalação server-side é exigida.
 - Sem parsing de GLB nem I/O por frame: carregar em thread de trabalho, desenhar de dados imutáveis.
+  Custo de CPU por frame: `-Ddotopia.avatar.profile=true` registra média e máximo a cada 1.200 frames.
 
 ## 11. Qualidade de código
 Nomes em inglês com responsabilidade clara (`GlbFile`, `GlbScene`, `AvatarModelLoader`, `AvatarRenderer`);

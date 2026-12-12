@@ -25,12 +25,13 @@
 |---|---|---|
 | 1 | Preflight | feito |
 | 2 | API de render do 26.4 | feito |
-| 3 | Rig local + pose + morphs + clipes (`animation/`, `model/AvatarRig`, `AnimationClip`) | feito, testado (JUnit) |
-| 4 | Materiais: `AvatarMaterialResolver`, shader `dotopia:core/avatar`, `AvatarRenderTypes` (+ fallback vanilla) | código feito; **não validado no jogo** |
-| 5 | Posição (`AvatarFollower` polar, `placement` na config) e animação (`AvatarAnimator`: idle, flutuação, piscar, relaxar após 15 s parado) | código feito, testado (JUnit); **não validado no jogo** |
-| 6 | Testes e build | feito: `gradlew build` OK, 41/41 |
-| 7 | Validação in-game (4 combinações, Vulkan/OpenGL) | pendente |
-| 8 | Relatório e commits | checkpoint commitado; relatório pendente |
+| 3 | Rig local + pose + morphs + clipes | feito, testado (JUnit + jogo) |
+| 4 | Materiais Smooth/Fuzzy/acessório + fallback vanilla | feito, validado no jogo (Vulkan e OpenGL; fallback forçado) |
+| 5 | Posição e animação (idle, flutuação, piscar, relaxar) | feito, validado no jogo |
+| 6 | Testes e build | feito: `gradlew build` OK, 43/43 |
+| 7 | Validação in-game (4 combinações, Vulkan/OpenGL, Core smoke) | feito |
+| 8 | Defeitos achados no jogo | corrigidos: olhos Dot (pose do componente), `idle` do corpo devolvendo olhos Oval, morph denso |
+| 9 | Relatório e commits | feito: `integration-02-report.md`, evidências `docs/integration/evidence/int02-*` |
 
 ## Combinações de teste (IDs reais do catálogo)
 1. body_sphere + eyes_oval + mat_smooth + color_white + acc_none
@@ -38,5 +39,9 @@
 3. body_frog + eyes_dot + mat_smooth + color_lime + acc_crown
 4. body_heart + eyes_oval + mat_fuzzy + **color_coral** + acc_bow_tie (não existe `color_red` na V1)
 
+## Estado final
+- Integration 02 entregue; aguardando revisão do Breno. Sem push.
+- `run/config/dotopia-avatar.json` de volta à esfera branca; `run/options.txt` de volta a `preferredGraphicsBackend:"default"`.
+
 ## Próxima ação exata
-`runClient` no mundo `dotopia-teste` com a combinação 1; conferir o log "Avatar: sombreamento matcap" e inspecionar o visual.
+Nenhuma. Integration 03 só com aprovação; push/PR só com autorização.
