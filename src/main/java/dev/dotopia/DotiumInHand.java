@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -76,16 +78,21 @@ final class DotiumInHand implements ItemModel {
 		this.ore = ore;
 	}
 
-	// Minecraft's eyes pass skips both directional shading and the lightmap.
-	// Use it for the crystals and sparks, leaving the stone shell in cave light.
+	// The eyes overlay does not write depth. Keep a cutout base under every luminous
+	// pixel so water and clouds behind it cannot blend over the held material.
 	private static ItemQuads emissive(List<BakedQuad> faces) {
-		return ItemQuads.split(faces.stream().map(face -> {
-			var m = face.materialInfo();
-			var lit = new BakedQuad.MaterialInfo(m.sprite(), m.layer(), RenderTypes.eyes(m.sprite().atlasLocation()),
-					m.itemGlintRenderType(), m.itemGlintSpecialRenderType(), m.tintIndex(), m.shadeDirectionOverride(), 15);
-			return new BakedQuad(face.position0(), face.position1(), face.position2(), face.position3(),
-					face.packedUV0(), face.packedUV1(), face.packedUV2(), face.packedUV3(), face.direction(), lit);
-		}).toList());
+		var quads = new ArrayList<BakedQuad>(faces.size() * 2);
+		for (var face : faces) quads.add(withPass(face, RenderTypes.itemCutout(face.materialInfo().sprite().atlasLocation())));
+		for (var face : faces) quads.add(withPass(face, RenderTypes.eyes(face.materialInfo().sprite().atlasLocation())));
+		return ItemQuads.split(quads);
+	}
+
+	private static BakedQuad withPass(BakedQuad face, RenderType pass) {
+		var m = face.materialInfo();
+		var lit = new BakedQuad.MaterialInfo(m.sprite(), m.layer(), pass, m.itemGlintRenderType(),
+				m.itemGlintSpecialRenderType(), m.tintIndex(), m.shadeDirectionOverride(), 15);
+		return new BakedQuad(face.position0(), face.position1(), face.position2(), face.position3(),
+				face.packedUV0(), face.packedUV1(), face.packedUV2(), face.packedUV3(), face.direction(), lit);
 	}
 
 	private static final class Hand {

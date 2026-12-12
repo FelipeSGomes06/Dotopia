@@ -201,6 +201,50 @@ public class DotOreGameTest implements FabricClientGameTest {
 				}
 				context.waitTicks(5);
 			}
+			// Check opaque item depth against late translucent passes in the front camera.
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ingot));
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(raw));
+				for (var pos : BlockPos.betweenClosed(center.offset(-4, 0, -5), center.offset(4, 3, 3))) {
+					int z = pos.getZ() - center.getZ();
+					var block = z == -5 ? Blocks.SEA_LANTERN : z == -4 ? Blocks.WATER : z == -3 ? Blocks.GLASS : Blocks.AIR;
+					server.overworld().setBlockAndUpdate(pos, block.defaultBlockState());
+				}
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.runOnClient(mc -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+				if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+				mc.options.fov().set(36);
+				mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+				mc.player.setYRot(0);
+				mc.player.setXRot(12);
+			});
+			context.waitTicks(35);
+			world.getConnection().waitForChunksRender();
+			context.takeScreenshot("dotium-water");
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				var sky = center.atY(145);
+				server.overworld().setBlockAndUpdate(sky.below(), Blocks.GLASS.defaultBlockState());
+				p.teleportTo(sky.getX() + .5, sky.getY(), sky.getZ() + .5);
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.runOnClient(mc -> mc.player.setXRot(28));
+			context.waitTicks(40);
+			context.takeScreenshot("dotium-sky");
+			for (int yaw = 45; yaw < 360; yaw += 45) {
+				int angle = yaw;
+				context.runOnClient(mc -> mc.player.setYRot(angle));
+				context.waitTicks(16);
+				context.takeScreenshot("dotium-sky-" + angle);
+			}
+			context.runOnClient(mc -> {
+				mc.gui.hud.toggle();
+				mc.options.fov().set(70);
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			});
 		}
 	}
 }

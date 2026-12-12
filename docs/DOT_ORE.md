@@ -31,6 +31,14 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 - Em novas regiões do Overworld, há quatro tentativas por chunk, com tamanho de veio configurado em 5 e origem entre Y 8 e 48. A geração substitui rochas da tag `stone_ore_replaceables`. A distribuição inicial pode ser ajustada nos arquivos de `worldgen`.
 - O escopo continua sendo o cliente e o servidor integrado para um jogador. O novo registro de bloco pode exigir o mesmo mod nos visitantes da LAN. Não foi testado em rede. Use um mundo separado para evitar perda de blocos ao remover o mod.
 
+## Profundidade do Dotium na mão
+
+[Antes, com a nuvem atravessando o cristal](Dotium-antes.png) · [Nuvens após a correção](Dotium-nuvens.png) · [Água atrás dos itens](Dotium-agua.png)
+
+Reproduzi o defeito em terceira pessoa com a câmera frontal. A camada `RenderTypes.eyes` sozinha deixava a composição de superfícies transparentes atingir os pixels do item. A camada `itemCutout` sozinha corrigiu a oclusão, mas escureceu as facetas. A versão final prepara as duas passagens ao carregar os modelos. A primeira grava a profundidade da silhueta e a segunda mantém o brilho. A pedra permanece separada e o bloco colocado no mundo continua com o modelo anterior.
+
+O teste visual adiciona uma parede de água atrás de vidro e uma plataforma elevada com oito ângulos de câmera. Confira as capturas `dotium-water` e `dotium-sky*` em `build/client-tests/game/screenshots`. A posição das nuvens varia entre execuções. É necessário verificar visualmente os contornos nas imagens.
+
 ## Som do Dotium Ore
 
 [Ouvir a prévia de duas minerações](Dot-Ore.wav) · [Comparar a versão anterior com a nova](Dot-Ore-comparacao.wav)
@@ -59,16 +67,15 @@ A opção Gradle `-PdotiumPreview=true` grava também 125 quadros do jogo na pas
 
 ## Integração pelo Claude
 
-O pacote contém o JAR, as prévias e três patches alternativos. Escolha apenas um de acordo com a versão instalada.
+O pacote contém o JAR, as prévias e dois patches alternativos. Escolha apenas um de acordo com a versão instalada.
 
 - `dotium.patch` inclui tudo desde a base original `f0c7447`.
-- `dotium-incremental.patch` parte da versão com o áudio suave em `a92a47a`.
-- `dotium-maos.patch` ajusta a posição dos itens e acrescenta as mãos à versão do Dotium em `f2bc7cc`.
+- `dotium-profundidade.patch` aplica somente a correção e o teste à versão com as mãos em `d44c974`.
 
 Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. Somente o Claude deve aplicar a mudança no projeto original. Para a base original, ele pode executar
 
 ```powershell
-$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Maos-2026-12-11\dotium.patch"
+$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Profundidade-2026-12-11\dotium.patch"
 git apply --check "$patch"
 if ($LASTEXITCODE -eq 0) { git apply "$patch" }
 ```
