@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw_dotium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "dotopia:raw_dotium" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipes": "dotopia:dotium_ingot_from_blasting" }
+    }
+  },
+  "requirements": [["has_raw_dotium", "has_the_recipe"]],
+  "rewards": { "recipes": ["dotopia:dotium_ingot_from_blasting"] }
+}

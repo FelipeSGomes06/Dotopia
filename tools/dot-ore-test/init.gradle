@@ -12,6 +12,7 @@ rootProject {
 		tasks.named('runClient') {
 			classpath(checks)
 			systemProperty 'fabric.client.gametest', 'true'
+			systemProperty 'dotium.preview', providers.gradleProperty('dotiumPreview').getOrElse('false')
 			def config = project.file('build/client-tests/game/config/dotopia.json')
 			doFirst {
 				config.parentFile.mkdirs()

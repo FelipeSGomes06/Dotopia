@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +13,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +29,8 @@ public class DotOreGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		var id = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
+		Item raw = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("dotopia", "raw_dotium")).orElseThrow();
+		Item ingot = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("dotopia", "dotium_ingot")).orElseThrow();
 		Block ore = BuiltInRegistries.BLOCK.getOptional(id).orElseThrow();
 		if (ore.asItem() != BuiltInRegistries.ITEM.getOptional(id).orElseThrow()
 				|| ore.defaultBlockState().getLightEmission() != 9) throw new AssertionError("Item or light");
@@ -39,6 +45,13 @@ public class DotOreGameTest implements FabricClientGameTest {
 						.filter(pos -> level.getBlockState(pos).getBlock() == ore).count();
 				if (count == 0) throw new AssertionError("No natural Dot Ore");
 				System.out.println("DOT ORE natural blocks: " + count);
+				var input = new SingleRecipeInput(new ItemStack(raw));
+				var recipes = server.getRecipeManager();
+				var smelt = recipes.getRecipeFor(RecipeType.SMELTING, input, level).orElseThrow().value().assemble(input);
+				var blast = recipes.getRecipeFor(RecipeType.BLASTING, input, level).orElseThrow().value().assemble(input);
+				if (smelt.getItem() != ingot || blast.getItem() != ingot || smelt.getCount() != 1 || blast.getCount() != 1)
+					throw new AssertionError("Incorrect Dotium cooking output");
+				System.out.println("DOTIUM smelting + blasting OK");
 				player.setGameMode(GameType.SURVIVAL);
 				for (Item tool : new Item[]{Items.AIR, Items.WOODEN_PICKAXE, Items.STONE_PICKAXE,
 						Items.COPPER_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_AXE, Items.IRON_PICKAXE,
@@ -51,12 +64,23 @@ public class DotOreGameTest implements FabricClientGameTest {
 					if (player.hasCorrectToolForDrops(ore.defaultBlockState()) != valid
 							|| !player.gameMode.destroyBlock(target)) throw new AssertionError(tool.toString());
 					var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(target).inflate(0.5),
-							e -> e.getItem().getItem() == ore.asItem());
+							e -> e.getItem().getItem() == raw || e.getItem().getItem() == ore.asItem());
+					if (drops.stream().anyMatch(e -> e.getItem().getItem() != raw)) throw new AssertionError("Expected raw");
 					int total = drops.stream().mapToInt(e -> e.getItem().getCount()).sum();
 					if (total != (valid ? 1 : 0)) throw new AssertionError(tool + " dropped " + total);
 					System.out.println("DOT ORE " + tool + " -> " + total);
 					drops.forEach(ItemEntity::discard);
 				}
+
+				var silk = new ItemStack(Items.IRON_PICKAXE);
+				silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+				player.setItemInHand(InteractionHand.MAIN_HAND, silk);
+				var silkPos = player.blockPosition().offset(2, 2, 0);
+				level.setBlockAndUpdate(silkPos, ore.defaultBlockState());
+				if (!player.gameMode.destroyBlock(silkPos) || level.getEntitiesOfClass(ItemEntity.class,
+						new AABB(silkPos).inflate(.5), e -> e.getItem().getItem() == ore.asItem()).size() != 1)
+					throw new AssertionError("Silk Touch must preserve the ore");
+				System.out.println("DOTIUM Silk Touch OK");
 
 				// A small test alcove for checking the texture and block light without daylight.
 				for (var pos : BlockPos.betweenClosed(base.offset(-5, -1, -5), base.offset(5, 4, 4))) {
@@ -109,6 +133,65 @@ public class DotOreGameTest implements FabricClientGameTest {
 				});
 			} finally {
 				context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
+			}
+
+			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+			context.getInput().lookAt(center.offset(0, 1, 3));
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				server.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(4),
+						e -> e.getItem().getItem() == raw).forEach(ItemEntity::discard);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ingot));
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(raw));
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.runOnClient(mc -> {
+				mc.gui.toastManager().clear();
+				mc.gui.hud.getChat().clearMessages(false);
+			});
+			context.waitFor(mc -> mc.player.getMainHandItem().getItem() == ingot && mc.player.getOffhandItem().getItem() == raw);
+			context.waitTicks(7);
+			context.takeScreenshot("dotium-equip");
+			context.waitTicks(36);
+			context.runOnClient(mc -> mc.gui.toastManager().clear());
+			context.takeScreenshot("dotium-hands");
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(raw));
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ore));
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.waitFor(mc -> mc.player.getMainHandItem().getItem() == raw && mc.player.getOffhandItem().getItem() == ore.asItem());
+			context.waitTicks(24);
+			context.takeScreenshot("dotium-ore-raw");
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(9);
+			context.takeScreenshot("dotium-third-person");
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			System.out.println("DOTIUM held models OK");
+			if (Boolean.getBoolean("dotium.preview")) {
+				context.waitTicks(10);
+				for (int i = 0; i < 125; i++) {
+					if (i == 9 || i == 66) {
+						boolean refined = i == 66;
+						world.getServer().runOnServer(server -> {
+							var p = server.getPlayerList().getPlayers().getFirst();
+							p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(refined ? ingot : ore.asItem()));
+							p.setItemInHand(InteractionHand.OFF_HAND, refined ? new ItemStack(raw) : ItemStack.EMPTY);
+						});
+					}
+					var frame = java.nio.file.Path.of("screenshots", "hand-%03d.png".formatted(i));
+					context.runOnClient(mc -> net.minecraft.client.Screenshot.takeScreenshot(
+							mc.gameRenderer.mainRenderTarget(), image -> {
+								try (image) {
+									image.writeToFile(frame);
+								} catch (java.io.IOException e) {
+									throw new java.io.UncheckedIOException(e);
+								}
+							}));
+					context.waitTick();
+				}
+				context.waitTicks(5);
 			}
 		}
 	}

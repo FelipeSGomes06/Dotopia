@@ -3,10 +3,31 @@
   "pools": [
     {
       "rolls": 1,
-      "condition": { "type": "minecraft:survives_explosion" },
       "entries": [
-        { "type": "minecraft:item", "name": "dotopia:dot_ore" }
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "dotopia:dot_ore"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "dotopia:raw_dotium",
+              "modifier": [
+                {
+                  "type": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:ore_drops"
+                },
+                { "type": "minecraft:explosion_decay" }
+              ]
+            }
+          ]
+        }
       ]
     }
-  ]
+  ],
+  "random_sequence": "dotopia:blocks/dot_ore"
 }

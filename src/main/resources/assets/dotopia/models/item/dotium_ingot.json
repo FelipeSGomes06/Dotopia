@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "dotopia:item/dotium_ingot" },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, -61, 6],
+      "translation": [-0.5, 4.6, -0.35],
+      "scale": [0.39, 0.39, 0.39]
+    }
+  }
+}

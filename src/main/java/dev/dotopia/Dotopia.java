@@ -19,9 +19,14 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.MapColor;
 
 public final class Dotopia implements ModInitializer {
+	// Keep the existing block key so placed ore and stored stacks survive the rename.
+	static final Identifier ORE = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
+	static final Identifier RAW = Identifier.fromNamespaceAndPath("dotopia", "raw_dotium");
+	static final Identifier INGOT = Identifier.fromNamespaceAndPath("dotopia", "dotium_ingot");
+
 	@Override
 	public void onInitialize() {
-		Identifier id = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
+		Identifier id = ORE;
 		registerOreSound("hit");
 		registerOreSound("break");
 		SoundEvent harvest = registerOreSound("harvest");
@@ -38,8 +43,20 @@ public final class Dotopia implements ModInitializer {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
 				.register(output -> output.insertAfter(Items.DEEPSLATE_DIAMOND_ORE, item));
 
+		Item raw = registerMaterial(RAW);
+		Item ingot = registerMaterial(INGOT);
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
+			output.insertAfter(Items.RAW_GOLD, raw);
+			output.insertAfter(Items.GOLD_INGOT, ingot);
+		});
+
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
 				GenerationStep.Decoration.UNDERGROUND_ORES, ResourceKey.create(Registries.PLACED_FEATURE, id));
+	}
+
+	private static Item registerMaterial(Identifier id) {
+		var key = ResourceKey.create(Registries.ITEM, id);
+		return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
 	}
 
 	private static SoundEvent registerOreSound(String action) {
