@@ -6,12 +6,14 @@ rootProject {
 		def checks = tasks.register('dotOreTestJar', Jar) {
 			archiveClassifier = 'client-tests'
 			destinationDirectory = layout.buildDirectory.dir('client-tests')
-			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/DotOreGameTest*.class' }
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/DotOreGameTest*.class', 'dev/dotopia/HeldItemScenes*.class' }
 			from('tools/dot-ore-test/fabric.mod.json')
 		}
 		tasks.named('runClient') {
 			classpath(checks)
 			systemProperty 'fabric.client.gametest', 'true'
+			systemProperty 'test.heldItem', providers.gradleProperty('heldItem').getOrElse('')
+			systemProperty 'test.offhandItem', providers.gradleProperty('offhandItem').getOrElse('')
 			systemProperty 'dotium.preview', providers.gradleProperty('dotiumPreview').getOrElse('false')
 			def config = project.file('build/client-tests/game/config/dotopia.json')
 			doFirst {

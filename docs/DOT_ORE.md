@@ -54,6 +54,8 @@ Para alterar os timbres, ajuste `tools/dot-ore-sounds.py` e execute `python tool
 
 ## Verificação
 
+Para reutilizar as cenas com outros itens, siga o [guia de testes visuais](TESTES_ITENS.md).
+
 A compilação passou e os sete testes do projeto também. O teste adicional do Fabric criou um mundo de terreno normal, verificou a geração, a luz e o item, simulou a quebra em sobrevivência e capturou a imagem acima numa câmara preparada. O teste também simula a picareta de ferro com o controle de ataque do cliente, confere as nove variantes carregadas e verifica a reprodução dos eventos de impacto, quebra e coleta. A mão, as picaretas de madeira, pedra, cobre e ouro e o machado de ferro deram zero. As picaretas de ferro, diamante e netherita deram uma unidade bruta cada. Verifiquei o bloco com Toque Suave, os resultados das receitas de fornalha e alto-forno e a exibição em terceira pessoa. Conferi nas capturas em primeira pessoa o minério, o bruto e a barra em cada mão, inclusive com as duas ocupadas. Não fiz teste estatístico de Fortuna.
 
 Para repetir no PowerShell na raiz do clone, com o JDK 25 disponível, execute

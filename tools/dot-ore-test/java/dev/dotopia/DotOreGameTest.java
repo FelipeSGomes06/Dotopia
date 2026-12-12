@@ -28,6 +28,11 @@ import java.util.Map;
 public class DotOreGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		String heldItem = System.getProperty("test.heldItem", "");
+		if (!heldItem.isBlank()) {
+			HeldItemScenes.run(context, heldItem, System.getProperty("test.offhandItem", ""));
+			return;
+		}
 		var id = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
 		Item raw = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("dotopia", "raw_dotium")).orElseThrow();
 		Item ingot = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("dotopia", "dotium_ingot")).orElseThrow();
@@ -135,116 +140,9 @@ public class DotOreGameTest implements FabricClientGameTest {
 				context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
 			}
 
-			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
-			context.getInput().lookAt(center.offset(0, 1, 3));
-			world.getServer().runOnServer(server -> {
-				var p = server.getPlayerList().getPlayers().getFirst();
-				server.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(4),
-						e -> e.getItem().getItem() == raw).forEach(ItemEntity::discard);
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ingot));
-				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(raw));
-			});
-			world.getConnection().waitForClientboundPackets();
-			context.runOnClient(mc -> {
-				mc.gui.toastManager().clear();
-				mc.gui.hud.getChat().clearMessages(false);
-			});
-			context.waitFor(mc -> mc.player.getMainHandItem().getItem() == ingot && mc.player.getOffhandItem().getItem() == raw);
-			context.waitTicks(7);
-			context.takeScreenshot("dotium-equip");
-			context.waitTicks(36);
-			context.runOnClient(mc -> mc.gui.toastManager().clear());
-			context.takeScreenshot("dotium-hands");
-			world.getServer().runOnServer(server -> {
-				var p = server.getPlayerList().getPlayers().getFirst();
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(raw));
-				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ore));
-			});
-			world.getConnection().waitForClientboundPackets();
-			context.waitFor(mc -> mc.player.getMainHandItem().getItem() == raw && mc.player.getOffhandItem().getItem() == ore.asItem());
-			context.waitTicks(24);
-			context.takeScreenshot("dotium-ore-raw");
-			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
-			context.waitTicks(9);
-			context.takeScreenshot("dotium-third-person");
-			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-			world.getServer().runOnServer(server -> {
-				var p = server.getPlayerList().getPlayers().getFirst();
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ore));
-				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ingot));
-			});
-			world.getConnection().waitForClientboundPackets();
-			context.waitTicks(20);
-			context.takeScreenshot("dotium-ore-ingot");
-			System.out.println("DOTIUM held models OK");
-			if (Boolean.getBoolean("dotium.preview")) {
-				context.waitTicks(10);
-				for (int i = 0; i < 125; i++) {
-					if (i == 9 || i == 66) {
-						boolean refined = i == 66;
-						world.getServer().runOnServer(server -> {
-							var p = server.getPlayerList().getPlayers().getFirst();
-							p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(refined ? ingot : raw));
-							p.setItemInHand(InteractionHand.OFF_HAND, refined ? new ItemStack(raw) : ItemStack.EMPTY);
-						});
-					}
-					var frame = java.nio.file.Path.of("screenshots", "hand-%03d.png".formatted(i));
-					context.runOnClient(mc -> net.minecraft.client.Screenshot.takeScreenshot(
-							mc.gameRenderer.mainRenderTarget(), image -> {
-								try (image) {
-									image.writeToFile(frame);
-								} catch (java.io.IOException e) {
-									throw new java.io.UncheckedIOException(e);
-								}
-							}));
-					context.waitTick();
-				}
-				context.waitTicks(5);
-			}
-			// Check opaque item depth against late translucent passes in the front camera.
-			world.getServer().runOnServer(server -> {
-				var p = server.getPlayerList().getPlayers().getFirst();
-				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ingot));
-				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(raw));
-				for (var pos : BlockPos.betweenClosed(center.offset(-4, 0, -5), center.offset(4, 3, 3))) {
-					int z = pos.getZ() - center.getZ();
-					var block = z == -5 ? Blocks.SEA_LANTERN : z == -4 ? Blocks.WATER : z == -3 ? Blocks.GLASS : Blocks.AIR;
-					server.overworld().setBlockAndUpdate(pos, block.defaultBlockState());
-				}
-			});
-			world.getConnection().waitForClientboundPackets();
-			context.runOnClient(mc -> {
-				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
-				if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
-				mc.options.fov().set(36);
-				mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
-				mc.player.setYRot(0);
-				mc.player.setXRot(12);
-			});
-			context.waitTicks(35);
-			world.getConnection().waitForChunksRender();
-			context.takeScreenshot("dotium-water");
-			world.getServer().runOnServer(server -> {
-				var p = server.getPlayerList().getPlayers().getFirst();
-				var sky = center.atY(145);
-				server.overworld().setBlockAndUpdate(sky.below(), Blocks.GLASS.defaultBlockState());
-				p.teleportTo(sky.getX() + .5, sky.getY(), sky.getZ() + .5);
-			});
-			world.getConnection().waitForClientboundPackets();
-			context.runOnClient(mc -> mc.player.setXRot(28));
-			context.waitTicks(40);
-			context.takeScreenshot("dotium-sky");
-			for (int yaw = 45; yaw < 360; yaw += 45) {
-				int angle = yaw;
-				context.runOnClient(mc -> mc.player.setYRot(angle));
-				context.waitTicks(16);
-				context.takeScreenshot("dotium-sky-" + angle);
-			}
-			context.runOnClient(mc -> {
-				mc.gui.hud.toggle();
-				mc.options.fov().set(70);
-				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-			});
+			world.getServer().runOnServer(server -> server.overworld().getEntitiesOfClass(ItemEntity.class,
+					new AABB(center).inflate(4), e -> e.getItem().getItem() == raw).forEach(ItemEntity::discard));
+			HeldItemScenes.capture(context, world, center, ingot, raw, ore.asItem(), "dotium");
 		}
 	}
 }
