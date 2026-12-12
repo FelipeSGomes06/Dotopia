@@ -54,5 +54,16 @@
 	"dotopia.editor.out": "Zoom out (-)",
 	"dotopia.editor.center": "Reset camera (R)",
 	"dotopia.editor.in": "Zoom in (+)",
-	"dotopia.editor.right": "Rotate right (D)"
+	"dotopia.editor.right": "Rotate right (D)",
+	"item.dotopia.dotium_totem": "Dotium Totem",
+	"item.dotopia.dotium_lantern": "Dotium Lantern",
+	"dotopia.lantern.use": "Right-click to switch the light on or off.",
+	"tag.item.dotopia.dotium_tool_materials": "Dotium Tool Materials",
+	"dotopia.pulse.title": "Dotium Pulse",
+	"dotopia.pulse.charge": "Land 3 charged hits on mobs.",
+	"dotopia.pulse.use": "Sneak and right-click.",
+	"dotopia.pulse.effect": "Pushes without damage • 3 blocks • 10 s",
+	"item.dotopia.dotium_sword": "Dotium Sword",
+	"subtitles.dotopia.dotium.charge": "Dotium Sword charges",
+	"subtitles.dotopia.dotium.pulse": "Dotium Pulse expands"
 }

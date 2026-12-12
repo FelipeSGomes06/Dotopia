@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dotium_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "dotopia:dotium_ingot" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipes": "dotopia:dotium_sword" }
+    }
+  },
+  "requirements": [["has_dotium_ingot", "has_the_recipe"]],
+  "rewards": { "recipes": ["dotopia:dotium_sword"] }
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "dotopia:raw_dotium" }] }
+    },
+    "unlocked": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipes": "dotopia:dotium_totem" }
+    }
+  },
+  "requirements": [["has_raw", "unlocked"]],
+  "rewards": { "recipes": ["dotopia:dotium_totem"] }
+}

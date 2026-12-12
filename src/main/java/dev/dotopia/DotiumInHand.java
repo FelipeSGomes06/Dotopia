@@ -34,8 +34,9 @@ import java.util.Set;
 
 /** Hand-local animation keeps the light flecks attached even during a swing or camera turn. */
 final class DotiumInHand implements ItemModel {
+	private static final Identifier SWORD = Identifier.fromNamespaceAndPath("dotopia", "dotium_sword");
 	private static final Set<Identifier> MATERIALS = Set.of(Dotopia.ORE, Dotopia.RAW, Dotopia.INGOT);
-	private static final ExtraModelKey<ItemQuads> SPARK = ExtraModelKey.create();
+	static final ExtraModelKey<ItemQuads> SPARK = ExtraModelKey.create();
 	private static final Hand LEFT = new Hand(), RIGHT = new Hand();
 
 	private final ItemModel original;
@@ -50,17 +51,35 @@ final class DotiumInHand implements ItemModel {
 					Identifier.fromNamespaceAndPath("dotopia", "item/dotium_spark"), (model, baker) ->
 					emissive(model.bakeTopGeometry(model.getTopTextureSlots(), baker, BlockModelRotation.IDENTITY).getAll())));
 			context.modifyItemModelAfterBake().register((original, ctx) -> {
-				if (!MATERIALS.contains(ctx.itemId()) || !(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked source))
+				if (ctx.itemId().equals(SWORD)) {
+					// The range-dispatch model already declares these four dependencies.
+					var baker = ctx.bakingContext().blockModelBaker();
+					var variants = new SwordModel[4];
+					for (int i = 0; i < 4; i++) {
+						var model = baker.getModel(Identifier.fromNamespaceAndPath("dotopia", "item/dotium_sword_" + i));
+						var slots = model.getTopTextureSlots();
+						var faces = model.bakeTopGeometry(slots, baker, BlockModelRotation.IDENTITY).getAll();
+						var blade = faces.stream().filter(q -> q.materialInfo().tintIndex() != 1).toList();
+						var bands = faces.stream().filter(q -> q.materialInfo().tintIndex() == 1).toList();
+						variants[i] = new SwordModel(ModelRenderProperties.fromResolvedModel(baker, model, slots),
+								ItemQuads.split(blade), emissive(blade), emissive(bands), i);
+					}
+					return (state, stack, resolver, display, level, owner, seed) ->
+							variants[DotiumSword.charge(stack)].update(state, stack, resolver, display, level, owner, seed);
+				}
+				boolean totem = ctx.itemId().equals(Dotopia.TOTEM);
+				if ((!totem && !MATERIALS.contains(ctx.itemId())) || !(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked source))
 					return original;
 				var baker = ctx.bakingContext().blockModelBaker();
 				var model = baker.getModel(source.model());
 				var slots = model.getTopTextureSlots();
 				var faces = model.bakeTopGeometry(slots, baker, BlockModelRotation.IDENTITY).getAll();
+				var properties = ModelRenderProperties.fromResolvedModel(baker, model, slots);
+				if (totem) return TotemModel.bake(properties, faces);
 				boolean ore = ctx.itemId().equals(Dotopia.ORE);
 				var stone = ore ? ItemQuads.split(faces.stream().filter(q -> q.materialInfo().lightEmission() == 0).toList()) : ItemQuads.EMPTY;
 				var lit = ore ? faces.stream().filter(q -> q.materialInfo().lightEmission() > 0).toList() : faces;
-				return new DotiumInHand(original, stone, emissive(lit),
-						ModelRenderProperties.fromResolvedModel(baker, model, slots), ore);
+				return new DotiumInHand(original, stone, emissive(lit), properties, ore);
 			});
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -80,7 +99,7 @@ final class DotiumInHand implements ItemModel {
 
 	// The eyes overlay does not write depth. Keep a cutout base under every luminous
 	// pixel so water and clouds behind it cannot blend over the held material.
-	private static ItemQuads emissive(List<BakedQuad> faces) {
+	static ItemQuads emissive(List<BakedQuad> faces) {
 		var quads = new ArrayList<BakedQuad>(faces.size() * 2);
 		for (var face : faces) quads.add(withPass(face, RenderTypes.itemCutout(face.materialInfo().sprite().atlasLocation())));
 		for (var face : faces) quads.add(withPass(face, RenderTypes.eyes(face.materialInfo().sprite().atlasLocation())));
@@ -106,7 +125,9 @@ final class DotiumInHand implements ItemModel {
 				return;
 			}
 			var stack = arm == player.getMainArm() ? player.getMainHandItem() : player.getOffhandItem();
-			if (stack.isEmpty() || !MATERIALS.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+			var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+			boolean ownParticles = SWORD.equals(id) || Dotopia.TOTEM.equals(id);
+			if (stack.isEmpty() || (!ownParticles && !MATERIALS.contains(id))) {
 				item = null;
 				return;
 			}
@@ -115,7 +136,7 @@ final class DotiumInHand implements ItemModel {
 				item = stack.getItem();
 				equippedAt = player.tickCount;
 			}
-			if (mc.options.particles().get() == ParticleStatus.MINIMAL || !mc.options.getCameraType().isFirstPerson()
+			if (ownParticles || mc.options.particles().get() == ParticleStatus.MINIMAL || !mc.options.getCameraType().isFirstPerson()
 					|| (!equipped && player.getRandom().nextInt(10) != 0)) return;
 			Vec3 forward = player.getViewVector(1);
 			Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
@@ -133,6 +154,11 @@ final class DotiumInHand implements ItemModel {
 		}
 	}
 
+	static float equipAge(ItemDisplayContext context, ItemStack stack, float time) {
+		Hand hand = context.leftHand() ? LEFT : RIGHT;
+		return hand.item == stack.getItem() ? Math.max(0, time - hand.equippedAt) : 30;
+	}
+
 	@Override
 	public void update(ItemStackRenderState state, ItemStack stack, ItemModelResolver resolver, ItemDisplayContext context,
 			ClientLevel level, ItemOwner owner, int seed) {
@@ -145,9 +171,8 @@ final class DotiumInHand implements ItemModel {
 		}
 
 		var mc = Minecraft.getInstance();
-		Hand hand = context.leftHand() ? LEFT : RIGHT;
 		float time = entity.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		float age = entity == mc.player && hand.item == stack.getItem() ? time - hand.equippedAt : 20;
+		float age = entity == mc.player ? equipAge(context, stack, time) : 20;
 		float flash = age >= 0 && age < 13 ? (float)Math.sin(age * Math.PI / 13) : 0;
 		float side = context.leftHand() ? -1 : 1;
 		float lift = .009F * (float)Math.sin(time * .145F) + .032F * flash;

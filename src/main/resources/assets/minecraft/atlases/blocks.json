@@ -1,0 +1,6 @@
+{
+  "sources": [
+    { "type": "minecraft:single", "resource": "dotopia:item/raw_dotium", "sprite": "dotopia:block/lantern_crystal" },
+    { "type": "minecraft:single", "resource": "dotopia:item/dotium_spark", "sprite": "dotopia:block/lantern_spark" }
+  ]
+}

@@ -28,6 +28,10 @@ import java.util.Map;
 public class DotOreGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (Boolean.getBoolean("test.lantern")) {
+			HeldItemScenes.lantern(context);
+			return;
+		}
 		String heldItem = System.getProperty("test.heldItem", "");
 		if (!heldItem.isBlank()) {
 			HeldItemScenes.run(context, heldItem, System.getProperty("test.offhandItem", ""));

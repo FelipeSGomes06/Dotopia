@@ -54,5 +54,16 @@
 	"dotopia.editor.out": "Afastar (-)",
 	"dotopia.editor.center": "Restaurar câmera (R)",
 	"dotopia.editor.in": "Aproximar (+)",
-	"dotopia.editor.right": "Girar à direita (D)"
+	"dotopia.editor.right": "Girar à direita (D)",
+	"item.dotopia.dotium_totem": "Totem de Dotium",
+	"item.dotopia.dotium_lantern": "Lampião de Dotium",
+	"dotopia.lantern.use": "Clique com o botão direito para ligar ou desligar.",
+	"tag.item.dotopia.dotium_tool_materials": "Materiais para ferramentas de Dotium",
+	"dotopia.pulse.title": "Pulso de Dotium",
+	"dotopia.pulse.charge": "Acerte 3 golpes carregados em mobs.",
+	"dotopia.pulse.use": "Agache e clique com o botão direito.",
+	"dotopia.pulse.effect": "Empurra sem causar dano • 3 blocos • 10 s",
+	"item.dotopia.dotium_sword": "Espada de Dotium",
+	"subtitles.dotopia.dotium.charge": "Espada de Dotium acumula energia",
+	"subtitles.dotopia.dotium.pulse": "Pulso de Dotium se expande"
 }

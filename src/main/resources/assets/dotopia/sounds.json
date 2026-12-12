@@ -43,5 +43,17 @@
       "dotopia:block/dot_ore/harvest1",
       "dotopia:block/dot_ore/harvest2"
     ]
+  },
+  "item.dotium.charge": {
+    "subtitle": "subtitles.dotopia.dotium.charge",
+    "sounds": [
+      "dotopia:item/dotium_charge"
+    ]
+  },
+  "item.dotium.pulse": {
+    "subtitle": "subtitles.dotopia.dotium.pulse",
+    "sounds": [
+      "dotopia:item/dotium_pulse"
+    ]
   }
 }

@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dotopia:item/dotium_totem",
+    "layer1": "dotopia:item/dotium_totem_left",
+    "layer2": "dotopia:item/dotium_totem_right",
+    "layer3": "dotopia:item/dotium_totem_gem"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [0, -38, 0],
+      "translation": [-1.3, 6.6, -0.62],
+      "scale": [0.365, 0.365, 0.365]
+    },
+    "thirdperson_righthand": {
+      "rotation": [78, 0, 0],
+      "translation": [0, 4, 2.1],
+      "scale": [0.53, 0.53, 0.53]
+    }
+  }
+}

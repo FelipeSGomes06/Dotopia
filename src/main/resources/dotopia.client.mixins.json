@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.dotopia.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["TerrainSizeMixin", "TerrainDataMixin", "TerrainShaderMixin", "SwordPickupMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,72 @@
+# Dotopia-Lab
+
+Este é o ambiente de teste do mod. Trabalhe a partir desta raiz para pedidos sobre o Lab. O projeto principal fica na pasta irmã `../Dotopia`. Confira `git status --short` antes de editar e preserve o trabalho local, inclusive arquivos novos ainda fora do Git.
+
+Nesta branch (`feature/avatar-runtime-integration`) o conteúdo do Lab convive com o Avatar Runtime do Breno (`src/main/java/dev/dotopia/avatar/`, entrypoint `AvatarClient`, assets vindos de `avatar-engine/exports/release-v1-rc/`). Para o avatar, veja `docs/integration/WORK_HANDOFF.md`. O avatar fica ligado nas cenas de teste abaixo. Para capturas só dos itens, grave `{"enabled":false}` em `build/client-tests/game/config/dotopia-avatar.json`.
+
+Use este guia como ponto de partida para itens, animações e efeitos. Consulte diretamente os arquivos indicados para a mudança em questão. A investigação inicial já foi feita e dispensa um subagente, salvo pedido do usuário. Atualize este guia quando mudar o fluxo.
+
+## Onde começar
+
+Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.properties` e `build.gradle`. Os caminhos Java abaixo partem de `src/main/java/dev/dotopia/`. Os recursos visuais ficam em `src/main/resources/assets/dotopia/`.
+
+| Alteração | Arquivos e responsabilidades |
+| --- | --- |
+| Registro e comportamento | `Dotopia.java` registra o minério e os materiais e chama os registros de `DotiumSword.java` e `DotiumLantern.java`. Mantenha a lógica de jogo separada da renderização. |
+| Cliente | `DotopiaClient.onInitializeClient()` inicializa `DotiumInHand`, `LanternModel`, `LanternLight` e `DotiumParticles`. |
+| Aparência de um item | Siga o ID de `items/<id>.json` até `models/item/<modelo>.json` e `textures/item/<textura>.png`. Traduções em `lang/pt_br.json` e `lang/en_us.json`. Receitas e tags ficam em `src/main/resources/data/`. |
+| Referência do minério | `dotopia:dot_ore`, `dotopia:raw_dotium` e `dotopia:dotium_ingot`. Veja `docs/DOT_ORE.md`, `docs/Dotium.png` e `docs/Dotium.mp4`. `DotOreBlock.java` controla as faíscas do bloco no mundo. |
+
+## Como animar um item
+
+1. Em `DotiumInHand.initialize()`, o plugin de modelos do Fabric registra a estrela `item/dotium_spark` e adapta os modelos depois do bake. Prepare a geometria uma vez. Em `ItemModel.update`, escolha as camadas e calcule a pose do quadro. Preserve a aparência do inventário e das molduras.
+2. Para minério, bruto e barra, siga `DotiumInHand.update`. O evento `END_CLIENT_TICK` acompanha separadamente a mão esquerda e a direita. `equipAge` usa o instante em que o tipo de item mudou. Uma mudança de carga na mesma espada não deve repetir o saque. Use ticks da entidade mais a fração do quadro e marque o estado animado com `state.setAnimated()`.
+3. Para a espada, siga `SwordModel.java`. A pose gira em torno da empunhadura. Em primeira pessoa, a matriz do pulso posiciona o braço da skin com `DotiumGrip.appendAt` e a lâmina com `ItemTransform.NO_TRANSFORM`. O saque espera a descida do item anterior. O golpe compensa parte da rotação do Minecraft para manter a manga abaixo da câmera. Em terceira pessoa, preserve o braço do personagem e a transformação do modelo.
+4. Aplique a mesma pose à lâmina, às faixas e às estrelas. As estrelas percorrem a diagonal da arte da guarda à ponta, inclusive durante o golpe. São 12 mais duas por carga, metade em partículas reduzidas e nenhuma em mínimas. A espada no chão também usa esse efeito. Evite ligar partículas decorativas da mão a coordenadas fixas do mundo.
+5. Para brilho, reutilize `DotiumInHand.emissive`. A passagem opaca recortada escreve profundidade antes da camada luminosa. Isso impede que água e nuvens apareçam sobre a silhueta. Preserve o brilho de encantamento na base.
+6. Para modelos de cubos com peças móveis, veja `LanternModel.java` e `docs/LAMPIAO.md`. O lampião gira pela alça e separa estrutura e cristal. A iluminação do terreno usa `LanternLight.java` e os mixins de terreno, independentemente do brilho do item.
+7. Para o Totem de Dotium, `DotiumInHand` envia as quatro camadas a `TotemModel.java`. Os índices 0 a 3 correspondem ao corpo, à asa esquerda, à asa direita e ao cristal. A animação reutiliza o cristal nas órbitas e a estrela compartilhada nos rastros. Consulte a cena de fabricação em `docs/TESTES_ITENS.md`.
+
+### Coleta, equipamento e combate
+
+- **Coleta do chão** ocorre quando o cliente recebe a confirmação. `mixin/SwordPickupMixin.java`, registrado em `src/main/resources/dotopia.client.mixins.json`, chama `DotiumParticles.pickup` antes da remoção do item. A espiral acompanha a coleta nativa mesmo se a espada for para outro espaço do inventário.
+- **Equipamento** ocorre quando a espada entra em uma mão, inclusive pela barra rápida. O saque e o balanço ficam em `SwordModel`.
+- **Carga e pulso** ficam em `DotiumSword.java`. O servidor atualiza a carga de 0 a 3 no primeiro float de `CUSTOM_MODEL_DATA`. Os efeitos de combate `GLINT`, `SHARD` e `WAVE` usam os provedores de `DotiumParticles.java`. Preserve a mecânica ao alterar apenas o visual.
+
+## Texturas e geradores
+
+Edite a fonte da arte quando houver gerador. Execute somente o gerador necessário a partir desta raiz e confira os arquivos produzidos antes de concluir.
+
+| Comando | Saída |
+| --- | --- |
+| `java tools/DotiumSprites.java` | Sprites de 32 px do bruto e da barra e estrela compartilhada `dotium_spark.png`. |
+| `java tools/DotiumTotem.java` | Quatro texturas de 24 quadros de 32 × 32 e metadados de animação do totem. |
+| `python tools/dotium-pulse.py` | Espada, máscaras, partículas, sons e prévias em `build/dotium-preview/`. Também regrava recursos de áudio e JSON. Confira o diff para evitar mudanças alheias. |
+| `python tools/dotium-lantern.py` | Modelo de cubos e UVs do lampião. |
+
+O arquivo `items/dotium_sword.json` usa `range_dispatch` para os modelos `dotium_sword_0` a `dotium_sword_3`. A base fica em `layer0`. Nas cargas 1 a 3, `layer1` aponta para `dotium_lit_1` a `dotium_lit_3`. O código separa a máscara pelo índice de cor 1. Mantenha base e máscara alinhadas nos 16 quadros de 32 × 32 de cada PNG vertical de 32 × 512. Cada `.png.mcmeta` usa `frametime: 2` e interpolação. A textura anima o reflexo, enquanto o Java move a espada. Ao mudar a diagonal da arte, revise o pivô e o percurso das estrelas em `SwordModel`.
+
+## Compilar e testar no PowerShell
+
+Use o JDK local e o wrapper do Lab. O modo offline pressupõe as dependências no cache. Execute o build e escolha a cena adequada à mudança.
+
+```powershell
+$env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"
+.\gradlew.bat --offline build
+
+# Espada e Dotium bruto, com gravação de quadros
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle "-PheldItem=dotopia:dotium_sword" "-PoffhandItem=dotopia:raw_dotium" -PdotiumPreview=true runClient
+
+# Minério, geração, mineração, sons e fundição
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle runClient
+
+# Lampião no túnel
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle -PlanternTest=true -PdotiumPreview=true runClient
+```
+
+Para outro item, troque `-PheldItem`. Omitir `-PoffhandItem` coloca o mesmo item nas duas mãos. Sem `-PdotiumPreview=true`, o teste ainda salva as capturas principais. Execute uma cena por vez, pois compartilham o mundo de teste e os nomes das imagens.
+
+- O build roda os testes unitários e gera o JAR em `build/libs/`. O script `tools/dot-ore-test/init.gradle` empacota os testes visuais separadamente e usa um mundo descartável em `build/client-tests/game/`. A entrada e as cenas ficam em `tools/dot-ore-test/java/dev/dotopia/{DotOreGameTest,HeldItemScenes}.java`.
+- Examine as imagens em `build/client-tests/game/screenshots/`. Confira saque, repouso, mãos isoladas, terceira pessoa, água e céu. Procure ponta cortada, manga solta, braço duplicado, faíscas residuais e transparência incorreta. Um build aprovado sozinho não valida o visual.
+- Com a espada como item principal, a cena verifica a coleta real, simula as quatro cargas, executa um golpe no ar e captura partículas mínimas. Confira se as faixas continuam visíveis. A prévia salva `sword-000.png` a `sword-144.png` e 125 quadros da troca de mãos, a 20 quadros por segundo. A simulação das cargas não testa acertos em criaturas.
+- Consulte `docs/TESTES_ITENS.md`, `docs/Espada-Dotium.mp4` e `docs/Espada-Dotium.png`. Preserve referências úteis fora de `build/`, pois repetir a cena pode sobrescrever as capturas.

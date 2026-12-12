@@ -54,6 +54,9 @@ public final class DotopiaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		DotiumInHand.initialize();
+		LanternModel.initialize();
+		LanternLight.initialize();
+		DotiumParticles.register();
 		CONFIG = Config.load(FabricLoader.getInstance().getConfigDir().resolve("dotopia.json"));
 		EVENTS = new EventLog(CONFIG.event_buffer);
 		ACTIONS = new Actions(CONFIG.queue_capacity);

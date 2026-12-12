@@ -23,6 +23,13 @@ enum DotiumGrip implements SpecialModelRenderer<DotiumGrip.Arm> {
 	record Arm(AvatarRenderer<?> renderer, Identifier texture, boolean left, boolean sleeve) {}
 
 	static void append(ItemStackRenderState state, Minecraft mc, boolean left, float lift) {
+		float side = left ? -1 : 1;
+		appendAt(state, mc, left, new Matrix4f().translation(.5F, .5F, .5F)
+				.translate(-side * .135F, .214F + lift, .025F)
+				.rotateY(side * .38F).rotateX(-1.12F).scale(.84F));
+	}
+
+	static void appendAt(ItemStackRenderState state, Minecraft mc, boolean left, Matrix4f pose) {
 		var player = mc.player;
 		if (player == null || player.isInvisible() || player.isSpectator()) return;
 		if (!(mc.getEntityRenderDispatcher().getRenderer(player) instanceof AvatarRenderer<?> renderer)) return;
@@ -33,10 +40,7 @@ enum DotiumGrip implements SpecialModelRenderer<DotiumGrip.Arm> {
 		float knuckle = skin.model() == PlayerModelType.SLIM ? 6.5F : 7F;
 		var layer = state.newLayer();
 		layer.setupSpecialModel(INSTANCE, new Arm(renderer, skin.body().texturePath(), left, sleeve));
-		layer.setLocalTransform(new Matrix4f().translation(.5F, .5F, .5F)
-				.translate(-side * .135F, .214F + lift, .025F)
-				.rotateY(side * .38F).rotateX(-1.12F).scale(.84F)
-				.translate(side * knuckle / 16, -11.85F / 16, 0));
+		layer.setLocalTransform(pose.translate(side * knuckle / 16, -11.85F / 16, 0));
 	}
 
 	@Override

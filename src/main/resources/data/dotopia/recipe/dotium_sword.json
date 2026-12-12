@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "X",
+    "X",
+    "#"
+  ],
+  "key": {
+    "X": "dotopia:dotium_ingot",
+    "#": "minecraft:stick"
+  },
+  "result": {
+    "id": "dotopia:dotium_sword"
+  }
+}

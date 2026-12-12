@@ -14,6 +14,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.MapColor;
@@ -23,6 +24,7 @@ public final class Dotopia implements ModInitializer {
 	static final Identifier ORE = Identifier.fromNamespaceAndPath("dotopia", "dot_ore");
 	static final Identifier RAW = Identifier.fromNamespaceAndPath("dotopia", "raw_dotium");
 	static final Identifier INGOT = Identifier.fromNamespaceAndPath("dotopia", "dotium_ingot");
+	static final Identifier TOTEM = Identifier.fromNamespaceAndPath("dotopia", "dotium_totem");
 
 	@Override
 	public void onInitialize() {
@@ -45,6 +47,13 @@ public final class Dotopia implements ModInitializer {
 
 		Item raw = registerMaterial(RAW);
 		Item ingot = registerMaterial(INGOT);
+		DotiumSword.register();
+		DotiumLantern.register();
+		var totemKey = ResourceKey.create(Registries.ITEM, TOTEM);
+		var totem = Registry.register(BuiltInRegistries.ITEM, totemKey,
+				new Item(new Item.Properties().setId(totemKey).stacksTo(1).rarity(Rarity.EPIC)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
+				.register(output -> output.insertAfter(Items.TOTEM_OF_UNDYING, totem));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
 			output.insertAfter(Items.RAW_GOLD, raw);
 			output.insertAfter(Items.GOLD_INGOT, ingot);

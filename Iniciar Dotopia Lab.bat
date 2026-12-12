@@ -8,7 +8,11 @@ if not exist "%JAVA_HOME%\bin\java.exe" (
     exit /b 1
 )
 if not exist "run\config" mkdir "run\config"
-if not exist "run\config\dotopia.json" echo {"port":18766,"commands_enabled":false,"voice":{"enabled":false},"tts":{"enabled":false}}> "run\config\dotopia.json"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\sync-minecraft.ps1"
+if errorlevel 1 (
+    pause
+    exit /b 1
+)
 call gradlew.bat --offline runClient %*
 if errorlevel 1 (
     echo Falha ao abrir o Dotopia Lab.

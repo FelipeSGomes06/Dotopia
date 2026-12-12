@@ -125,6 +125,7 @@ final class Bridge {
 				code = 404;
 				body = Actions.error("not_found", "rota nao permitida pela ponte");
 			} else {
+				DotopiaClient.LOG.info("Ponte #{}: {} {}", id, method, path);
 				HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + config.port + "/" + path + (query.isEmpty() ? "" : "?" + query)))
 						.header("Authorization", "Bearer " + config.token).timeout(TIMEOUT);
 				// Which Dot (Red account) sent it, so the chat names it and its request_ids stay its own.
@@ -143,6 +144,12 @@ final class Bridge {
 				HttpResponse<String> r = http.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 				code = r.statusCode();
 				body = JsonParser.parseString(r.body());
+				if ("v1/events".equals(path) && code == 200 && body.isJsonObject() && body.getAsJsonObject().has("events")) {
+					for (JsonElement event : body.getAsJsonObject().getAsJsonArray("events")) {
+						if ("player.message".equals(event.getAsJsonObject().get("type").getAsString()))
+							DotopiaClient.LOG.info("Ponte #{}: player.message id={}", id, event.getAsJsonObject().get("id"));
+					}
+				}
 			}
 		} catch (InterruptedException e) {
 			return;
@@ -156,11 +163,12 @@ final class Bridge {
 		out.add("corpo", body);
 		try {
 			// 404 here just means the Dot gave up waiting; nothing to do.
-			http.send(HttpRequest.newBuilder(URI.create(base + "/api/ponte/respostas"))
+			var ack = http.send(HttpRequest.newBuilder(URI.create(base + "/api/ponte/respostas"))
 					.header("Authorization", "Bearer " + config.ponte.token.trim())
 					.header("Content-Type", "application/json; charset=utf-8").timeout(TIMEOUT)
 					.POST(HttpRequest.BodyPublishers.ofString(DotopiaClient.GSON.toJson(out), StandardCharsets.UTF_8)).build(),
 					HttpResponse.BodyHandlers.discarding());
+			DotopiaClient.LOG.info("Ponte #{}: API local HTTP {}, Red HTTP {}", id, code, ack.statusCode());
 		} catch (Exception e) {
 			DotopiaClient.LOG.warn("Ponte: falha ao devolver resposta: {}", e.getMessage());
 		}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["ROR", "OEO", "ROR"],
+  "key": {
+    "R": "dotopia:raw_dotium",
+    "O": "dotopia:dot_ore",
+    "E": "minecraft:emerald"
+  },
+  "result": { "id": "dotopia:dotium_totem" }
+}
