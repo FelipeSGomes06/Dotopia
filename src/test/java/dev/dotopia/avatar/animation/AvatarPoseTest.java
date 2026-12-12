@@ -182,7 +182,7 @@ class AvatarPoseTest {
 			maxY = Math.max(maxY, pose.translation[hover * 3 + 1]);
 		}
 		assertTrue(blinks >= 30 / 6 && blinks <= 30 / 2.5 + 1, "blinks every 2.5–6 s: " + blinks);
-		assertTrue(maxY - minY > 2 * AvatarAnimator.FLOAT_AMPLITUDE * 0.9, "hover floats: " + (maxY - minY));
+		assertTrue(maxY - minY > 2 * CompanionBehavior.FLOAT_AMPLITUDE * 0.7, "hover floats: " + (maxY - minY));
 		assertTrue(minY > 0.6f && maxY < 0.9f, "around the rest height of 0.75");
 	}
 

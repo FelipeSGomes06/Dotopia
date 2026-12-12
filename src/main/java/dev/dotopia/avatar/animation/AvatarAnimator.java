@@ -1,21 +1,22 @@
 package dev.dotopia.avatar.animation;
 
+import dev.dotopia.avatar.activity.ActivityState;
 import dev.dotopia.avatar.model.AnimationClip;
 import dev.dotopia.avatar.model.AvatarModel;
 
-import java.util.OptionalInt;
 import java.util.random.RandomGenerator;
 
 /**
- * Basic visual behaviour built only from the clips authored in the V1 GLBs (handoff 4, 5 and 19.5):
- * <ul>
- *   <li>the body's {@code idle} loop, plus a gentle procedural float on {@code hover} (handoff 5, layer 1);</li>
- *   <li>{@code blink} at irregular intervals, never while the eyes are relaxed-closed;</li>
- *   <li>{@code relax_in} / {@code relax_out} between {@code expr_neutral} and {@code expr_relaxed_closed},
- *       always starting from the neutral face and never cut mid-transition.</li>
- * </ul>
- * Gaze and the behavioural state machine come later (Integration 03). Missing clips are simply skipped.
- * Render-thread only.
+ * The companion's animation, in layers applied every frame in this order (handoff 4, 5, 15 and 19.5):
+ * <ol>
+ *   <li>the body's {@code idle} clip;</li>
+ *   <li>{@link CompanionBehavior}: float, posture of the activity state, lean, reactions, body turn
+ *       ({@code hover} and {@code body_motion} only);</li>
+ *   <li>the face: {@code blink} at irregular intervals (sometimes twice), never while relaxed and never during a
+ *       {@code relax_in} / {@code relax_out} transition, which always runs to its end;</li>
+ *   <li>gaze ({@link GazeRig}), last, so its corrective morphs see this frame's blink and relax weights.</li>
+ * </ol>
+ * Missing clips are simply skipped. Render-thread only.
  */
 public final class AvatarAnimator {
 	public enum Expression { NEUTRAL, RELAXED }
@@ -25,9 +26,10 @@ public final class AvatarAnimator {
 	/** Seconds between blinks: irregular, so the companion does not look mechanical. */
 	static final float BLINK_MIN_INTERVAL = 2.5f;
 	static final float BLINK_MAX_INTERVAL = 6.0f;
-	/** Procedural float on the hover node, in asset units (1 = body diameter), and its period in seconds. */
-	static final float FLOAT_AMPLITUDE = 0.05f;
-	static final float FLOAT_PERIOD = 3.2f;
+	/** Chance that a blink is followed by a second, quick one. */
+	static final double DOUBLE_BLINK_CHANCE = 0.15;
+	/** Chance that a large glance starts with a blink, as eyes often do. */
+	static final double GLANCE_BLINK_CHANCE = 0.4;
 	/** Time running backwards by more than this (new world, new game time) restarts the animation. */
 	private static final double REWIND_TOLERANCE = 1.0;
 
@@ -35,8 +37,9 @@ public final class AvatarAnimator {
 	private final BoundClip blink;
 	private final BoundClip relaxIn;
 	private final BoundClip relaxOut;
-	private final int hoverNode;
 	private final RandomGenerator random;
+	private final CompanionBehavior behavior;
+	private final CompanionBehavior.Input idleInput = new CompanionBehavior.Input();
 
 	private Expression target = Expression.NEUTRAL;
 	private FaceState face = FaceState.OPEN;
@@ -50,9 +53,12 @@ public final class AvatarAnimator {
 		this.blink = clip(model, "blink");
 		this.relaxIn = clip(model, "relax_in");
 		this.relaxOut = clip(model, "relax_out");
-		OptionalInt hover = model.rig().indexOf("hover");
-		this.hoverNode = hover.orElse(-1);
 		this.random = random;
+		this.behavior = new CompanionBehavior(model, new GazeRig(model.gaze()), random);
+	}
+
+	public CompanionBehavior behavior() {
+		return behavior;
 	}
 
 	/** The expression the face should settle in; transitions play from the current state. */
@@ -60,16 +66,34 @@ public final class AvatarAnimator {
 		target = expression;
 	}
 
-	/**
-	 * Resets the pose to rest and applies every layer for time {@code seconds} (monotonic game time).
-	 */
+	/** Idle behaviour looking straight ahead, keeping the expression set by {@link #setTargetExpression} (tests, previews). */
 	public void update(double seconds, AvatarPose pose) {
+		run(seconds, pose, idleInput);
+	}
+
+	/**
+	 * Resets the pose to rest and applies every layer for time {@code seconds} (monotonic, frozen while paused).
+	 * The activity state of {@code input} also picks the face: relaxed-closed for {@link ActivityState#RELAXED}.
+	 */
+	public void update(double seconds, AvatarPose pose, CompanionBehavior.Input input) {
+		target = input.state == ActivityState.RELAXED ? Expression.RELAXED : Expression.NEUTRAL;
+		run(seconds, pose, input);
+	}
+
+	private void run(double seconds, AvatarPose pose, CompanionBehavior.Input input) {
 		if (Double.isNaN(lastTime) || seconds < lastTime - REWIND_TOLERANCE) restart(seconds);
 		lastTime = seconds;
 		pose.reset();
 		if (idle != null && idle.duration() > 0f) idle.apply((float) (seconds % idle.duration()), pose);
-		if (hoverNode >= 0) pose.translate(hoverNode, 0f, (float) (Math.sin(seconds * 2 * Math.PI / FLOAT_PERIOD) * FLOAT_AMPLITUDE), 0f);
+		behavior.applyBody(seconds, input, pose);
+		if (behavior.glanceStarted() && random.nextDouble() < GLANCE_BLINK_CHANCE) requestBlink(seconds);
 		updateFace(seconds, pose);
+		behavior.applyEyes(pose);
+	}
+
+	/** Starts a blink now if the eyes are open and not already blinking. */
+	void requestBlink(double now) {
+		if (face == FaceState.OPEN && blink != null && !blinking(now) && target == Expression.NEUTRAL) nextBlink = now;
 	}
 
 	FaceState faceState() {
@@ -128,6 +152,7 @@ public final class AvatarAnimator {
 	}
 
 	private double nextBlinkInterval() {
+		if (random.nextDouble() < DOUBLE_BLINK_CHANCE) return (blink != null ? blink.duration() : 0) + 0.12 + random.nextDouble() * 0.15;
 		return BLINK_MIN_INTERVAL + random.nextDouble() * (BLINK_MAX_INTERVAL - BLINK_MIN_INTERVAL);
 	}
 

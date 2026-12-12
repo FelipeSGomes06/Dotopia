@@ -3,6 +3,7 @@ package dev.dotopia.avatar;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.google.gson.annotations.SerializedName;
 import dev.dotopia.avatar.model.AvatarAppearance;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,12 @@ final class AvatarSettings {
 	Appearance appearance = new Appearance();
 	/** Where the companion floats relative to the player, in blocks. */
 	Placement placement = new Placement();
+	/**
+	 * Which Dot identity this avatar shows: the Core's Dot id ({@code local} for the local API, a Red account id over
+	 * the bridge), or {@code auto} for the first Dot that acts in each session. Other Dots never drive this avatar.
+	 */
+	@SerializedName("companion_dot")
+	String companionDot = "auto";
 
 	/**
 	 * Defaults keep the body inside the first-person view (about 30° right of the crosshair, slightly above eye
@@ -90,6 +97,7 @@ final class AvatarSettings {
 		}
 		if (settings.appearance == null) settings.appearance = new Appearance();
 		if (settings.placement == null) settings.placement = new Placement();
+		if (settings.companionDot == null || settings.companionDot.isBlank()) settings.companionDot = "auto";
 		settings.placement.clamp();
 		if (Float.isNaN(settings.scale)) settings.scale = DEFAULT_SCALE;
 		settings.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, settings.scale));

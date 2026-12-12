@@ -66,7 +66,7 @@ public final class AvatarModelLoader {
 		Map<String, AnimationClip> clips = new LinkedHashMap<>();
 		for (GlbScene scene : accessory == null ? List.of(body, face) : List.of(body, face, accessory))
 			for (AnimationClip clip : scene.animations()) clips.putIfAbsent(clip.name(), withoutRestPoseTracks(clip, scene));
-		return new AvatarModel(appearance, rig, parts, clips, fuzzy);
+		return new AvatarModel(appearance, rig, parts, clips, fuzzy, FaceGazeLoader.load(resources, appearance, face, rig, parts));
 	}
 
 	private GlbScene readScene(String path) throws IOException, GlbFormatException {

@@ -33,8 +33,12 @@ public record GlbScene(List<Node> nodes, Map<String, Matrix4f> nodeWorld, List<M
 	/** A scene node: parent index in {@link #nodes} (-1 for roots) and local rest TRS. */
 	public record Node(String name, int parent, Vector3f translation, Quaternionf rotation, Vector3f scale, boolean hasMesh) {}
 
-	/** A node with a mesh: its parent's name (the rig node it hangs from) and its transform relative to that parent. */
-	public record MeshNode(String name, String parentName, Matrix4f local, Matrix4f world, List<MorphMesh> primitives) {}
+	/**
+	 * A node with a mesh: its parent's name (the rig node it hangs from) and its transform relative to that parent.
+	 *
+	 * @param extras the node's glTF {@code extras} (gaze tables of the eye nodes, for instance); empty when absent
+	 */
+	public record MeshNode(String name, String parentName, Matrix4f local, Matrix4f world, List<MorphMesh> primitives, JsonObject extras) {}
 
 	private static final int MODE_TRIANGLES = 4;
 	private static final int MAX_DEPTH = 64;
@@ -79,7 +83,8 @@ public record GlbScene(List<Node> nodes, Map<String, Matrix4f> nodeWorld, List<M
 			JsonObject mesh = meshes.get(meshIndex).getAsJsonObject();
 			float[] weights = weightsOf(node.has("weights") ? node : mesh);
 			String parentName = parent[i] < 0 ? null : nameOf(nodes, parent[i]);
-			meshNodes.add(new MeshNode(name, parentName, local, new Matrix4f(world[i]), readPrimitives(json, mesh, weights, accessors, name)));
+			JsonObject extras = node.has("extras") && node.get("extras").isJsonObject() ? node.getAsJsonObject("extras") : new JsonObject();
+			meshNodes.add(new MeshNode(name, parentName, local, new Matrix4f(world[i]), readPrimitives(json, mesh, weights, accessors, name), extras));
 		}
 		List<AnimationClip> animations = readAnimations(json, nodes, accessors);
 		return new GlbScene(List.copyOf(sceneNodes), Collections.unmodifiableMap(named), List.copyOf(meshNodes), animations);

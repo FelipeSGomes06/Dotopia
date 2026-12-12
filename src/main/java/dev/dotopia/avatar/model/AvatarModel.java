@@ -10,9 +10,10 @@ import java.util.Map;
  *
  * @param clips by name; the body supplies {@code idle}, the face {@code blink}, {@code relax_in}, {@code relax_out}
  * @param fuzzy constants of the Fuzzy shading, needed by the renderer as well as by the materials
+ * @param gaze  how to aim the eyes of this body × eye-style combination ({@link FaceGaze#NONE} when unavailable)
  */
 public record AvatarModel(AvatarAppearance appearance, AvatarRig rig, List<Part> parts, Map<String, AnimationClip> clips,
-		FuzzyParameters fuzzy) {
+		FuzzyParameters fuzzy, FaceGaze gaze) {
 
 	/**
 	 * @param name      source mesh node name; morph-weight tracks address parts by this name
@@ -28,6 +29,18 @@ public record AvatarModel(AvatarAppearance appearance, AvatarRig rig, List<Part>
 	public AvatarModel {
 		parts = List.copyOf(parts);
 		clips = Map.copyOf(clips);
+		if (gaze == null) gaze = FaceGaze.NONE;
+	}
+
+	/** A model without gaze data (tests, minimal assets). */
+	public AvatarModel(AvatarAppearance appearance, AvatarRig rig, List<Part> parts, Map<String, AnimationClip> clips, FuzzyParameters fuzzy) {
+		this(appearance, rig, parts, clips, fuzzy, FaceGaze.NONE);
+	}
+
+	/** Index of the part named {@code name}, or -1. */
+	public int partIndex(String name) {
+		for (int i = 0; i < parts.size(); i++) if (parts.get(i).name().equals(name)) return i;
+		return -1;
 	}
 
 	public int triangleCount() {
