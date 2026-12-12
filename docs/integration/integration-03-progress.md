@@ -3,7 +3,9 @@
 Branch `feature/avatar-runtime-integration` (local, sem push). Base: `f18d581` (fim da Integration 02).
 
 ## Estágio atual
-Preflight concluído (2026-12-12). Implementação em andamento.
+**Concluída (2026-12-12), aguardando revisão do Breno.** Relatório: `integration-03-report.md`. Testes 82/82,
+build e smoke do Core verdes, validação no jogo (Vulkan e OpenGL) feita. Commits locais: `2b5b667`, `95af44c`,
+`a8b8242` + documentação. Sem push.
 
 ## Fatos do preflight
 - Eventos do Core (`EventLog`): `world.opened`, `world.closed`, `player.message`, `action.result`. Não existem eventos de
@@ -31,6 +33,12 @@ Preflight concluído (2026-12-12). Implementação em andamento.
   Ajuste em teste antigo: `AvatarPoseTest` usa `CompanionBehavior.FLOAT_AMPLITUDE` com fator 0,7 (a flutuação
   agora soma duas senoides de períodos diferentes; a intenção — "flutua" — é a mesma).
 
+## Ajustes feitos depois da validação no jogo
+- WAITING → SPEAKING piscava IDLE por um tick (aceitação HTTP antes da linha aparecer): `SAY_GRACE` de 1 s.
+  Confirmado no jogo (OpenGL).
+- Giro do corpo 75° → 55° (o rosto sumia de perfil ao olhar o bloco).
+- Posições "à frente" do túnel de −0,6 para −0,8 (orelhas do coelho tocavam a mira).
+
 ## Próxima ação exata
-Testes de `AvatarFollower` (obstáculo, túnel, teleporte) e `CompanionBehavior` (independência de fps, giro do corpo,
-reações, acordar); depois commit local e validação no jogo.
+Aguardar o Breno: revisão, autorização da reescrita do histórico (relatório §12) e do push, escala 0,5,
+whisper-cli. Não iniciar a Integration 04.

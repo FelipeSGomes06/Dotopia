@@ -211,7 +211,8 @@ public final class ActivityTracker {
 		return ignoredSignals;
 	}
 
-	/** World left or the avatar restarted: forget everything, including which session ended. */
+	/** World left or the avatar restarted: forget the session, its Dot and every pending state. The id of a session that
+	 * already ended is kept, so its late signals stay ignored. */
 	public void reset() {
 		session = null;
 		boundDot = null;
