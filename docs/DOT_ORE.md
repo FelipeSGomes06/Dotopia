@@ -2,7 +2,7 @@
 
 11 de dezembro de 2026 • Minecraft Java 26.4 • Fabric Loader 0.20.1 • Fabric API 0.169.2+26.4 • JDK 25
 
-![Dotium bruto na esquerda e barra de Dotium na direita](Dotium.png)
+![O personagem segura o Dotium bruto na mão esquerda e a barra na direita](Dotium.png)
 
 [Assistir à troca de itens e aos reflexos na caverna](Dotium.mp4) · [Ver o minério na mão](Dotium-minerio.png)
 
@@ -25,6 +25,7 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 - A picareta de ferro ou superior rende uma unidade de Dotium bruto. Fortuna pode aumentar a quantidade. Toque Suave conserva o bloco. Ferramentas inadequadas não dão item.
 - Uma unidade de Dotium bruto vira uma barra na fornalha ou no alto-forno. Usei o padrão do ferro no Minecraft 26.4 para tempo, experiência e desbloqueio no livro de receitas. Não há receitas de bancada.
 - Desenhei os itens em 32 × 32 com facetas brancas, lilás e ciano inspiradas nas duas referências. As 24 imagens da textura formam um ciclo de 2,4 segundos. Para gerar as texturas novamente, rode `java tools/DotiumSprites.java` na raiz do clone com JDK 25.
+- Em primeira pessoa, o jogo desenha a mão da skin do jogador junto ao Dotium. O braço acompanha o movimento do item e respeita a opção de mostrar a manga em cada lado. O encaixe considera os modelos de braço largo e fino. O braço extra só aparece para o jogador local visível, fora do modo espectador. Em terceira pessoa o personagem já tem braços, então essa camada fica desativada.
 - Equipar uma das três formas inicia uma elevação com rotação de 13 ticks. O brilho continua com o item na mão principal ou secundária. As faíscas menores usam as partículas do minério, e as estrelas acompanham a geometria da mão. A opção de partículas mínimas oculta esses enfeites.
 - O brilho na mão é visual. Ele mantém o cristal visível no escuro sem mudar a iluminação do mundo. Só o bloco colocado emite luz de nível 9.
 - Em novas regiões do Overworld, há quatro tentativas por chunk, com tamanho de veio configurado em 5 e origem entre Y 8 e 48. A geração substitui rochas da tag `stone_ore_replaceables`. A distribuição inicial pode ser ajustada nos arquivos de `worldgen`.
@@ -44,7 +45,7 @@ Para alterar os timbres, ajuste `tools/dot-ore-sounds.py` e execute `python tool
 
 ## Verificação
 
-A compilação passou e os sete testes do projeto também. O teste adicional do Fabric criou um mundo de terreno normal, verificou a geração, a luz e o item, simulou a quebra em sobrevivência e capturou a imagem acima numa câmara preparada. O teste também simula a picareta de ferro com o controle de ataque do cliente, confere as nove variantes carregadas e verifica a reprodução dos eventos de impacto, quebra e coleta. A mão, as picaretas de madeira, pedra, cobre e ouro e o machado de ferro deram zero. As picaretas de ferro, diamante e netherita deram uma unidade bruta cada. Verifiquei o bloco com Toque Suave, os resultados das receitas de fornalha e alto-forno e a exibição dos itens nas duas mãos e em terceira pessoa. Não fiz teste estatístico de Fortuna.
+A compilação passou e os sete testes do projeto também. O teste adicional do Fabric criou um mundo de terreno normal, verificou a geração, a luz e o item, simulou a quebra em sobrevivência e capturou a imagem acima numa câmara preparada. O teste também simula a picareta de ferro com o controle de ataque do cliente, confere as nove variantes carregadas e verifica a reprodução dos eventos de impacto, quebra e coleta. A mão, as picaretas de madeira, pedra, cobre e ouro e o machado de ferro deram zero. As picaretas de ferro, diamante e netherita deram uma unidade bruta cada. Verifiquei o bloco com Toque Suave, os resultados das receitas de fornalha e alto-forno e a exibição em terceira pessoa. Conferi nas capturas em primeira pessoa o minério, o bruto e a barra em cada mão, inclusive com as duas ocupadas. Não fiz teste estatístico de Fortuna.
 
 Para repetir no PowerShell na raiz do clone, com o JDK 25 disponível, execute
 
@@ -58,10 +59,16 @@ A opção Gradle `-PdotiumPreview=true` grava também 125 quadros do jogo na pas
 
 ## Integração pelo Claude
 
-O pacote contém o JAR, as prévias e dois patches alternativos. Use `dotium.patch` para a base `f0c7447` ou `dotium-incremental.patch` para o laboratório com o áudio suave em `a92a47a`. Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. Somente o Claude deve aplicar a mudança no projeto original. Para a base original, ele pode executar
+O pacote contém o JAR, as prévias e três patches alternativos. Escolha apenas um de acordo com a versão instalada.
+
+- `dotium.patch` inclui tudo desde a base original `f0c7447`.
+- `dotium-incremental.patch` parte da versão com o áudio suave em `a92a47a`.
+- `dotium-maos.patch` ajusta a posição dos itens e acrescenta as mãos à versão do Dotium em `f2bc7cc`.
+
+Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. Somente o Claude deve aplicar a mudança no projeto original. Para a base original, ele pode executar
 
 ```powershell
-$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-2026-12-11\dotium.patch"
+$patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Maos-2026-12-11\dotium.patch"
 git apply --check "$patch"
 if ($LASTEXITCODE -eq 0) { git apply "$patch" }
 ```

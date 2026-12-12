@@ -168,6 +168,14 @@ public class DotOreGameTest implements FabricClientGameTest {
 			context.waitTicks(9);
 			context.takeScreenshot("dotium-third-person");
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ore));
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ingot));
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(20);
+			context.takeScreenshot("dotium-ore-ingot");
 			System.out.println("DOTIUM held models OK");
 			if (Boolean.getBoolean("dotium.preview")) {
 				context.waitTicks(10);
@@ -176,7 +184,7 @@ public class DotOreGameTest implements FabricClientGameTest {
 						boolean refined = i == 66;
 						world.getServer().runOnServer(server -> {
 							var p = server.getPlayerList().getPlayers().getFirst();
-							p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(refined ? ingot : ore.asItem()));
+							p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(refined ? ingot : raw));
 							p.setItemInHand(InteractionHand.OFF_HAND, refined ? new ItemStack(raw) : ItemStack.EMPTY);
 						});
 					}

@@ -113,8 +113,8 @@ final class DotiumInHand implements ItemModel {
 			Vec3 forward = player.getViewVector(1);
 			Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
 			Vec3 down = forward.cross(right);
-			Vec3 pos = player.getEyePosition().add(forward.scale(.68)).add(right.scale(arm == HumanoidArm.LEFT ? -.35 : .35))
-					.add(down.scale(.23));
+			Vec3 pos = player.getEyePosition().add(forward.scale(.68)).add(right.scale(arm == HumanoidArm.LEFT ? -.41 : .41))
+					.add(down.scale(.15));
 			for (int i = 0; i < (equipped ? 3 : 1); i++) {
 				Vec3 p = pos.offsetRandom(player.getRandom(), .21F);
 				var mote = mc.particleEngine.createParticle(ParticleTypes.END_ROD, p.x, p.y, p.z, 0, .009, 0);
@@ -143,10 +143,12 @@ final class DotiumInHand implements ItemModel {
 		float age = entity == mc.player && hand.item == stack.getItem() ? time - hand.equippedAt : 20;
 		float flash = age >= 0 && age < 13 ? (float)Math.sin(age * Math.PI / 13) : 0;
 		float side = context.leftHand() ? -1 : 1;
-		float hover = .024F * (float)Math.sin(time * .145F);
-		var pose = new Matrix4f().translation(.5F, .5F + hover + .085F * flash, .5F)
-				.rotateZ(side * (.19F * flash + .035F * (float)Math.sin(time * .09F)))
-				.rotateY(side * .28F * flash).scale(1 + .06F * flash).translate(-.5F, -.5F, -.5F);
+		float lift = .009F * (float)Math.sin(time * .145F) + .032F * flash;
+		float pivot = context.firstPerson() ? .12F : .5F;
+		float scale = properties.transforms().getTransform(context).scale().y();
+		var pose = new Matrix4f().translation(.5F, pivot + lift / Math.max(.01F, scale), .5F)
+				.rotateZ(side * .095F * flash)
+				.rotateY(side * .18F * flash).translate(-.5F, -pivot, -.5F);
 
 		state.setAnimated();
 		state.appendModelIdentityElement(this);
@@ -161,6 +163,8 @@ final class DotiumInHand implements ItemModel {
 		layer.setQuads(glow);
 		layer.setLocalTransform(pose);
 		if (stack.hasFoil()) layer.setFoilType(ItemStackRenderState.FoilType.STANDARD);
+
+		if (context.firstPerson() && entity == mc.player) DotiumGrip.append(state, mc, context.leftHand(), lift);
 
 		var sparks = mc.getModelManager().getModel(SPARK);
 		if (sparks == null || mc.options.particles().get() == ParticleStatus.MINIMAL) return;
