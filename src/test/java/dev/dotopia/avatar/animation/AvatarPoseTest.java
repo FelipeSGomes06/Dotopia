@@ -114,6 +114,27 @@ class AvatarPoseTest {
 	}
 
 	@Test
+	void sparseMorphingMatchesTheFullFormula() throws Exception {
+		AvatarCatalog catalog = AvatarCatalog.load(RESOURCES);
+		AvatarModel bunny = new AvatarModelLoader(RESOURCES, catalog)
+				.load(new AvatarAppearance("body_bunny", "color_pink", "eyes_dot", "mat_fuzzy", "acc_none"));
+		MorphMesh body = bunny.parts().getFirst().mesh();
+		assertEquals(2, body.targets().size(), "ear_right_sway, ear_left_sway");
+		assertTrue(body.targets().getFirst().touched().length < body.vertexCount() / 2, "an ear sway moves part of the body only");
+		float[] w = {0.44f, -0.3f};
+		float[][] sparse = body.morphed(w);
+		for (int v = 0; v < body.vertexCount(); v++) {
+			for (int c = 0; c < 3; c++) {
+				int i = v * 3 + c;
+				float expected = body.positions()[i] + w[0] * body.targets().get(0).positionDeltas()[i] + w[1] * body.targets().get(1).positionDeltas()[i];
+				assertEquals(expected, sparse[0][i], 1e-6f);
+			}
+			float len = (float) Math.sqrt(sparse[1][v * 3] * sparse[1][v * 3] + sparse[1][v * 3 + 1] * sparse[1][v * 3 + 1] + sparse[1][v * 3 + 2] * sparse[1][v * 3 + 2]);
+			assertEquals(1f, len, 1e-3f, "unit normal at vertex " + v);
+		}
+	}
+
+	@Test
 	void relaxTransitionsReachTheContractStatesAndBlinkingPausesWhileRelaxed() throws Exception {
 		AvatarCatalog catalog = AvatarCatalog.load(RESOURCES);
 		AvatarModel model = new AvatarModelLoader(RESOURCES, catalog).load(catalog.defaultAppearance());

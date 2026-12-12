@@ -37,6 +37,9 @@ public final class AvatarRenderer {
 	private final float[][] morphedNormals;
 	private final float[][] appliedWeights;
 	private final int[][] partsByShading;
+	private final SubmitNodeCollector.CustomGeometryRenderer[] emitters;
+	private final Matrix4f yawRotation = new Matrix4f();
+	private long emitNanos;
 	private final Vector3f position = new Vector3f();
 	private final Vector3f normal = new Vector3f();
 	private final Matrix4f scratch = new Matrix4f();
@@ -68,6 +71,22 @@ public final class AvatarRenderer {
 		partsByShading = new int[shadings.length][];
 		for (Shading s : shadings)
 			partsByShading[s.ordinal()] = IntStream.range(0, parts).filter(p -> model.parts().get(p).material().shading() == s).toArray();
+		emitters = new SubmitNodeCollector.CustomGeometryRenderer[shadings.length];
+		for (Shading s : shadings) {
+			int[] group = partsByShading[s.ordinal()];
+			emitters[s.ordinal()] = (pose, consumer) -> {
+				long start = System.nanoTime();
+				for (int part : group) emit(pose, consumer, part);
+				emitNanos += System.nanoTime() - start;
+			};
+		}
+	}
+
+	/** CPU time spent writing vertices since the last call (the geometry callbacks run after {@link #submit}). */
+	public long takeEmitNanos() {
+		long n = emitNanos;
+		emitNanos = 0;
+		return n;
 	}
 
 	public AvatarModel model() {
@@ -93,14 +112,11 @@ public final class AvatarRenderer {
 		}
 		poseStack.pushPose();
 		poseStack.translate(offsetX, offsetY, offsetZ);
-		poseStack.mulPose(new Matrix4f().rotationY(yaw));
+		poseStack.mulPose(yawRotation.rotationY(yaw));
 		poseStack.scale(scale, scale, scale);
 		for (Shading shading : Shading.values()) {
-			int[] parts = partsByShading[shading.ordinal()];
-			if (parts.length == 0) continue;
-			collector.submitCustomGeometry(poseStack, types.forShading(shading), (p, consumer) -> {
-				for (int part : parts) emit(p, consumer, part);
-			});
+			if (partsByShading[shading.ordinal()].length == 0) continue;
+			collector.submitCustomGeometry(poseStack, types.forShading(shading), emitters[shading.ordinal()]);
 		}
 		poseStack.popPose();
 	}

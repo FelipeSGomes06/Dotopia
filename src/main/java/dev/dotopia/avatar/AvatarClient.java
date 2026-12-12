@@ -47,6 +47,9 @@ public final class AvatarClient implements ClientModInitializer {
 	private static final double RIG_HOVER_HEIGHT = 0.75;
 	/** A companion left alone this long relaxes (closes its eyes) until the player moves again. */
 	private static final double RELAX_AFTER_STILL_SECONDS = 15.0;
+	/** {@code -Ddotopia.avatar.profile=true}: logs the avatar's CPU cost per frame every {@value #PROFILE_FRAMES} frames. */
+	private static final boolean PROFILE = Boolean.getBoolean("dotopia.avatar.profile");
+	private static final int PROFILE_FRAMES = 1200;
 
 	private AvatarSettings settings;
 	private AvatarLifecycle lifecycle;
@@ -59,6 +62,8 @@ public final class AvatarClient implements ClientModInitializer {
 	private volatile String failure;
 	private int followedEntry = -1;
 	private ClientLevel followedLevel;
+	private long profileNanos, profileMaxNanos;
+	private int profileFrames;
 
 	@Override
 	public void onInitializeClient() {
@@ -157,6 +162,7 @@ public final class AvatarClient implements ClientModInitializer {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		try {
+			long start = PROFILE ? System.nanoTime() : 0;
 			if (renderer == null || renderer.model() != m) prepare(m);
 			AvatarFollower.Placement p = follower.placement(ctx.levelState().worldPartialTicks);
 			if (p == null) return;
@@ -167,11 +173,24 @@ public final class AvatarClient implements ClientModInitializer {
 			int light = LightCoordsUtil.getLightCoords(mc.level, BlockPos.containing(p.x(), centreY, p.z()));
 			renderer.submit(ctx.submitNodeCollector(), ctx.poseStack(), pose,
 					p.x() - camera.x, p.y() - camera.y, p.z() - camera.z, p.yaw(), settings.scale, light);
+			if (PROFILE) profile(System.nanoTime() - start);
 		} catch (RuntimeException e) {
 			lifecycle.renderFailed();
 			reportFailure(mc, "erro de renderizacao");
 			LOG.error("Avatar desativado apos erro de renderizacao. O Dotopia segue normalmente.", e);
 		}
+	}
+
+	/** Adds this frame's pose + submit time and the previous frame's vertex writing (its callbacks have run by now). */
+	private void profile(long frameNanos) {
+		long total = frameNanos + renderer.takeEmitNanos();
+		profileNanos += total;
+		profileMaxNanos = Math.max(profileMaxNanos, total);
+		if (++profileFrames < PROFILE_FRAMES) return;
+		LOG.info("Avatar perfil: {} frames, CPU media {} us, maxima {} us ({} triangulos)", profileFrames,
+				profileNanos / profileFrames / 1000, profileMaxNanos / 1000, loadedModel.triangleCount());
+		profileNanos = profileMaxNanos = 0;
+		profileFrames = 0;
 	}
 
 	/** Render thread: GPU-side resources and per-model animation state, created once per loaded model. */

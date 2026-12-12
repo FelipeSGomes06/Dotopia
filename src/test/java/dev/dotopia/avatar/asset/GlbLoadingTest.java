@@ -120,6 +120,35 @@ class GlbLoadingTest {
 	}
 
 	@Test
+	void eachFaceKeepsItsOwnEyePlacement() throws Exception {
+		AvatarCatalog catalog = AvatarCatalog.load(RESOURCES);
+		AvatarModelLoader loader = new AvatarModelLoader(RESOURCES, catalog);
+		// The Dot face places its eyes wider than the Oval eyes stored in the body GLB; the bow tie GLB carries a
+		// stale copy of the eye nodes without using them, which must not matter.
+		for (String accessory : new String[] {"acc_none", "acc_bow_tie"}) {
+			AvatarModel model = loader.load(new AvatarAppearance("body_bunny", "color_pink", "eyes_dot", "mat_fuzzy", accessory));
+			// The body's idle keys every rig node at the body file's rest pose (Oval eyes): playing it must not move the Dot eyes.
+			assertTrue(model.clips().get("idle").tracks().stream().noneMatch(t -> t.target().startsWith("eye_")), "idle keeps no rest-only eye tracks");
+			assertTrue(model.clips().get("idle").tracks().stream().anyMatch(t -> t.target().equals("hover")), "the hover motion stays");
+			GlbScene face = GlbScene.read(GlbFile.parse(RESOURCES.read("models/faces/eyes_dot/face_dot__bunny.glb")));
+			for (int p = 0; p < model.parts().size(); p++) {
+				AvatarModel.Part part = model.parts().get(p);
+				GlbScene.MeshNode authored = face.meshNodes().stream().filter(m -> m.name().equals(part.name())).findFirst().orElse(null);
+				if (authored == null || !part.name().startsWith("eyes_")) continue; // relaxed strokes are morphed away at rest
+				float[] local = authored.primitives().getFirst().positions();
+				float[] composed = RestPose.positions(model, p);
+				Vector3f v = new Vector3f();
+				for (int i = 0; i < local.length; i += 3 * 50) {
+					authored.world().transformPosition(v.set(local[i], local[i + 1], local[i + 2]));
+					assertEquals(v.x, composed[i], 1e-4f, part.name() + " x");
+					assertEquals(v.y, composed[i + 1], 1e-4f, part.name() + " y");
+					assertEquals(v.z, composed[i + 2], 1e-4f, part.name() + " z");
+				}
+			}
+		}
+	}
+
+	@Test
 	void missingAssetFailsWithIoException() throws Exception {
 		AvatarCatalog catalog = AvatarCatalog.load(RESOURCES);
 		AvatarResources empty = path -> {
