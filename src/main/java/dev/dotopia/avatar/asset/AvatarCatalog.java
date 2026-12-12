@@ -46,7 +46,13 @@ public final class AvatarCatalog {
 			JsonObject root = JsonParser.parseString(text).getAsJsonObject();
 			JsonObject release = root.getAsJsonObject("release_v1");
 			Map<String, Set<String>> ids = new HashMap<>();
-			for (String slot : List.of("bodies", "eyes", "accessories", "colors", "materials")) ids.put(slot, java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(strings(release.getAsJsonArray(slot)))));
+			for (Slot slot : Slot.values()) {
+				List<String> entries = strings(release.getAsJsonArray(slot.key));
+				Set<String> unique = new java.util.LinkedHashSet<>(entries);
+				if (unique.size() != entries.size() || unique.stream().anyMatch(String::isBlank))
+					throw new GlbFormatException("Invalid or duplicate V1 option in " + slot.key);
+				ids.put(slot.key, java.util.Collections.unmodifiableSet(unique));
+			}
 			Map<String, String> fallbacks = new HashMap<>();
 			for (Map.Entry<String, JsonElement> e : release.getAsJsonObject("fallbacks").entrySet())
 				if (e.getValue().isJsonPrimitive() && !e.getKey().startsWith("_")) fallbacks.put(e.getKey(), e.getValue().getAsString());
@@ -56,10 +62,22 @@ public final class AvatarCatalog {
 			Map<String, Integer> colors = new HashMap<>();
 			for (JsonElement c : root.getAsJsonArray("colors")) {
 				JsonObject o = c.getAsJsonObject();
-				if (o.has("srgb")) colors.put(o.get("id").getAsString(), Integer.parseInt(o.get("srgb").getAsString().substring(1), 16));
+				String id = o.get("id").getAsString();
+				if (!ids.get("colors").contains(id)) continue;
+				String rgb = o.get("srgb").getAsString();
+				if (!rgb.matches("#[0-9A-Fa-f]{6}") || colors.put(id, Integer.parseInt(rgb.substring(1), 16)) != null)
+					throw new GlbFormatException("Invalid or duplicate V1 colour");
+			}
+			if (!colors.keySet().equals(ids.get("colors"))) throw new GlbFormatException("Missing V1 colour");
+			for (Slot slot : Slot.values()) {
+				String key = slot.name().toLowerCase(java.util.Locale.ROOT);
+				String initial = d.get(key).getAsString();
+				Set<String> options = ids.get(slot.key);
+				if (!options.contains(initial) || !options.contains(fallbacks.getOrDefault(key, initial)))
+					throw new GlbFormatException("Default or fallback outside V1: " + key);
 			}
 			return new AvatarCatalog(Map.copyOf(ids), Map.copyOf(fallbacks), defaults, Map.copyOf(colors));
-		} catch (JsonParseException | IllegalStateException | NullPointerException | NumberFormatException e) {
+		} catch (JsonParseException | IllegalStateException | NullPointerException | NumberFormatException | ClassCastException | UnsupportedOperationException e) {
 			throw new GlbFormatException("catalog.v1.json is not a valid V1 catalog", e);
 		}
 	}

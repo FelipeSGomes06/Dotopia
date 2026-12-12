@@ -194,4 +194,25 @@ class ActivityTrackerTest {
 		assertEquals(ActivityState.RELAXED, t.state(r + 1 + ActivityTracker.WAIT_TIMEOUT, 100), "given up and quiet long enough");
 		assertEquals(ActivityState.IDLE, t.state(r + 1 + ActivityTracker.WAIT_TIMEOUT, r - 1), "but only while the player is still");
 	}
+
+	@Test
+	void lateCloseAndResultsDoNotReplaceAnActiveSession() {
+		ActivityTracker t = started();
+		t.accept(signal(Kind.SESSION_STARTED, S2), 1);
+		t.accept(signal(Kind.VOICE_STARTED, S2), 1.1);
+		t.accept(action(Kind.ACTION_FINISHED, "local", "move", false, null), 1.2);
+		t.accept(signal(Kind.SESSION_ENDED, S1), 1.3);
+		t.accept(signal(Kind.SESSION_STARTED, S1), 1.4);
+		assertEquals(S2, t.session());
+		assertEquals(ActivityState.LISTENING, t.state(1.5, MOVING));
+		assertNull(t.takeReaction());
+	}
+
+	@Test
+	void duplicateSessionStartKeepsActivity() {
+		ActivityTracker t = started();
+		t.accept(signal(Kind.VOICE_STARTED, S1), 1);
+		t.accept(signal(Kind.SESSION_STARTED, S1), 1.1);
+		assertEquals(ActivityState.LISTENING, t.state(1.2, MOVING));
+	}
 }

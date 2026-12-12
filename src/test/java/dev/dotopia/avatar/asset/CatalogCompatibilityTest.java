@@ -83,4 +83,23 @@ class CatalogCompatibilityTest {
 		for (JsonElement e : release.getAsJsonArray(slot)) out.add(e.getAsString());
 		return out;
 	}
+
+	@Test
+	void composesEverySelectionWithTheRuntimeLoader() throws Exception {
+		var catalog = AvatarCatalog.load(RESOURCES);
+		var loader = new AvatarModelLoader(RESOURCES, catalog);
+		int loaded = 0;
+		for (String body : catalog.options(AvatarCatalog.Slot.BODY))
+			for (String eyes : catalog.options(AvatarCatalog.Slot.EYES))
+				for (String material : catalog.options(AvatarCatalog.Slot.MATERIAL))
+					for (String color : catalog.options(AvatarCatalog.Slot.COLOR))
+						for (String accessory : catalog.options(AvatarCatalog.Slot.ACCESSORY)) {
+							var appearance = new AvatarAppearance(body, color, eyes, material, accessory);
+							var model = loader.load(appearance);
+							assertEquals(appearance, model.appearance());
+							assertTrue(model.triangleCount() > 0);
+							loaded++;
+						}
+		assertEquals(1760, loaded);
+	}
 }

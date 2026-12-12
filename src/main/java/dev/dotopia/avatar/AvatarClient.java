@@ -117,10 +117,7 @@ public final class AvatarClient implements ClientModInitializer {
 							KeyMapping.Category.MISC));
 			if (PREVIEW != null) LOG.warn("Avatar: PREVIA SIMULADA do estado {} (dotopia.avatar.preview); nao reflete o Core", PREVIEW);
 			ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> onJoin(mc));
-			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
-				lifecycle.worldLeft();
-				tracker.reset();
-			});
+			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> leaveWorld());
 			ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
 			LevelRenderEvents.COLLECT_SUBMITS.register(this::onCollectSubmits);
 			LOG.info("Avatar ativo (escala {}, posicao {})", settings.scale, settings.placement.toOffsets());
@@ -129,10 +126,27 @@ public final class AvatarClient implements ClientModInitializer {
 		}
 	}
 
+	/** Release the local world even if the player stays on the title screen indefinitely. */
+	private void leaveWorld() {
+		lifecycle.worldLeft();
+		tracker.reset();
+		follower.reset();
+		stillness.reset();
+		followedPlayer = null;
+		followedLevel = null;
+		space.level = null;
+		pendingReaction = null;
+		behaviorInput.reaction = null;
+		shownState = ActivityState.IDLE;
+		animator = null;
+		renderer = null;
+		pose = null;
+	}
+
 	/** Same rule as the Core's sessions: only the local player's own single-player world. */
 	private void onJoin(Minecraft mc) {
 		if (!mc.hasSingleplayerServer()) {
-			lifecycle.worldLeft();
+			leaveWorld();
 			return;
 		}
 		lifecycle.worldEntered();

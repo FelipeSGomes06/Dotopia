@@ -3,8 +3,8 @@
 	"id": "dotopia",
 	"version": "${version}",
 	"name": "Dotopia",
-	"description": "Prototipo: API REST local para um agente externo (o Dot) conversar por texto/voz e editar o mundo single-player.",
-	"authors": ["Felipe Gomes"],
+	"description": "Create a personalized 3D companion for your single-player world, with expressive animation and a local API for external agents.",
+	"authors": ["Breno Redusino", "Felipe Gomes"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": {

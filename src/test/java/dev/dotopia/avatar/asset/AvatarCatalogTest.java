@@ -40,4 +40,22 @@ class AvatarCatalogTest {
 		assertThrows(GlbFormatException.class, () -> AvatarCatalog.parse("{}"));
 		assertThrows(GlbFormatException.class, () -> AvatarCatalog.parse("not json"));
 	}
+
+	@Test
+	void rejectsUnusableReleaseOptionsBeforeShowingThem() throws Exception {
+		String raw = new String(RESOURCES.read(AvatarAssetPaths.CATALOG), java.nio.charset.StandardCharsets.UTF_8);
+		var root = com.google.gson.JsonParser.parseString(raw).getAsJsonObject();
+		var release = root.getAsJsonObject("release_v1");
+		var bodies = release.getAsJsonArray("bodies");
+		bodies.add(bodies.get(0));
+		assertThrows(GlbFormatException.class, () -> AvatarCatalog.parse(root.toString()));
+		bodies.remove(bodies.size()-1);
+		var fallback = release.getAsJsonObject("fallbacks");
+		var original = fallback.remove("eyes");
+		fallback.addProperty("eyes", "unreleased");
+		assertThrows(GlbFormatException.class, () -> AvatarCatalog.parse(root.toString()));
+		fallback.add("eyes", original);
+		root.getAsJsonArray("colors").get(0).getAsJsonObject().addProperty("srgb", "");
+		assertThrows(GlbFormatException.class, () -> AvatarCatalog.parse(root.toString()));
+	}
 }

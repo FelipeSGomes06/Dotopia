@@ -57,7 +57,7 @@ public final class Config {
 				if (read != null) cfg = read;
 			} catch (Exception e) {
 				// Keep the user's broken file for them to fix; run with defaults and a one-off token.
-				DotopiaClient.LOG.error("config/dotopia.json invalido, usando padroes nesta execucao: {}", e.getMessage());
+				DotopiaClient.LOG.error("config/dotopia.json invalido, usando padroes nesta execucao: {}", e.getClass().getSimpleName());
 				write = false;
 			}
 		}

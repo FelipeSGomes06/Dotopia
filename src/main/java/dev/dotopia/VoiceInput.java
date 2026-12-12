@@ -56,8 +56,8 @@ final class VoiceInput {
 	/** Null when voice can be attempted, else the reason it cannot. */
 	String unavailableReason() {
 		if (!config.enabled) return "voz desativada na config";
-		if (!Files.isRegularFile(cli())) return "whisper-cli nao encontrado em " + cli();
-		if (!Files.isRegularFile(model())) return "modelo nao encontrado em " + model();
+		if (!Files.isRegularFile(cli())) return "whisper-cli nao encontrado; confira voice.whisper_cli";
+		if (!Files.isRegularFile(model())) return "modelo nao encontrado; confira voice.model";
 		return null;
 	}
 

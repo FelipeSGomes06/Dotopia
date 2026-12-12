@@ -223,7 +223,8 @@ final class AppearanceScreen extends Screen {
 		int n = focus - TABS.length;
 		String id = n < 0 ? TABS[focus].name().toLowerCase(Locale.ROOT) :
 				n < options.size() ? options.get(n) : ACTIONS[n - options.size()];
-		return Component.literal(tr(slot.name().toLowerCase(Locale.ROOT)) + ", " + tr(id));
+		String category = slot.name().toLowerCase(Locale.ROOT);
+		return Component.literal(category.equals(id) ? tr(id) : tr(category) + ", " + tr(id));
 	}
 
 	private void camera(int i) {

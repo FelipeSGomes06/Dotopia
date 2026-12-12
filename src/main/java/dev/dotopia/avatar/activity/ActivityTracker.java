@@ -100,7 +100,8 @@ public final class ActivityTracker {
 		}
 		if (s.kind() == Kind.SESSION_ENDED) {
 			if (s.sessionId() != null && s.sessionId().equals(endedSession)) return;
-			reset();
+			// An old connection can finish after a replacement is already active.
+			if (session == null || s.sessionId() == null || session.equals(s.sessionId())) reset();
 			endedSession = s.sessionId();
 			return;
 		}
@@ -227,6 +228,8 @@ public final class ActivityTracker {
 	}
 
 	private void startSession(String id) {
+		if (id != null && (id.equals(session) || id.equals(endedSession))) return;
+		if (session != null) endedSession = session;
 		reset();
 		session = id;
 	}
