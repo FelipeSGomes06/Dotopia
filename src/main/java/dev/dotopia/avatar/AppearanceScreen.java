@@ -31,7 +31,11 @@ final class AppearanceScreen extends Screen {
 	private boolean started, disposed, dragging, keyboard;
 	private int focus;
 	private String error;
+	private static final String[] CAMERA = {"left", "out", "center", "in", "right"};
+	private static final String[] SYMBOLS = {"<", "-", "\u25ce", "+", ">"};
+	private static final long TAB_SETTLE_NANOS = 90_000_000L;
 	private long tabTime;
+	private boolean galleryPending;
 
 	AppearanceScreen(AvatarClient owner) {
 		super(Component.translatable("key.dotopia.customize"));
@@ -54,18 +58,22 @@ final class AppearanceScreen extends Screen {
 	}
 
 	private void show(Slot next) {
+		editor.cancelGallery();
 		slot = next;
 		options = editor.catalog().options(slot);
 		gallery.clear();
+		cameras.values().forEach(AvatarPreview::release);
 		cameras.clear();
 		tabTime = System.nanoTime();
-		editor.gallery(slot, gallery::put);
+		galleryPending = slot != Slot.COLOR;
 	}
 
 	@Override public void removed() {
 		disposed = true;
 		if (editor != null) editor.close();
+		hero.release();
 		gallery.clear();
+		cameras.values().forEach(AvatarPreview::release);
 		cameras.clear();
 	}
 
@@ -93,6 +101,11 @@ final class AppearanceScreen extends Screen {
 			label(g, panel, tr(error == null ? "loading" : error), IVORY);
 			return;
 		}
+		// Skip transient tabs during rapid keyboard or mouse navigation.
+		if (galleryPending && System.nanoTime() - tabTime >= TAB_SETTLE_NANOS) {
+			galleryPending = false;
+			editor.gallery(slot, gallery::put);
+		}
 		int shadow = Math.min(stage.w(), stage.h()) / 4;
 		for (int i = 0; i < 5; i++) {
 			int half = shadow * (6 - i) / 6;
@@ -100,10 +113,20 @@ final class AppearanceScreen extends Screen {
 			round(g, new Box(stage.cx()-half, stage.cy()+shadow*8/5-h, half*2, 2*h), h, 0x2017090b);
 		}
 		hero.extract(g, editor.preview(), stage.x(), stage.y(), stage.w(), stage.h(), 0.68f);
-		String status = error != null ? error : editor.error() != null ? "error" : editor.loading() ? "loading" : "rotate";
-		Box hint = new Box(stage.cx() - Math.min(60, stage.w()/2), stage.y()+stage.h()+1, Math.min(120, stage.w()), 15);
-		round(g, hint, 7, 0xcc211f1e);
-		label(g, hint, tr(status), IVORY);
+		String status = error != null ? error : editor.error() != null ? "error" : editor.loading() ? "loading" : null;
+		if (status != null) {
+			int w = Math.min(stage.w(), 105);
+			Box hint = new Box(stage.cx()-w/2, stage.y()+stage.h()-16, w, 14);
+			round(g, hint, 6, 0xe5221f1e);
+			label(g, hint, tr(status), MINT);
+		}
+		for (int i = 0; i < CAMERA.length; i++) {
+			Box control = layout.camera(i);
+			boolean hover = control.contains(g.mouseX(), g.mouseY());
+			round(g, control, 6, hover ? MINT : 0xdd221f1e);
+			label(g, control, SYMBOLS[i], hover ? INK : IVORY);
+			if (hover && !keyboard) g.setTooltipForNextFrame(Component.literal(tr(CAMERA[i])), g.mouseX(), g.mouseY());
+		}
 		for (int i = 0; i < options.size() + 8; i++) drawButton(g, layout.button(i), i);
 	}
 
@@ -115,7 +138,7 @@ final class AppearanceScreen extends Screen {
 		String id = i < 5 ? TABS[i].name().toLowerCase(Locale.ROOT) :
 				option ? options.get(n) : ACTIONS[n - options.size()];
 		boolean selected = option && editor.catalog().select(editor.draft(), slot, id).equals(editor.draft());
-		boolean primary = i == slot.ordinal() || i == options.size() + 7 && editor.preview() != null;
+		boolean primary = i == slot.ordinal() || i == options.size() + 7 && editor.canSave();
 		if (focused || selected) round(g, b, 6, focused ? IVORY : MINT);
 		Box inner = new Box(b.x()+1, b.y()+1, b.w()-2, b.h()-2);
 		if (primary || hover || !option || selected || focused)
@@ -135,9 +158,14 @@ final class AppearanceScreen extends Screen {
 			var model = gallery.get(id);
 			if (model == null) label(g, inner, tr(id), IVORY);
 			else {
-				int offset = (int) (5 * Math.exp(-(System.nanoTime() - tabTime) / 85000000.0));
+				boolean named = slot == Slot.EYES || slot == Slot.MATERIAL;
+				int caption = named ? Math.clamp(inner.h()/5, 12, 20) : 0;
+				// Move the viewport without resizing its GPU texture every animation frame.
+				int offset = (int) (3 * Math.exp(-(System.nanoTime() - tabTime - TAB_SETTLE_NANOS) / 85000000.0));
 				cameras.computeIfAbsent(id, k -> new AvatarPreview()).extract(g, model,
-						inner.x(), inner.y()+offset, inner.w(), inner.h()-offset, 0.60f);
+						inner.x(), inner.y()+offset, inner.w(), inner.h()-caption, named ? 0.66f : 0.60f);
+				if (named) label(g, new Box(inner.x(), inner.y()+inner.h()-caption,
+						inner.w(), caption), tr(id), selected ? MINT : IVORY);
 			}
 		}
 		if (selected) {
@@ -190,16 +218,36 @@ final class AppearanceScreen extends Screen {
 		}
 	}
 
+	@Override public Component getNarrationMessage() {
+		if (editor == null || options.isEmpty()) return super.getNarrationMessage();
+		int n = focus - TABS.length;
+		String id = n < 0 ? TABS[focus].name().toLowerCase(Locale.ROOT) :
+				n < options.size() ? options.get(n) : ACTIONS[n - options.size()];
+		return Component.literal(tr(slot.name().toLowerCase(Locale.ROOT)) + ", " + tr(id));
+	}
+
+	private void camera(int i) {
+		switch (i) {
+			case 0 -> hero.rotate(-22);
+			case 1 -> hero.zoom(-1);
+			case 2 -> hero.resetCamera();
+			case 3 -> hero.zoom(1);
+			case 4 -> hero.rotate(22);
+		}
+	}
+
 	private void activate(int i) {
 		error = null;
 		focus = i;
-		if (i < 5) show(TABS[i]);
+		if (i < 5) {
+			if (TABS[i] != slot) show(TABS[i]);
+		}
 		else if (i < 5 + options.size()) editor.select(slot, options.get(i-5));
 		else switch (i - 5 - options.size()) {
 			case 0 -> onClose();
 			case 1 -> { editor.reset(); show(slot); }
 			case 2 -> {
-				if (editor.preview() == null) return;
+				if (!editor.canSave()) return;
 				try {
 					owner.saveEditor(editor);
 					if (minecraft.player != null) minecraft.player.sendSystemMessage(Component.literal(tr("saved")));
@@ -212,10 +260,20 @@ final class AppearanceScreen extends Screen {
 		}
 	}
 
+	@Override public void mouseMoved(double x, double y) {
+		keyboard = false;
+	}
+
 	@Override public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
 		if (!e.isLeftMouse() || editor == null) return false;
 		keyboard = false;
 		EditorLayout layout = layout();
+		for (int i = 0; i < CAMERA.length; i++) {
+			if (layout.camera(i).contains(e.x(), e.y())) {
+				camera(i);
+				return true;
+			}
+		}
 		if (layout.stage().contains(e.x(), e.y())) {
 			dragging = true;
 			return true;
@@ -259,6 +317,9 @@ final class AppearanceScreen extends Screen {
 		if (step != 0) focus = Math.floorMod(focus + step, options.size()+8);
 		else switch (e.key()) {
 			case KEY_RETURN, KEY_SPACE -> { if (!e.repeat()) activate(focus); }
+			case KEY_R -> camera(2);
+			case KEY_MINUS -> camera(1);
+			case KEY_EQUALS -> camera(3);
 			case KEY_A -> hero.rotate(-10);
 			case KEY_D -> hero.rotate(10);
 			default -> { return super.keyPressed(e); }

@@ -184,4 +184,166 @@ class AppearanceEditorTest {
 		assertNotNull(editor.error());
 		assertThrows(IllegalStateException.class, () -> editor.save(file, settings, m -> fail()));
 	}
+
+	@Test void retainsLastGoodFrameButBlocksStaleSave() {
+		var editor = edit();
+		jobs.remove().run();
+		var before = editor.preview();
+		editor.select(BODY, catalog.options(BODY).getFirst());
+		assertSame(before, editor.preview());
+		assertFalse(editor.canSave());
+		assertThrows(IllegalStateException.class, () -> editor.save(file, settings, m -> fail()));
+		editor.select(EYES, catalog.options(EYES).getLast());
+		jobs.remove().run();
+		assertSame(before, editor.preview());
+		assertFalse(editor.canSave());
+		jobs.remove().run();
+		assertTrue(editor.canSave());
+		assertEquals(editor.draft(), editor.preview().appearance());
+	}
+
+	@Test void failedReplacementCanBeRetriedWithoutBlanking() {
+		var unavailable = new java.util.concurrent.atomic.AtomicBoolean();
+		AvatarResources unreliable = path -> {
+			if (unavailable.get()) throw new IOException("temporarily unavailable");
+			return resources.read(path);
+		};
+		var editor = new AppearanceEditor(catalog, new AvatarModelLoader(unreliable, catalog),
+				catalog.defaultAppearance(), Runnable::run, Runnable::run);
+		var good = editor.preview();
+		assertNotNull(good);
+		unavailable.set(true);
+		editor.select(BODY, catalog.options(BODY).getFirst());
+		assertSame(good, editor.preview());
+		assertNotNull(editor.error());
+		assertFalse(editor.canSave());
+		unavailable.set(false);
+		editor.select(BODY, editor.draft().body());
+		assertTrue(editor.canSave());
+	}
+
+	@Test void identicalChoiceAndRevertingWhilePendingAvoidRedundantLoads() {
+		var editor = edit();
+		jobs.remove().run();
+		var good = editor.preview();
+		editor.select(BODY, editor.draft().body());
+		assertTrue(jobs.isEmpty());
+		editor.select(BODY, catalog.options(BODY).getFirst());
+		editor.reset();
+		assertFalse(editor.canSave());
+		jobs.remove().run();
+		assertTrue(jobs.isEmpty());
+		assertSame(good, editor.preview());
+		assertTrue(editor.canSave());
+	}
+
+	@Test void sameRigKeepsMotionAcrossCosmeticChanges() throws Exception {
+		var loader = new AvatarModelLoader(resources, catalog);
+		var appearance = catalog.defaultAppearance();
+		var first = new PreviewMotion(loader.load(appearance), null, 1);
+		first.animator.update(0.4, first.pose);
+		var latest = first;
+		for (var slot : java.util.List.of(COLOR, MATERIAL, ACCESSORY, ACCESSORY)) {
+			appearance = catalog.select(appearance, slot, catalog.options(slot).getLast());
+			latest = new PreviewMotion(loader.load(appearance), latest, 20);
+			assertSame(first.animator, latest.animator);
+			assertEquals(first.started, latest.started);
+			latest.animator.update(1, latest.pose);
+		}
+		var changed = new PreviewMotion(loader.load(appearance.withEyes(catalog.options(EYES).getLast())), latest, 30);
+		assertNotSame(first.animator, changed.animator);
+	}
+
+	@Test void allBodiesAndAttachmentsFitAtRestForAnyYaw() throws Exception {
+		var loader = new AvatarModelLoader(resources, catalog);
+		for (String body : catalog.options(BODY)) {
+			for (String acc : catalog.options(ACCESSORY)) {
+				var model = loader.load(catalog.defaultAppearance().withBody(body).withAccessory(acc));
+				var motion = new PreviewMotion(model, null, 0);
+				assertTrue(motion.radius >= 0.5f && Float.isFinite(motion.radius));
+				assertTrue(motion.scale(0.68f, 1.18f) * motion.radius < 0.48f, body + acc);
+				assertTrue(motion.scale(0.68f, 1) > 0.25f);
+			}
+		}
+	}
+
+	@Test void localizedNamesCoverCatalogAndCamera() throws Exception {
+		for (String locale : java.util.List.of("pt_br", "en_us")) {
+			try (var stream = getClass().getResourceAsStream("/assets/dotopia/lang/" + locale + ".json")) {
+				var labels = com.google.gson.JsonParser.parseString(new String(stream.readAllBytes(),
+						java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+				var ids = new ArrayList<>(java.util.List.of("left", "right", "in", "out", "center", "loading", "save", "cancel", "reset"));
+				for (var slot : values()) {
+					ids.add(slot.name().toLowerCase(java.util.Locale.ROOT));
+					ids.addAll(catalog.options(slot));
+				}
+				for (String id : ids) {
+					var value = labels.get("dotopia.editor." + id).getAsString();
+					assertFalse(value.isBlank() || value.contains("\ufffd"), id);
+				}
+			}
+		}
+	}
+
+	@Test void cameraControlsStayWithinStageWidthAndClearOfPanel() {
+		for (int[] size : new int[][]{{320,240},{640,360},{426,240},{280,440},{854,480},{1280,720}}) {
+			var layout = EditorLayout.fit(size[0], size[1], 11);
+			for (int i = 0; i < 5; i++) {
+				var box = layout.camera(i);
+				assertTrue(box.x() >= layout.stage().x());
+				assertTrue(box.x()+box.w() <= layout.stage().x()+layout.stage().w());
+				assertFalse(layout.panel().contains(box.cx(), box.cy()));
+				assertTrue(box.y()+box.h() <= size[1]);
+			}
+		}
+	}
+
+	@Test void animatedCrownAndHeadphonesFitAcrossBodyShapes() throws Exception {
+		var loader = new AvatarModelLoader(resources, catalog);
+		for (String body : catalog.options(BODY)) {
+			for (String accessory : catalog.options(ACCESSORY)) {
+				var model = loader.load(catalog.defaultAppearance().withBody(body).withAccessory(accessory));
+				var motion = new PreviewMotion(model, null, 0);
+				var animator = new dev.dotopia.avatar.animation.AvatarAnimator(model, new java.util.Random(41));
+				var nodes = new org.joml.Matrix4f[model.rig().size()];
+				Arrays.setAll(nodes, i -> new org.joml.Matrix4f());
+				var v = new org.joml.Vector3f();
+				float furthest = 0;
+				for (int frame = 0; frame < 24; frame++) {
+					double t = frame * 0.25;
+					animator.update(t, motion.pose);
+					motion.pose.worldMatrices(nodes);
+					float bounce = (float)(0.055 * Math.sin(13*t) * Math.exp(-5*t));
+					for (int i = 0; i < model.parts().size(); i++) {
+						var part = model.parts().get(i);
+						var mesh = part.mesh();
+						var matrix = new org.joml.Matrix4f(nodes[part.node()]).mul(new org.joml.Matrix4f().set(part.meshLocal()));
+						float[] xyz = new float[mesh.positions().length];
+						mesh.morphInto(motion.pose.weights(i), xyz, new float[mesh.normals().length]);
+						for (int j = 0; j < xyz.length; j += 3) {
+							matrix.transformPosition(v.set(xyz[j], xyz[j+1], xyz[j+2]));
+							furthest = Math.max(furthest, Math.max(Math.abs(v.y - 0.75f + bounce),
+									(float) Math.hypot(v.x, v.z)));
+						}
+					}
+				}
+				float projected = motion.scale(0.68f, 1.18f) * furthest;
+				assertTrue(projected < 0.5f, body + " " + accessory + " extent " + projected);
+			}
+		}
+	}
+
+	@Test void tabChangeInvalidatesQueuedCallbacksBeforeNextGalleryStarts() {
+		var client = new ArrayDeque<Runnable>();
+		var editor = new AppearanceEditor(catalog, new AvatarModelLoader(resources, catalog),
+				catalog.defaultAppearance(), jobs::add, client::add);
+		jobs.remove().run();
+		client.remove().run();
+		editor.gallery(EYES, (id, model) -> fail("Stale gallery result"));
+		jobs.remove().run();
+		assertEquals(2, client.size());
+		editor.cancelGallery();
+		while (!client.isEmpty()) client.remove().run();
+		assertTrue(editor.canSave());
+	}
 }

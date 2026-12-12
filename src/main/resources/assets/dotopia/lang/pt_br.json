@@ -43,5 +43,10 @@
 	"dotopia.editor.acc_none": "Nenhum",
 	"dotopia.editor.acc_headphones": "Fones",
 	"dotopia.editor.acc_crown": "Coroa",
-	"dotopia.editor.acc_bow_tie": "Gravata borboleta"
+	"dotopia.editor.acc_bow_tie": "Gravata borboleta",
+	"dotopia.editor.left": "Girar à esquerda (A)",
+	"dotopia.editor.out": "Afastar (-)",
+	"dotopia.editor.center": "Restaurar câmera (R)",
+	"dotopia.editor.in": "Aproximar (+)",
+	"dotopia.editor.right": "Girar à direita (D)"
 }

@@ -19,8 +19,13 @@ record EditorLayout(Box panel, Box stage, int tabHeight, int footerHeight, int c
 		// Leave room for the first vanilla tutorial toast above the category icons.
 		if (!stacked) h = Math.min(h, height - 34 - margin);
 		int y = stacked ? height - margin - h : Math.max(34, (height - h) / 2);
-		Box stage = new Box(margin, 22, stacked ? w : x - 2 * margin, (stacked ? y : height) - 44);
+		Box stage = new Box(margin, 22, stacked ? w : x - 2 * margin, (stacked ? y : height) - 51);
 		return new EditorLayout(new Box(x, y, w, h), stage, Math.clamp(h / 7, 17, 44), Math.clamp(h / 9, 14, 32), count);
+	}
+
+	Box camera(int index) {
+		int step = Math.clamp(stage.w / 5, 16, 23);
+		return new Box(stage.cx() - 5 * step / 2 + index * step, stage.y + stage.h + 1, step - 1, 16);
 	}
 
 	int columns() { return count == 4 ? 2 : Math.min(4, count); }
@@ -33,8 +38,8 @@ record EditorLayout(Box panel, Box stage, int tabHeight, int footerHeight, int c
 		int bottom = panel.y + panel.h - footerHeight - 6;
 		if (n >= count) {
 			int i = n - count;
-			int start = i == 0 ? 0 : i == 1 ? w * 28 / 100 : w * 70 / 100;
-			int end = i == 0 ? w * 28 / 100 : i == 1 ? w * 70 / 100 : w;
+			int start = i == 0 ? 0 : i == 1 ? w * 27 / 100 : w * 73 / 100;
+			int end = i == 0 ? w * 27 / 100 : i == 1 ? w * 73 / 100 : w;
 			return new Box(x + start, bottom, end - start - 2, footerHeight);
 		}
 		int top = panel.y + tabHeight + 10;

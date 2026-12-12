@@ -43,5 +43,10 @@
 	"dotopia.editor.acc_none": "None",
 	"dotopia.editor.acc_headphones": "Headphones",
 	"dotopia.editor.acc_crown": "Crown",
-	"dotopia.editor.acc_bow_tie": "Bow tie"
+	"dotopia.editor.acc_bow_tie": "Bow tie",
+	"dotopia.editor.left": "Rotate left (A)",
+	"dotopia.editor.out": "Zoom out (-)",
+	"dotopia.editor.center": "Reset camera (R)",
+	"dotopia.editor.in": "Zoom in (+)",
+	"dotopia.editor.right": "Rotate right (D)"
 }

@@ -26,6 +26,10 @@ final class AppearanceEditor implements AutoCloseable {
 	private volatile boolean closed;
 	private volatile int galleryGeneration;
 
+	void cancelGallery() {
+		galleryGeneration++;
+	}
+
 	void gallery(AvatarCatalog.Slot slot, java.util.function.BiConsumer<String, AvatarModel> receive) {
 		int generation = ++galleryGeneration;
 		if (slot == AvatarCatalog.Slot.COLOR) return;
@@ -60,6 +64,9 @@ final class AppearanceEditor implements AutoCloseable {
 	AvatarModel preview() { return preview; }
 	Throwable error() { return error; }
 	boolean loading() { return loading; }
+	boolean canSave() {
+		return !closed && !loading && error == null && preview != null && draft.equals(preview.appearance());
+	}
 	boolean dirty() { return !original.equals(draft); }
 	AvatarCatalog catalog() { return catalog; }
 
@@ -72,9 +79,8 @@ final class AppearanceEditor implements AutoCloseable {
 	private void request(AvatarAppearance requested) {
 		if (closed) throw new IllegalStateException("Editor closed");
 		draft = requested;
-		preview = null;
 		error = null;
-		if (loading) return;
+		if (loading || canSave()) return;
 		loading = true;
 		CompletableFuture.supplyAsync(() -> {
 			try {
@@ -89,13 +95,13 @@ final class AppearanceEditor implements AutoCloseable {
 				request(draft);
 				return;
 			}
-			preview = model;
+			if (failure == null) preview = model;
 			error = failure;
 		}, client);
 	}
 
 	void save(Path file, AvatarSettings settings, Consumer<AvatarModel> apply) throws IOException {
-		if (closed || preview == null || !draft.equals(preview.appearance()))
+		if (!canSave())
 			throw new IllegalStateException("Preview not ready");
 		settings.saveAppearance(file, draft);
 		apply.accept(preview);
