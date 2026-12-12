@@ -88,6 +88,7 @@ final class VoiceInput {
 		cancelled = false;
 		recordStart = System.currentTimeMillis();
 		recording = true;
+		CompanionActivity.publish(CompanionActivity.Kind.VOICE_STARTED, s.id);
 		worker.execute(() -> job(mc, s));
 	}
 
@@ -141,6 +142,7 @@ final class VoiceInput {
 			deleteQuietly(wav);
 			deleteQuietly(txt);
 			busy.set(false);
+			CompanionActivity.publish(CompanionActivity.Kind.VOICE_ENDED, s.id);
 		}
 	}
 

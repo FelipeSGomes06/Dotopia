@@ -64,6 +64,8 @@ public final class Actions {
 			body.addProperty("paused", paused);
 			if (paused) body.addProperty("note", "jogo pausado: a acao roda no proximo tick do servidor integrado");
 			current.accepted.put(key, new Session.Accepted(fingerprint, body));
+			CompanionActivity.publish(CompanionActivity.Kind.ACTION_ACCEPTED, current.id, dot.id(), action.type(), true,
+					CompanionActivity.targetOf(action, current.snapshot.dimension()), 0);
 			return new Outcome(202, body.deepCopy());
 		}
 	}

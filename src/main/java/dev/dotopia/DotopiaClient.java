@@ -130,6 +130,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		JsonObject d = s.toJson();
 		d.remove("session_id");
 		EVENTS.publish(s.id, "world.opened", d);
+		CompanionActivity.publish(CompanionActivity.Kind.SESSION_STARTED, s.id);
 	}
 
 	/** Invalidates the session, fails its queued actions and drops any in-flight voice job. */
@@ -145,6 +146,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		d.addProperty("reason", reason);
 		d.addProperty("level_name", s.levelName);
 		EVENTS.publish(s.id, "world.closed", d);
+		CompanionActivity.publish(CompanionActivity.Kind.SESSION_ENDED, s.id);
 	}
 
 	private static void clientTick(Minecraft mc) {
@@ -189,6 +191,7 @@ public final class DotopiaClient implements ClientModInitializer {
 			LOG.error("Falha ao montar surroundings", e);
 		}
 		EVENTS.publish(s.id, "player.message", d);
+		CompanionActivity.publish(CompanionActivity.Kind.PLAYER_MESSAGE, s.id);
 		server.getPlayerList().broadcastSystemMessage(
 				Component.literal((source.equals("voice") ? "🎙 " : "") + name + " -> Dot: " + text).withStyle(ChatFormatting.GRAY), false);
 		return true;
@@ -198,7 +201,9 @@ public final class DotopiaClient implements ClientModInitializer {
 	static void say(Actions.Pending a, String text) {
 		JsonObject r = new JsonObject();
 		r.addProperty("displayed", true);
-		r.addProperty("tts", speech.speak(text));
+		String tts = speech.speak(text);
+		r.addProperty("tts", tts);
+		CompanionActivity.publish(CompanionActivity.Kind.LINE_SHOWN, a.session().id, a.dot().id(), a.action().type(), "queued".equals(tts), null, text.length());
 		publishResult(a, r, null, null);
 	}
 
@@ -214,5 +219,7 @@ public final class DotopiaClient implements ClientModInitializer {
 			d.addProperty("message", message);
 		}
 		EVENTS.publish(a.session().id, "action.result", d);
+		CompanionActivity.publish(CompanionActivity.Kind.ACTION_FINISHED, a.session().id, a.dot().id(), a.action().type(), error == null,
+				CompanionActivity.targetOf(a.action(), a.session().snapshot.dimension()), 0);
 	}
 }

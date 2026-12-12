@@ -66,6 +66,7 @@ final class Speech {
 			worker.execute(() -> {
 				long t0 = System.nanoTime();
 				Process p = null;
+				CompanionActivity.publish(CompanionActivity.Kind.SPEECH_STARTED, null);
 				try {
 					p = start(List.of(), Redirect.DISCARD);
 					try (OutputStream os = p.getOutputStream()) {
@@ -80,6 +81,8 @@ final class Speech {
 				} catch (Exception e) {
 					if (p != null) p.destroyForcibly();
 					DotopiaClient.LOG.warn("TTS falhou: {}", e.getMessage());
+				} finally {
+					CompanionActivity.publish(CompanionActivity.Kind.SPEECH_ENDED, null);
 				}
 			});
 			return "queued";
