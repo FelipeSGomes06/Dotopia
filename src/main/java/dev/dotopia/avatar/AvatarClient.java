@@ -60,6 +60,12 @@ public final class AvatarClient implements ClientModInitializer {
 	/** {@code -Ddotopia.avatar.profile=true}: logs the avatar's CPU cost per frame every {@value #PROFILE_FRAMES} frames. */
 	private static final boolean PROFILE = Boolean.getBoolean("dotopia.avatar.profile");
 	private static final int PROFILE_FRAMES = 1200;
+	/**
+	 * {@code -Ddotopia.avatar.preview=LISTENING} (any {@link ActivityState}): a test fixture that holds that visual state
+	 * whatever the Core does, to inspect a posture the current machine cannot trigger (no voice model installed, for
+	 * instance). Simulated by definition; logged as such; never set in normal play.
+	 */
+	private static final ActivityState PREVIEW = previewState();
 
 	private AvatarSettings settings;
 	private AvatarLifecycle lifecycle;
@@ -96,6 +102,7 @@ public final class AvatarClient implements ClientModInitializer {
 				return;
 			}
 			CompanionActivity.attach();
+			if (PREVIEW != null) LOG.warn("Avatar: PREVIA SIMULADA do estado {} (dotopia.avatar.preview); nao reflete o Core", PREVIEW);
 			ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> onJoin(mc));
 			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
 				lifecycle.worldLeft();
@@ -140,7 +147,7 @@ public final class AvatarClient implements ClientModInitializer {
 			space.level = mc.level;
 			follower.tick(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), mc.player.getEyeHeight(), space);
 			stillness.tick(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
-			ActivityState state = tracker.state(activitySeconds, stillness.stillSeconds());
+			ActivityState state = PREVIEW != null ? PREVIEW : tracker.state(activitySeconds, stillness.stillSeconds());
 			if (state != shownState) {
 				LOG.info("Avatar: atividade {} -> {}", shownState, state);
 				shownState = state;
@@ -271,6 +278,16 @@ public final class AvatarClient implements ClientModInitializer {
 		public boolean inSight(double ax, double ay, double az, double bx, double by, double bz) {
 			return level.clip(new ClipContext(new Vec3(ax, ay, az), new Vec3(bx, by, bz), ClipContext.Block.COLLIDER,
 					ClipContext.Fluid.NONE, CollisionContext.empty())).getType() == HitResult.Type.MISS;
+		}
+	}
+
+	private static ActivityState previewState() {
+		String v = System.getProperty("dotopia.avatar.preview");
+		if (v == null || v.isBlank()) return null;
+		try {
+			return ActivityState.valueOf(v.trim().toUpperCase(java.util.Locale.ROOT));
+		} catch (IllegalArgumentException e) {
+			return null;
 		}
 	}
 

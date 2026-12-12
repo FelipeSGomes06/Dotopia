@@ -43,13 +43,13 @@ final class AvatarFollower {
 	/**
 	 * Alternatives to the preferred spot, in order of preference: bearing change (degrees, positive = further right;
 	 * {@link #AHEAD} = straight ahead), distance factor, extra height. The straight-ahead spots sit well below the
-	 * crosshair (about 14° and 20° under it), for corridors and tunnels.
+	 * crosshair, for corridors and tunnels (lowered after the in-game check: tall ears must clear the crosshair).
 	 */
 	private static final double AHEAD = Double.NaN;
 	private static final double[][] ALTERNATIVES = {
 			{0, 1, 0}, {0, 1, 0.45}, {15, 1, 0}, {-12, 1, 0}, {0, 0.75, 0}, {30, 1, 0}, {0, 0.75, 0.45},
 			{-25, 0.9, 0}, {0, 0.55, 0}, {50, 0.8, 0}, {0, 1, -0.45}, {-45, 0.8, 0}, {75, 0.7, 0}, {0, 0.55, 0.7},
-			{-70, 0.7, 0}, {AHEAD, 1, -0.6}, {AHEAD, 0.7, -0.6}, {105, 0.6, 0}, {-100, 0.6, 0}, {0, 0.45, -0.3}};
+			{-70, 0.7, 0}, {AHEAD, 1, -0.8}, {AHEAD, 0.7, -0.8}, {105, 0.6, 0}, {-100, 0.6, 0}, {0, 0.45, -0.3}};
 	static final int CANDIDATES = ALTERNATIVES.length;
 	/** Last resort: just behind the player's head, inside their own (necessarily free) space. */
 	private static final double TUCK_RADIUS = 0.3, TUCK_HEIGHT = 1.25;

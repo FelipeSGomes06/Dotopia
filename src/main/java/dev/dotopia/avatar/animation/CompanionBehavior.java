@@ -26,7 +26,8 @@ public final class CompanionBehavior {
 	static final float SWELL_PERIOD = 5.3f;
 	/** Beyond this share of the eye range the body turns to help (the eyes keep the rest). */
 	static final float EYE_SHARE = 0.6f;
-	static final float MAX_BODY_TURN = 75f;
+	/** Kept under ~55° so the face stays readable from the player (75° showed a profile in game). */
+	static final float MAX_BODY_TURN = 55f;
 	static final float MAX_BODY_PITCH = 14f;
 	/** Lean per block/s of the companion's own motion, and its cap. */
 	static final float LEAN_PER_SPEED = 3.5f;

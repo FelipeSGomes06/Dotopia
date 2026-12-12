@@ -47,6 +47,11 @@ public final class ActivityTracker {
 	/** Reading time of a line shown without TTS: per character, plus a floor and a ceiling. */
 	static final double READ_SECONDS_PER_CHAR = 0.06;
 	static final double READ_MIN = 1.6;
+	/**
+	 * An accepted {@code say} is shown on the client's next tick, a moment after the HTTP thread accepted it: the
+	 * companion is already answering, so this bridges the gap instead of flashing IDLE between waiting and speaking.
+	 */
+	static final double SAY_GRACE = 1.0;
 	static final double READ_MAX = 8.0;
 	/** TTS that was queued but has not started within this long is assumed lost. */
 	static final double TTS_START_TIMEOUT = 6.0;
@@ -121,7 +126,8 @@ public final class ActivityTracker {
 			case ACTION_ACCEPTED -> {
 				if (!mine(s)) return;
 				answered(now);
-				if (!"say".equals(s.actionType())) {
+				if ("say".equals(s.actionType())) lineUntil = Math.max(lineUntil, now + SAY_GRACE);
+				else {
 					pendingActions++;
 					lastActionAccepted = now;
 					attend(s.target(), now);

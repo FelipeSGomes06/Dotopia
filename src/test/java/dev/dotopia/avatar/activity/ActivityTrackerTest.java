@@ -26,6 +26,20 @@ class ActivityTrackerTest {
 		return new Signal(Kind.LINE_SHOWN, S1, dot, "say", tts, null, length, 0);
 	}
 
+	@Test
+	void anAcceptedLineGoesStraightFromWaitingToSpeaking() {
+		ActivityTracker t = started();
+		t.accept(signal(Kind.PLAYER_MESSAGE, S1), 1);
+		assertEquals(ActivityState.WAITING_RESPONSE, t.state(1.5, MOVING));
+		t.accept(action(Kind.ACTION_ACCEPTED, "dot-a", "say", true, null), 2);
+		assertEquals(ActivityState.SPEAKING, t.state(2.05, MOVING), "no IDLE tick before the line reaches the screen");
+		t.accept(line("dot-a", 40, true), 2.05);
+		assertEquals(ActivityState.SPEAKING, t.state(2.1, MOVING));
+		ActivityTracker lost = started();
+		lost.accept(action(Kind.ACTION_ACCEPTED, "dot-a", "say", true, null), 2);
+		assertEquals(ActivityState.IDLE, lost.state(2 + ActivityTracker.SAY_GRACE + 0.01, MOVING), "bounded if the line never comes");
+	}
+
 	private static ActivityTracker started() {
 		ActivityTracker t = new ActivityTracker(ActivityTracker.AUTO);
 		t.accept(signal(Kind.SESSION_STARTED, S1), 0);
