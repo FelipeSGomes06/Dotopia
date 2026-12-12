@@ -103,7 +103,7 @@ então a primeira tarefa é confirmar a API de render de GUI.
 Detalhe no §11 de `integration-03-report.md`.
 - **Escala 0,5:** ainda não confirmada pelo Breno.
 - **Hitch de shader:** pico de ~72 ms no primeiro bloco de frames depois de carregar.
-- **Multiplayer:** não verificado. O avatar só aparece no mundo singleplayer do próprio jogador.
+- **Multiplayer:** cada jogador vê o próprio Dot e os Dots dos outros num mundo aberto por LAN, se todos tiverem o mod. A aparência e a escala vão pelo servidor do mundo (`DotSync`). Os Dots dos outros ficam em IDLE: a atividade do Core (fala, ações) só anima o Dot local. Teste: `tools/two-dots-test/`.
 - **LISTENING:** não visto no jogo (whisper-cli não instalado na máquina de teste). Coberto por teste unitário.
 - **Luz:** no escuro o avatar escurece, como as entidades.
 - **Giro do corpo:** ao olhar um bloco atrás de si o corpo gira até 55° (3/4 de perfil).

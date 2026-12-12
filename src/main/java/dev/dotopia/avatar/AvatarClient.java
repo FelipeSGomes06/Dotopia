@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ForkJoinPool;
 import dev.dotopia.CompanionActivity;
+import dev.dotopia.DotSync;
 import dev.dotopia.avatar.activity.ActivityState;
 import dev.dotopia.avatar.activity.ActivityTracker;
 import dev.dotopia.avatar.animation.AvatarAnimator;
@@ -22,6 +23,7 @@ import dev.dotopia.avatar.render.AvatarRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.loader.api.FabricLoader;
@@ -47,7 +49,8 @@ import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Optional visual subsystem: shows the companion's 3D avatar beside the host player in a single-player world.
+ * Optional visual subsystem: shows the companion's 3D avatar beside the player, and other players' Dots in a shared
+ * world ({@link RemoteDots}, looks shared through {@link DotSync}).
  * A second client entrypoint, independent of {@code DotopiaClient}: any failure here is logged and switches the
  * avatar off, while the Companion Core (API, session, voice, actions) keeps running untouched.
  *
@@ -61,7 +64,7 @@ public final class AvatarClient implements ClientModInitializer {
 	private static final Logger LOG = LoggerFactory.getLogger("dotopia/avatar");
 	private static final String MOD_ID = "dotopia";
 	/** Hover node height in the V1 rig (body centre above the ground origin), in asset units. */
-	private static final double RIG_HOVER_HEIGHT = 0.75;
+	static final double RIG_HOVER_HEIGHT = 0.75;
 	/** {@code -Ddotopia.avatar.profile=true}: logs the avatar's CPU cost per frame every {@value #PROFILE_FRAMES} frames. */
 	private static final boolean PROFILE = Boolean.getBoolean("dotopia.avatar.profile");
 	private static final int PROFILE_FRAMES = 1200;
@@ -78,6 +81,7 @@ public final class AvatarClient implements ClientModInitializer {
 	private long modelRevision;
 	private AvatarLifecycle lifecycle;
 	private AvatarFollower follower;
+	private RemoteDots remote;
 	private final PlayerStillness stillness = new PlayerStillness();
 	private ActivityTracker tracker;
 	private final CompanionBehavior.Input behaviorInput = new CompanionBehavior.Input();
@@ -105,6 +109,7 @@ public final class AvatarClient implements ClientModInitializer {
 			lifecycle = new AvatarLifecycle(settings.enabled);
 			follower = new AvatarFollower(settings.placement.toOffsets(), RIG_HOVER_HEIGHT * settings.scale,
 					AvatarFollower.Extent.ofScale(settings.scale));
+		remote = new RemoteDots(settings.placement.toOffsets());
 			tracker = new ActivityTracker(settings.companionDot);
 			if (!settings.enabled) {
 				LOG.info("Avatar desligado em config/dotopia-avatar.json");
@@ -117,6 +122,7 @@ public final class AvatarClient implements ClientModInitializer {
 							KeyMapping.Category.MISC));
 			if (PREVIEW != null) LOG.warn("Avatar: PREVIA SIMULADA do estado {} (dotopia.avatar.preview); nao reflete o Core", PREVIEW);
 			ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> onJoin(mc));
+			ClientPlayNetworking.registerGlobalReceiver(DotSync.Theirs.TYPE, (payload, ctx) -> remote.update(payload.player(), payload.look()));
 			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> leaveWorld());
 			ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
 			LevelRenderEvents.COLLECT_SUBMITS.register(this::onCollectSubmits);
@@ -131,6 +137,7 @@ public final class AvatarClient implements ClientModInitializer {
 		lifecycle.worldLeft();
 		tracker.reset();
 		follower.reset();
+		remote.clear();
 		stillness.reset();
 		followedPlayer = null;
 		followedLevel = null;
@@ -143,13 +150,10 @@ public final class AvatarClient implements ClientModInitializer {
 		pose = null;
 	}
 
-	/** Same rule as the Core's sessions: only the local player's own single-player world. */
+	/** Any world: the Dot is drawn locally; a server with the mod also shares it with the other players. */
 	private void onJoin(Minecraft mc) {
-		if (!mc.hasSingleplayerServer()) {
-			leaveWorld();
-			return;
-		}
 		lifecycle.worldEntered();
+		sendLook(settings.appearance.toAppearance());
 		String f = failure;
 		if (f != null && mc.player != null)
 			mc.player.sendSystemMessage(Component.literal("Dotopia: avatar indisponivel (" + f + ").").withStyle(ChatFormatting.YELLOW));
@@ -178,6 +182,7 @@ public final class AvatarClient implements ClientModInitializer {
 			space.level = mc.level;
 			follower.tick(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), mc.player.getEyeHeight(), space);
 			stillness.tick(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), mc.player.getXRot());
+			remote.tick(mc);
 			ActivityState state = PREVIEW != null ? PREVIEW : tracker.state(activitySeconds, stillness.stillSeconds());
 			if (state != shownState) {
 				LOG.info("Avatar: atividade {} -> {}", shownState, state);
@@ -210,11 +215,19 @@ public final class AvatarClient implements ClientModInitializer {
 
 	void saveEditor(AppearanceEditor editor) throws IOException {
 		editor.save(settingsFile, settings, model -> {
+			sendLook(model.appearance());
 			modelRevision++;
 			loadedModel = model;
 			failure = null;
 			lifecycle.loadSucceeded();
 		});
+	}
+
+	/** Tells the world's server how this player's Dot looks; servers without the mod never get it. */
+	private void sendLook(AvatarAppearance a) {
+		if (!ClientPlayNetworking.canSend(DotSync.Mine.TYPE)) return;
+		DotSync.Look look = new DotSync.Look(a.body(), a.color(), a.eyes(), a.material(), a.accessory(), settings.scale);
+		if (look.valid()) ClientPlayNetworking.send(new DotSync.Mine(look));
 	}
 
 	private void startLoading(Minecraft mc) {
@@ -243,7 +256,7 @@ public final class AvatarClient implements ClientModInitializer {
 	 * Worker thread. Loads the configured appearance; if it fails and differs from the catalog default,
 	 * falls back to the default so one broken combination does not hide the companion.
 	 */
-	private static AvatarModel loadModel(AvatarResources resources, AvatarAppearance requested) {
+	static AvatarModel loadModel(AvatarResources resources, AvatarAppearance requested) {
 		try {
 			AvatarCatalog catalog = AvatarCatalog.load(resources);
 			AvatarCatalog.Resolution resolution = catalog.resolve(requested);
@@ -262,10 +275,16 @@ public final class AvatarClient implements ClientModInitializer {
 	}
 
 	private void onCollectSubmits(LevelSubmitContext ctx) {
-		AvatarModel m = loadedModel;
-		if (m == null || !lifecycle.shouldRender() || Minecraft.getInstance().gui.screen() instanceof AppearanceScreen) return;
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null) return;
+		if (mc.level == null || !lifecycle.inWorld() || mc.gui.screen() instanceof AppearanceScreen) return;
+		try {
+			remote.submit(mc, ctx);
+		} catch (RuntimeException e) {
+			remote.clear();
+			LOG.error("Avatar: erro ao desenhar o Dot de outro jogador; ele some ate ser reenviado.", e);
+		}
+		AvatarModel m = loadedModel;
+		if (m == null || !lifecycle.shouldRender()) return;
 		try {
 			long start = PROFILE ? System.nanoTime() : 0;
 			if (renderer == null || renderer.model() != m) prepare(m);
@@ -314,14 +333,14 @@ public final class AvatarClient implements ClientModInitializer {
 	}
 
 	/** World direction → {yaw towards the model's +X, pitch up}, degrees, for a model turned by {@code yaw} about +Y. */
-	private static float[] direction(double dx, double dy, double dz, double cos, double sin) {
+	static float[] direction(double dx, double dy, double dz, double cos, double sin) {
 		double mx = dx * cos - dz * sin;
 		double mz = dx * sin + dz * cos;
 		return new float[] {(float) Math.toDegrees(Math.atan2(mx, mz)), (float) Math.toDegrees(Math.atan2(dy, Math.hypot(mx, mz)))};
 	}
 
 	/** Minecraft's own block collision shapes and ray casts, for {@link AvatarFollower}. Client thread. */
-	private static final class WorldSpace implements AvatarFollower.Space {
+	static final class WorldSpace implements AvatarFollower.Space {
 		ClientLevel level;
 
 		@Override
@@ -374,7 +393,7 @@ public final class AvatarClient implements ClientModInitializer {
 	}
 
 	/** Resources inside this mod (development folder or jar). */
-	private static AvatarResources modResources() {
+	static AvatarResources modResources() {
 		return path -> {
 			Path file = FabricLoader.getInstance().getModContainer(MOD_ID)
 					.flatMap(c -> c.findPath(AvatarAssetPaths.RESOURCE_ROOT + path))

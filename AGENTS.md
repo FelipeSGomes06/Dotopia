@@ -64,6 +64,8 @@ $env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"
 .\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle -PlanternTest=true -PdotiumPreview=true runClient
 ```
 
+Para testar dois Dots no mesmo mundo (LAN), rode `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` nesta pasta e, ao mesmo tempo, `-Ptwo=guest` numa cópia do projeto (dois Gradle não compartilham `build/`). As capturas ficam em `build/two-dots/<papel>/screenshots/`.
+
 Para outro item, troque `-PheldItem`. Omitir `-PoffhandItem` coloca o mesmo item nas duas mãos. Sem `-PdotiumPreview=true`, o teste ainda salva as capturas principais. Execute uma cena por vez, pois compartilham o mundo de teste e os nomes das imagens.
 
 - O build roda os testes unitários e gera o JAR em `build/libs/`. O script `tools/dot-ore-test/init.gradle` empacota os testes visuais separadamente e usa um mundo descartável em `build/client-tests/game/`. A entrada e as cenas ficam em `tools/dot-ore-test/java/dev/dotopia/{DotOreGameTest,HeldItemScenes}.java`.

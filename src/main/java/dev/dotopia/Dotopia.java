@@ -47,6 +47,7 @@ public final class Dotopia implements ModInitializer {
 
 		Item raw = registerMaterial(RAW);
 		Item ingot = registerMaterial(INGOT);
+		DotSync.register();
 		DotiumSword.register();
 		DotiumLantern.register();
 		var totemKey = ResourceKey.create(Registries.ITEM, TOTEM);
