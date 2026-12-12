@@ -1,0 +1,27 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "star": "dotopia:item/dotium_spark",
+    "particle": "#star"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 8], "to": [16, 16, 8],
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "north": { "texture": "#star" },
+        "south": { "texture": "#star" }
+      }
+    },
+    {
+      "from": [8, 0, 0], "to": [8, 16, 16],
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "east": { "texture": "#star" },
+        "west": { "texture": "#star" }
+      }
+    }
+  ]
+}

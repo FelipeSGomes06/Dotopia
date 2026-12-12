@@ -1,4 +1,10 @@
 {
+	"block.dotopia.dot_ore": "Minério de Dotium",
+	"item.dotopia.raw_dotium": "Dotium bruto",
+	"item.dotopia.dotium_ingot": "Barra de Dotium",
+	"subtitles.dotopia.dot_ore.hit": "Minério de Dotium retine",
+	"subtitles.dotopia.dot_ore.break": "Minério de Dotium se quebra",
+	"subtitles.dotopia.dot_ore.harvest": "Cristais de Dotium ressoam",
 	"key.category.dotopia.main": "Dotopia",
 	"key.dotopia.push_to_talk": "Falar com o Dot (segure para falar)",
 	"key.dotopia.customize": "Personalizar companion",

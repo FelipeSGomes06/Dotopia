@@ -1,4 +1,10 @@
 {
+	"block.dotopia.dot_ore": "Dotium Ore",
+	"item.dotopia.raw_dotium": "Raw Dotium",
+	"item.dotopia.dotium_ingot": "Dotium Ingot",
+	"subtitles.dotopia.dot_ore.hit": "Dotium Ore clinks",
+	"subtitles.dotopia.dot_ore.break": "Dotium Ore shatters",
+	"subtitles.dotopia.dot_ore.harvest": "Dotium crystals resonate",
 	"key.category.dotopia.main": "Dotopia",
 	"key.dotopia.push_to_talk": "Talk to Dot (push-to-talk)",
 	"key.dotopia.customize": "Customize companion",
