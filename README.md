@@ -1,12 +1,42 @@
-# Dotopia — protótipo
+# DOTOPIA
 
-Mod **client-side** para **Minecraft Java 26.4** (Fabric) que expõe uma **API REST local** para um agente
-externo — o Dot — conversar com o jogador por texto e voz e consultar/editar o mundo single-player.
+*Every companion is unique.*
 
-Neste protótipo o Dot é uma identidade lógica: não há entidade nem NPC. Desde a Integration 01, um avatar 3D opcional (só no cliente, sem animação ainda) acompanha o jogador; ver `docs/integration/integration-01-report.md`.
-O agente controla um **cursor invisível** (posição para a API, sem caminhada) e age perto dele.
-O jogador continua controlando o próprio personagem. MCP, conta do Dot, modelos de linguagem e nuvem
-ficam fora desta entrega.
+Mod Fabric para **Minecraft Java 26.4** que dá a cada jogador um **companion inteligente**, o Dot, com um avatar 3D
+modular, animado e customizável. Um agente externo conversa com o jogador por texto e voz e age no mundo por uma
+**API REST local** autenticada. Também tem conteúdo próprio de gameplay (Dotium) e mostra os companions de todos os
+jogadores numa **LAN**. Projeto de **Breno Redusino** e **Felipe Gomes**.
+
+> Proposta técnica de README para a revisão final de Breno e ChatGPT. Os números e a compatibilidade são os
+> verificados no código e nos testes; nada de badges ou métricas não comprovadas.
+
+## Recursos da V1
+- **Companion Core:**
+  - conversa por texto (`/dotopia`) e voz (push-to-talk com Whisper.cpp);
+  - narração das respostas (Windows);
+  - API local com token para agentes externos e ponte remota HTTPS com o serviço Red;
+  - percepção do entorno;
+  - ações e comandos no mundo.
+- **Avatar:**
+  - 11 corpos, 10 cores, olhos Oval e Dot, materiais Smooth e Fuzzy;
+  - acessórios: nenhum, fones, coroa e gravata borboleta (1.760 combinações), compostos em runtime a partir de
+    modelos 3D modulares;
+  - animação orgânica, expressões e reações à conversa e às ações, olhar dirigido, movimento com desvio de blocos;
+  - editor com preview 3D interativo (tecla **B**) e aparência persistida.
+- **LAN:** cada jogador vê o próprio Dot e os dos outros, com aparência e escala sincronizadas.
+- **Dotium:** minério luminoso gerado no Overworld, Dotium bruto, barra, espada com carga e Pulso, lampião com feixe
+  de luz e totem animado, com receitas, sons, partículas e animações próprias.
+
+## Documentação
+| Para | Leia |
+|---|---|
+| Jogar | [`docs/guides/`](docs/guides/README.md): instalação, configuração, uso, Whisper, LAN, Dotium, problemas, limitações |
+| Integrar um agente | [`docs/DOT_MINECRAFT.md`](docs/DOT_MINECRAFT.md) e a seção [API local](#api-local) abaixo |
+| Desenvolver | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md), [`docs/REPOSITORY_MIGRATION.md`](docs/REPOSITORY_MIGRATION.md) |
+| Histórico | [`CHANGELOG.md`](CHANGELOG.md), [`docs/integration/`](docs/integration/) |
+
+O agente controla um **cursor invisível** (posição para a API, sem caminhada) e age perto dele. O jogador continua
+controlando o próprio personagem; o avatar é a presença visual do companion, separada do cursor.
 
 ## Versões fixadas
 
@@ -25,7 +55,7 @@ ficam fora desta entrega.
 2. Coloque em `%APPDATA%\.minecraft\mods\`:
    - `dotopia-0.1.0.jar` (gerado em `build\libs\`);
    - o Fabric API `fabric-api-0.169.2+26.4.jar` ([Modrinth](https://modrinth.com/mod/fabric-api) ou [Maven](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.169.2+26.4/)).
-3. Abra o perfil Fabric no launcher. O primeiro início cria `%APPDATA%\.minecraft\config\dotopia.json`.
+3. Abra o perfil Fabric no launcher. O primeiro início cria `%APPDATA%\.minecraft\config\dotopia.json`. Guia completo (LAN, remoção segura do mod): [docs/guides/INSTALL.md](docs/guides/INSTALL.md).
 
 ### Configuração e token
 
@@ -83,16 +113,7 @@ Para um Dot que roda em outra máquina, na nuvem ou num terminal sem acesso a `1
 
 ### Voz (opcional)
 
-**Transcrição: whisper.cpp local.** Os binários e os pesos não vêm no JAR; instale manualmente:
-
-1. Baixe o build Windows x64 de CPU em [whisper.cpp releases](https://github.com/ggml-org/whisper.cpp/releases)
-   (`whisper-bin-x64.zip`) e extraia **todo o conteúdo** (o `whisper-cli.exe` e as DLLs) em
-   `%APPDATA%\.minecraft\dotopia\whisper\`.
-2. Baixe o modelo multilíngue [`ggml-base-q5_1.bin`](https://huggingface.co/ggerganov/whisper.cpp/blob/main/ggml-base-q5_1.bin)
-   (cerca de 60 MB) para a mesma pasta.
-3. No jogo, segure **V** (configurável em Opções → Controles → Dotopia) para gravar e solte para enviar.
-   Enquanto grava, a barra de ação mostra "● Gravando para o Dot". Só uma gravação por vez, com limite de
-   `max_record_seconds`.
+**Transcrição: whisper.cpp local.** Os binários e os pesos não vêm no JAR. Instalação, microfone e uso do push-to-talk (**V**): [docs/guides/WHISPER.md](docs/guides/WHISPER.md).
 
 O mod captura com Java Sound em WAV PCM mono de 16 bits a 16 kHz. Se o microfone não aceitar esse formato,
 ele captura num formato nativo (48/44,1 kHz) e converte. Depois chama
@@ -125,7 +146,8 @@ Quem hospeda o mundo (single-player aberto para LAN) é quem tem a sessão, a AP
 jogadores entram normalmente. Vários Dots podem agir no mesmo mundo: o seu, pela API local ou pela ponte, e
 o de cada amigo, pela ponte do Red, depois que você liberar a conta dele (`red ponte compartilhar`, veja
 abaixo). Cada Dot age perto de **qualquer jogador** da dimensão de quem hospeda, até `max_radius`.
-Servidor dedicado não é suportado.
+Servidor dedicado não é suportado. Todos os participantes precisam do mod (ele registra bloco e itens), e cada um vê
+o avatar dos outros: ver [docs/guides/LAN.md](docs/guides/LAN.md).
 
 ## API local
 
@@ -213,7 +235,7 @@ Erros de `action.result`: `out_of_world_height`, `out_of_range` (a mais de `max_
 `unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`, `command_failed` (a mensagem traz a resposta do jogo),
 `commands_disabled`.
 
-Blocos bloqueados no protótipo: bedrock, barreira, luz, structure void, portais e molduras,
+Blocos bloqueados para o agente: bedrock, barreira, luz, structure void, portais e molduras,
 deepslate reforçado, blocos administrativos (comando, estrutura, jigsaw...), qualquer bloco com
 *block entity* (baús, fornalhas, placas, spawners...), blocos inquebráveis, líquidos e fogo.
 
@@ -302,8 +324,9 @@ Requer o JDK 25 (`JAVA_HOME` apontando para ele).
 .\gradlew.bat runClient
 ```
 
-O `build` gera `build\libs\dotopia-0.1.0.jar` e roda os testes unitários (`src\test`: buffer de eventos e
-janela `410`, long poll, validação de ações, idempotência de `request_id`, fila cheia, limpeza da transcrição).
+O `build` gera `build\libs\dotopia-<versão>.jar` e roda a suíte JUnit (`src\test`: Core, `DotSync` e avatar).
+Testes de cliente opt-in, arquitetura e padrões: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) e
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Código em `src\main\java\dev\dotopia`:
 
@@ -318,9 +341,14 @@ Código em `src\main\java\dev\dotopia`:
 | `VoiceInput` | push-to-talk, Java Sound, whisper-cli |
 | `Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
 | `Bridge` | ponte opcional com o Red: long poll de saída, repassa à API local |
-| `avatar/` | Avatar Runtime opcional: carrega os GLB da release V1 (`avatar-engine/`), compõe e desenha o avatar; config `config/dotopia-avatar.json` |
+| `avatar/` | Avatar Runtime opcional: carrega os GLB da release V1 (`avatar-engine/`), compõe, anima e desenha o avatar, editor de customização, Dots remotos; config `config/dotopia-avatar.json` |
+| `DotSync` | sincronização da aparência dos Dots em LAN |
+| `Dotopia`, `DotOreBlock`, `DotiumSword`, `DotiumLantern` + classes de render do Dotium | conteúdo de gameplay (ver [docs/guides/DOTIUM.md](docs/guides/DOTIUM.md)) |
 
-## Validação (08/12/2026, Windows 11, `runClient`, mundo descartável)
+## Validação histórica do Core (08/12/2026, Windows 11, `runClient`, mundo descartável)
+
+Registro do protótipo original do Core, preservado como histórico. A validação da V1 consolidada está em
+[`docs/integration/integration-05-report.md`](docs/integration/integration-05-report.md).
 
 Executado com `curl.exe` real contra o cliente aberto:
 

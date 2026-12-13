@@ -3,7 +3,7 @@
 	"id": "dotopia",
 	"version": "${version}",
 	"name": "Dotopia",
-	"description": "Create a personalized 3D companion for your single-player world, with expressive animation and a local API for external agents.",
+	"description": "An intelligent, customizable 3D companion for every player: it talks by text and voice, acts in the world through a local API for external agents, appears to friends over LAN, and comes with Dotium gameplay content.",
 	"authors": ["Breno Redusino", "Felipe Gomes"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",

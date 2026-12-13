@@ -1,12 +1,52 @@
-# Dotopia-Lab
+# DOTOPIA — instruções compartilhadas para agentes
 
-Este é o ambiente de teste do mod. Trabalhe a partir desta raiz para pedidos sobre o Lab. O projeto principal fica na pasta irmã `../Dotopia`. Confira `git status --short` antes de editar e preserve o trabalho local, inclusive arquivos novos ainda fora do Git.
+Vale para qualquer agente de desenvolvimento (Claude Code, ChatGPT Work, Codex e outros) e para pessoas. Claude Code
+lê também [`CLAUDE.md`](CLAUDE.md), que importa este arquivo. Regras completas de contribuição:
+[`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-Nesta branch (`feature/avatar-runtime-integration`) o conteúdo do Lab convive com o Avatar Runtime do Breno (`src/main/java/dev/dotopia/avatar/`, entrypoint `AvatarClient`, assets vindos de `avatar-engine/exports/release-v1-rc/`). Para o avatar, veja `docs/integration/WORK_HANDOFF.md`. O avatar fica ligado nas cenas de teste abaixo. Para capturas só dos itens, grave `{"enabled":false}` em `build/client-tests/game/config/dotopia-avatar.json`.
+## 1. Instrução permanente
+Antes de implementar qualquer funcionalidade, consulte a arquitetura atual e verifique se o workspace está
+sincronizado com a branch oficial. Não recrie estruturas antigas, não duplique módulos existentes e não ignore
+decisões arquiteturais documentadas.
 
-Use este guia como ponto de partida para itens, animações e efeitos. Consulte diretamente os arquivos indicados para a mudança em questão. A investigação inicial já foi feita e dispensa um subagente, salvo pedido do usuário. Atualize este guia quando mudar o fluxo.
+Sempre que uma implementação alterar significativamente a arquitetura, a organização de arquivos, os contratos entre
+módulos ou os procedimentos de desenvolvimento, atualize os documentos correspondentes (`docs/ARCHITECTURE.md`,
+`docs/CONTRIBUTING.md`, `docs/REPOSITORY_MIGRATION.md`) no mesmo conjunto de commits. A documentação arquitetural
+faz parte da Definition of Done.
 
-## Onde começar
+## 2. Regras essenciais
+- **Fonte de verdade:** a branch oficial no GitHub (`https://github.com/FelipeSGomes06/Dotopia`,
+  `feature/avatar-runtime-integration` até a V1 entrar na `main`). Antes de começar:
+  1. `git status`;
+  2. `git fetch`;
+  3. comparar com a remota;
+  4. preservar o trabalho local, inclusive arquivos fora do Git, mundos e configurações.
+  - Workspace antigo: [`docs/REPOSITORY_MIGRATION.md`](docs/REPOSITORY_MIGRATION.md).
+- **Produto:** projeto colaborativo de Breno Redusino e Felipe Gomes; módulos são responsabilidades técnicas
+  compartilhadas. Pixie e Red são exemplos de companions, não identidades fixas: código, nomes e testes ficam
+  genéricos. "Red" também é o serviço remoto da ponte (`Bridge`), que não está neste repositório e não deve ser
+  modificado daqui.
+- **V1 congelada (2026-12-12):** só correções. Sem novos corpos, olhos, acessórios, itens, minérios, receitas,
+  poderes ou sistemas sem decisão dos dois desenvolvedores.
+- **Git:**
+  - trabalhar em `feature/*`;
+  - nunca commitar direto na `main`, nunca `push --force`, nunca `reset --hard` sobre trabalho alheio;
+  - push, merge, PR, tags e releases só com autorização.
+- **Segurança:** o repositório é público. Nada de tokens, `config/dotopia.json` reais, e-mails pessoais, caminhos
+  pessoais, logs ou mundos no Git. Assets de terceiros só com direito de redistribuição.
+- **Testes:**
+  - `gradlew build` antes de entregar (roda a suíte JUnit);
+  - cenas de cliente quando a mudança for visual;
+  - mundos descartáveis, nunca mundos pessoais;
+  - nunca rodar dois Gradle sobre o mesmo `build/`;
+  - nunca relatar teste que não foi executado.
+- **Idioma:** documentação e relatórios em português brasileiro; código e identificadores em inglês.
+
+## 3. Guia de itens, animações e efeitos do Dotium
+
+Ponto de partida para itens, animações e efeitos. Consulte diretamente os arquivos indicados para a mudança em questão; a investigação inicial já foi feita. Atualize esta seção quando mudar o fluxo. Guia de jogador: `docs/guides/DOTIUM.md`. O avatar fica ligado nas cenas de teste; para capturas só dos itens, grave `{"enabled":false}` em `build/client-tests/game/config/dotopia-avatar.json`.
+
+### Onde começar
 
 Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.properties` e `build.gradle`. Os caminhos Java abaixo partem de `src/main/java/dev/dotopia/`. Os recursos visuais ficam em `src/main/resources/assets/dotopia/`.
 
@@ -17,7 +57,7 @@ Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.propertie
 | Aparência de um item | Siga o ID de `items/<id>.json` até `models/item/<modelo>.json` e `textures/item/<textura>.png`. Traduções em `lang/pt_br.json` e `lang/en_us.json`. Receitas e tags ficam em `src/main/resources/data/`. |
 | Referência do minério | `dotopia:dot_ore`, `dotopia:raw_dotium` e `dotopia:dotium_ingot`. Veja `docs/DOT_ORE.md`, `docs/Dotium.png` e `docs/Dotium.mp4`. `DotOreBlock.java` controla as faíscas do bloco no mundo. |
 
-## Como animar um item
+### Como animar um item
 
 1. Em `DotiumInHand.initialize()`, o plugin de modelos do Fabric registra a estrela `item/dotium_spark` e adapta os modelos depois do bake. Prepare a geometria uma vez. Em `ItemModel.update`, escolha as camadas e calcule a pose do quadro. Preserve a aparência do inventário e das molduras.
 2. Para minério, bruto e barra, siga `DotiumInHand.update`. O evento `END_CLIENT_TICK` acompanha separadamente a mão esquerda e a direita. `equipAge` usa o instante em que o tipo de item mudou. Uma mudança de carga na mesma espada não deve repetir o saque. Use ticks da entidade mais a fração do quadro e marque o estado animado com `state.setAnimated()`.
@@ -27,13 +67,13 @@ Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.propertie
 6. Para modelos de cubos com peças móveis, veja `LanternModel.java` e `docs/LAMPIAO.md`. O lampião gira pela alça e separa estrutura e cristal. A iluminação do terreno usa `LanternLight.java` e os mixins de terreno, independentemente do brilho do item.
 7. Para o Totem de Dotium, `DotiumInHand` envia as quatro camadas a `TotemModel.java`. Os índices 0 a 3 correspondem ao corpo, à asa esquerda, à asa direita e ao cristal. A animação reutiliza o cristal nas órbitas e a estrela compartilhada nos rastros. Consulte a cena de fabricação em `docs/TESTES_ITENS.md`.
 
-### Coleta, equipamento e combate
+#### Coleta, equipamento e combate
 
 - **Coleta do chão** ocorre quando o cliente recebe a confirmação. `mixin/SwordPickupMixin.java`, registrado em `src/main/resources/dotopia.client.mixins.json`, chama `DotiumParticles.pickup` antes da remoção do item. A espiral acompanha a coleta nativa mesmo se a espada for para outro espaço do inventário.
 - **Equipamento** ocorre quando a espada entra em uma mão, inclusive pela barra rápida. O saque e o balanço ficam em `SwordModel`.
 - **Carga e pulso** ficam em `DotiumSword.java`. O servidor atualiza a carga de 0 a 3 no primeiro float de `CUSTOM_MODEL_DATA`. Os efeitos de combate `GLINT`, `SHARD` e `WAVE` usam os provedores de `DotiumParticles.java`. Preserve a mecânica ao alterar apenas o visual.
 
-## Texturas e geradores
+### Texturas e geradores
 
 Edite a fonte da arte quando houver gerador. Execute somente o gerador necessário a partir desta raiz e confira os arquivos produzidos antes de concluir.
 
@@ -46,12 +86,12 @@ Edite a fonte da arte quando houver gerador. Execute somente o gerador necessár
 
 O arquivo `items/dotium_sword.json` usa `range_dispatch` para os modelos `dotium_sword_0` a `dotium_sword_3`. A base fica em `layer0`. Nas cargas 1 a 3, `layer1` aponta para `dotium_lit_1` a `dotium_lit_3`. O código separa a máscara pelo índice de cor 1. Mantenha base e máscara alinhadas nos 16 quadros de 32 × 32 de cada PNG vertical de 32 × 512. Cada `.png.mcmeta` usa `frametime: 2` e interpolação. A textura anima o reflexo, enquanto o Java move a espada. Ao mudar a diagonal da arte, revise o pivô e o percurso das estrelas em `SwordModel`.
 
-## Compilar e testar no PowerShell
+### Compilar e testar as cenas de cliente no PowerShell
 
-Use o JDK local e o wrapper do Lab. O modo offline pressupõe as dependências no cache. Execute o build e escolha a cena adequada à mudança.
+Use um JDK 25 e o wrapper do projeto. `--offline` só funciona com as dependências já no cache do Gradle. Execute o build e escolha a cena adequada à mudança.
 
 ```powershell
-$env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"
+$env:JAVA_HOME = "<caminho do JDK 25>"
 .\gradlew.bat --offline build
 
 # Espada e Dotium bruto, com gravação de quadros
@@ -64,7 +104,7 @@ $env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"
 .\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle -PlanternTest=true -PdotiumPreview=true runClient
 ```
 
-Para testar dois Dots no mesmo mundo (LAN), rode `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` nesta pasta e, ao mesmo tempo, `-Ptwo=guest` numa cópia do projeto (dois Gradle não compartilham `build/`). As capturas ficam em `build/two-dots/<papel>/screenshots/`.
+Para testar dois Dots no mesmo mundo (LAN), rode `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` na raiz e, ao mesmo tempo, `-Ptwo=guest` numa segunda cópia do projeto, por exemplo `git worktree add ../Dotopia-guest` (dois Gradle não compartilham `build/`; remova a cópia depois com `git worktree remove`). As capturas ficam em `build/two-dots/<papel>/screenshots/`.
 
 Para outro item, troque `-PheldItem`. Omitir `-PoffhandItem` coloca o mesmo item nas duas mãos. Sem `-PdotiumPreview=true`, o teste ainda salva as capturas principais. Execute uma cena por vez, pois compartilham o mundo de teste e os nomes das imagens.
 
