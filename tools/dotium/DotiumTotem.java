@@ -3,7 +3,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
-/** Run java tools/DotiumTotem.java in the Lab. Coordinates match TotemModel's pivots. */
+/** Run "java tools/dotium/DotiumTotem.java" from the repository root. Coordinates match TotemModel's pivots. */
 class DotiumTotem {
     static final int SIZE = 32, FRAMES = 24;
     static final Path OUT = Path.of("src/main/resources/assets/dotopia/textures/item");

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-output = Path(__file__).resolve().parents[1] / "src/main/resources/assets/dotopia/models/item/dotium_lantern.json"
+output = Path(__file__).resolve().parents[2] / "src/main/resources/assets/dotopia/models/item/dotium_lantern.json"
 textures = dict(iron="anvil", rim="heavy_core", dark="netherite_block",
                 brass="copper_block", glass="glass", silver="iron_block")
 textures = {name: "minecraft:block/" + value for name, value in textures.items()}

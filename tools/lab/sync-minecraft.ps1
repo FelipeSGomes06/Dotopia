@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $game = Join-Path $env:APPDATA '.minecraft'
 $source = Join-Path $game 'config\dotopia.json'
-$target = Join-Path $PSScriptRoot '..\run\config\dotopia.json'
+$target = Join-Path $PSScriptRoot '..\..\run\config\dotopia.json'
 $config = Get-Content -LiteralPath $source -Raw -Encoding UTF8 | ConvertFrom-Json
 if (!$config.ponte.token -or $config.ponte.url -notlike 'https://*') {
     throw 'Confira a ponte do Dotopia no Minecraft instalado.'

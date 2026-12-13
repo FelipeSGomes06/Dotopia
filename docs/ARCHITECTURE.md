@@ -102,5 +102,5 @@ existentes continuam onde estão até uma decisão.
 | API para agentes externos | [`DOT_MINECRAFT.md`](DOT_MINECRAFT.md) |
 | Handoff técnico do Core | [`companion-core/technical-handoff/`](companion-core/technical-handoff/) |
 | Avatar Engine e contratos de assets | [`../avatar-engine/CLAUDE.md`](../avatar-engine/CLAUDE.md), `../avatar-engine/docs/` |
-| Dotium (detalhes de implementação) | [`DOT_ORE.md`](DOT_ORE.md), [`LAMPIAO.md`](LAMPIAO.md), [`TESTES_ITENS.md`](TESTES_ITENS.md) |
+| Dotium (detalhes de implementação) | [`dotium/DOT_ORE.md`](dotium/DOT_ORE.md), [`dotium/LAMPIAO.md`](dotium/LAMPIAO.md), [`dotium/TESTES_ITENS.md`](dotium/TESTES_ITENS.md) |
 | Histórico das integrações | [`integration/`](integration/) |

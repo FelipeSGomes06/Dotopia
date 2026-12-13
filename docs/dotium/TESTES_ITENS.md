@@ -16,7 +16,7 @@ Sem `-PheldItem`, o teste completo do [Dotium](DOT_ORE.md) também verifica gera
 
 ## Espada de Dotium
 
-[Ver a coleta, o saque e o golpe](Espada-Dotium.mp4) · [Comparar com o Dotium bruto](Espada-Dotium.png)
+[Ver a coleta, o saque e o golpe](media/Espada-Dotium.mp4) · [Comparar com o Dotium bruto](media/Espada-Dotium.png)
 
 ```powershell
 .\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle "-PheldItem=dotopia:dotium_sword" "-PoffhandItem=dotopia:raw_dotium" -PdotiumPreview=true runClient
@@ -28,7 +28,7 @@ Na coleta, procure uma espiral curta de luz. Ao equipar, a mão ergue a espada e
 
 ## Totem de Dotium
 
-[Ver o totem no chão e na mão](Totem-Dotium.mp4) · [Ver a receita na bancada](Totem-receita.png)
+[Ver o totem no chão e na mão](media/Totem-Dotium.mp4) · [Ver a receita na bancada](media/Totem-receita.png)
 
 ```powershell
 .\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle "-PheldItem=dotopia:dotium_totem" "-PoffhandItem=dotopia:raw_dotium" -PdotiumPreview=true runClient
@@ -55,6 +55,6 @@ O teste verifica os IDs e o equipamento no cliente. A avaliação das imagens é
 
 ## Referências aprovadas do Dotium
 
-[Mãos e partículas](Dotium.png) · [Animação](Dotium.mp4) · [Água](Dotium-agua.png) · [Nuvens](Dotium-nuvens.png) · [Defeito antigo de profundidade](Dotium-antes.png)
+[Mãos e partículas](media/Dotium.png) · [Animação](media/Dotium.mp4) · [Água](media/Dotium-agua.png) · [Nuvens](media/Dotium-nuvens.png) · [Defeito antigo de profundidade](media/Dotium-antes.png)
 
 As cenas ficam em `tools/dot-ore-test/java/dev/dotopia/HeldItemScenes.java`. A entrada do Fabric em `DotOreGameTest.java` chama o mesmo conjunto de cenas nos dois modos. Essa separação permite testar materiais que não possuem bloco ou receitas.

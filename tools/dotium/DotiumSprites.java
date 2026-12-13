@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 
-/** Source artwork for the 32px items. Run with "java tools/DotiumSprites.java" from the lab. */
+/** Source artwork for the 32px items. Run with "java tools/dotium/DotiumSprites.java" from the repository root. */
 class DotiumSprites {
     static final Path OUT = Path.of("src/main/resources/assets/dotopia/textures/item");
     static final int N = 32;

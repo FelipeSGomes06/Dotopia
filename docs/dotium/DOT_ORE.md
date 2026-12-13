@@ -2,13 +2,13 @@
 
 11 de dezembro de 2026 • Minecraft Java 26.4 • Fabric Loader 0.20.1 • Fabric API 0.169.2+26.4 • JDK 25
 
-![O personagem segura o Dotium bruto na mão esquerda e a barra na direita](Dotium.png)
+![O personagem segura o Dotium bruto na mão esquerda e a barra na direita](media/Dotium.png)
 
-[Assistir à troca de itens e aos reflexos na caverna](Dotium.mp4) · [Ver o minério na mão](Dotium-minerio.png)
+[Assistir à troca de itens e aos reflexos na caverna](media/Dotium.mp4) · [Ver o minério na mão](media/Dotium-minerio.png)
 
 ## Jogar no laboratório
 
-Abra `Iniciar Dotopia Lab.bat` na raiz do clone. O arquivo usa o JDK 25 instalado neste PC e o cache local do Gradle. Crie um mundo de teste. O minério está na aba de blocos naturais. O bruto e a barra estão nos ingredientes.
+Abra `tools/lab/Iniciar Dotopia Lab.bat` (o atalho volta para a raiz do repositório). O arquivo usa o JDK 25 instalado neste PC e o cache local do Gradle. Crie um mundo de teste. O minério está na aba de blocos naturais. O bruto e a barra estão nos ingredientes.
 
 | Em inglês | Em português | Comando em um mundo com comandos habilitados |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 - As faces expostas emitem faíscas brancas. Uma picareta válida ativa partículas no primeiro golpe. A coleta tem uma rajada de partículas e três notas de cristal.
 - A picareta de ferro ou superior rende uma unidade de Dotium bruto. Fortuna pode aumentar a quantidade. Toque Suave conserva o bloco. Ferramentas inadequadas não dão item.
 - Uma unidade de Dotium bruto vira uma barra na fornalha ou no alto-forno. Usei o padrão do ferro no Minecraft 26.4 para tempo, experiência e desbloqueio no livro de receitas. Não há receitas de bancada.
-- Desenhei os itens em 32 × 32 com facetas brancas, lilás e ciano inspiradas nas duas referências. As 24 imagens da textura formam um ciclo de 2,4 segundos. Para gerar as texturas novamente, rode `java tools/DotiumSprites.java` na raiz do clone com JDK 25.
+- Desenhei os itens em 32 × 32 com facetas brancas, lilás e ciano inspiradas nas duas referências. As 24 imagens da textura formam um ciclo de 2,4 segundos. Para gerar as texturas novamente, rode `java tools/dotium/DotiumSprites.java` na raiz do repositório com JDK 25.
 - Em primeira pessoa, o jogo desenha a mão da skin do jogador junto ao Dotium. O braço acompanha o movimento do item e respeita a opção de mostrar a manga em cada lado. O encaixe considera os modelos de braço largo e fino. O braço extra só aparece para o jogador local visível, fora do modo espectador. Em terceira pessoa o personagem já tem braços, então essa camada fica desativada.
 - Equipar uma das três formas inicia uma elevação com rotação de 13 ticks. O brilho continua com o item na mão principal ou secundária. As faíscas menores usam as partículas do minério, e as estrelas acompanham a geometria da mão. A opção de partículas mínimas oculta esses enfeites.
 - Aumentei em 20% as partículas contínuas por mão. As estrelas passaram de 10 para 12 no modo normal e de 5 para 6 no reduzido. A chance de soltar uma faísca por tick em primeira pessoa passou de 1/12 para 1/10. Mantive a rajada inicial de três faíscas, o tamanho, a intensidade e o efeito do bloco colocado.
@@ -34,7 +34,7 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 
 ## Profundidade do Dotium na mão
 
-[Antes, com a nuvem atravessando o cristal](Dotium-antes.png) · [Nuvens após a correção](Dotium-nuvens.png) · [Água atrás dos itens](Dotium-agua.png)
+[Antes, com a nuvem atravessando o cristal](media/Dotium-antes.png) · [Nuvens após a correção](media/Dotium-nuvens.png) · [Água atrás dos itens](media/Dotium-agua.png)
 
 Reproduzi o defeito em terceira pessoa com a câmera frontal. A camada `RenderTypes.eyes` sozinha deixava a composição de superfícies transparentes atingir os pixels do item. A camada `itemCutout` sozinha corrigiu a oclusão, mas escureceu as facetas. A versão final prepara as duas passagens ao carregar os modelos. A primeira grava a profundidade da silhueta e a segunda mantém o brilho. A pedra permanece separada e o bloco colocado no mundo continua com o modelo anterior.
 
@@ -42,7 +42,7 @@ O teste visual adiciona uma parede de água atrás de vidro e uma plataforma ele
 
 ## Som do Dotium Ore
 
-[Ouvir a prévia de duas minerações](Dot-Ore.wav) · [Comparar a versão anterior com a nova](Dot-Ore-comparacao.wav)
+[Ouvir a prévia de duas minerações](media/Dot-Ore.wav) · [Comparar a versão anterior com a nova](media/Dot-Ore-comparacao.wav)
 
 Na comparação, as duas primeiras minerações são da versão anterior. A nova começa perto de 5 s. Ajustei o volume integrado de ambas para cerca de −22 LUFS nessa demonstração. A prévia usa os mesmos volumes relativos do cliente, sem captar outros sons do computador.
 
@@ -50,7 +50,7 @@ O som de mineração usa nove gravações sintetizadas para o Dotium Ore. Há qu
 
 Os arquivos OGG Vorbis são mono a 48 kHz para o jogo posicionar cada som na origem. O `sounds.json` compensa os multiplicadores de altura do Minecraft 26.4 para golpe e quebra. A coleta usa o evento de mineração bem-sucedida do servidor integrado. Os três eventos têm legendas em português e inglês. A prévia WAV combina os OGG decodificados em duas sequências, nas proporções de volume verificadas no cliente. O volume geral da prévia foi normalizado.
 
-Para alterar os timbres, ajuste `tools/dot-ore-sounds.py` e execute `python tools/dot-ore-sounds.py` na raiz. O script gera novamente os nove efeitos e a prévia, usando NumPy, SciPy e imageio-ffmpeg. Nenhuma dessas dependências é necessária para jogar. O código e os sons gerados são originais, sem amostras de terceiros.
+Para alterar os timbres, ajuste `tools/dotium/dot-ore-sounds.py` e execute `python tools/dotium/dot-ore-sounds.py` na raiz. O script gera novamente os nove efeitos e a prévia, usando NumPy, SciPy e imageio-ffmpeg. Nenhuma dessas dependências é necessária para jogar. O código e os sons gerados são originais, sem amostras de terceiros.
 
 ## Verificação
 

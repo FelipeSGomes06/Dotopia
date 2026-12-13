@@ -2,9 +2,9 @@
 
 Minecraft Java 26.4 · Fabric · Dotopia-Lab
 
-![Feixe de Dotium a 68 blocos](Lampiao.png)
+![Feixe de Dotium a 68 blocos](media/Lampiao.png)
 
-[Ver o balanço, o interruptor e a obstrução do feixe](Lampiao.mp4)
+[Ver o balanço, o interruptor e a obstrução do feixe](media/Lampiao.mp4)
 
 Use `/give @s dotopia:dotium_lantern` ou procure o lampião na aba de ferramentas e utilidades. O lampião novo vem aceso. Segure em qualquer mão e use o botão direito para alternar o estado, que fica salvo no próprio item. A mão principal tem prioridade se os dois lampiões estiverem acesos.
 
@@ -22,7 +22,7 @@ O corpo gira em torno da alça, com balanço suave em repouso e maior durante a 
 
 O cliente traça um raio central para o feixe e usa a profundidade do terreno para a iluminação em primeira pessoa. Em terceira pessoa, uma grade de 9 × 9 raios aproxima a sombra a partir do jogador. A luz não altera os níveis de iluminação do mundo nem o surgimento de criaturas. O efeito foi feito para o renderizador padrão do Lab. Mods que substituem os shaders de terreno podem exigir adaptação.
 
-O gerador `python tools/dotium-lantern.py` recria o modelo de cubos e os mapeamentos de textura. O atlas de blocos usa referências ao cristal animado e à faísca existentes.
+O gerador `python tools/dotium/dotium-lantern.py` recria o modelo de cubos e os mapeamentos de textura. O atlas de blocos usa referências ao cristal animado e à faísca existentes.
 
 ## Verificação no cliente isolado
 

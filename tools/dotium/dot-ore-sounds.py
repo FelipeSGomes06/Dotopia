@@ -7,7 +7,7 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src/main/resources/assets/dotopia/sounds/block/dot_ore'
 SR = 48000
 RNG = np.random.default_rng(1211)
@@ -122,7 +122,7 @@ def main():
         mix(preview, breaks[2 - cycle], start + .75)
         mix(preview, chimes[cycle], start + .75, .8)
     preview = signal.resample_poly(preview, 1, 2)
-    wavfile.write(ROOT / 'docs/Dot-Ore.wav', 24000, (preview * (28000 / abs(preview).max())).astype('<i2'))
+    wavfile.write(ROOT / 'docs/dotium/media/Dot-Ore.wav', 24000, (preview * (28000 / abs(preview).max())).astype('<i2'))
 
 
 if __name__ == '__main__':

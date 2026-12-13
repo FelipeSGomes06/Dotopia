@@ -1,7 +1,7 @@
 # Itens de Dotium
 
-Conteúdo de gameplay do DOTOPIA. Os detalhes de implementação estão em [`../DOT_ORE.md`](../DOT_ORE.md),
-[`../LAMPIAO.md`](../LAMPIAO.md) e [`../TESTES_ITENS.md`](../TESTES_ITENS.md).
+Conteúdo de gameplay do DOTOPIA. Os detalhes de implementação estão em [`../dotium/DOT_ORE.md`](../dotium/DOT_ORE.md),
+[`../dotium/LAMPIAO.md`](../dotium/LAMPIAO.md) e [`../dotium/TESTES_ITENS.md`](../dotium/TESTES_ITENS.md).
 
 ## Minério de Dotium (`dotopia:dot_ore`)
 - **Geração:** em chunks **novos** do Overworld. São 4 tentativas por chunk, com veios de tamanho 5 entre Y 8 e 48,
