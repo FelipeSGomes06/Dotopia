@@ -1,6 +1,6 @@
 # Integration 05 — Relatório final: QA, consolidação, documentação e fechamento da V1
 
-Data: 2026-12-12 · Branch: `feature/avatar-runtime-integration` · Executor: Claude Code · Revisão: 1
+Data: 2026-12-12 · Branch: `feature/avatar-runtime-integration` · Executor: Claude Code · Revisão: 2 (reorganização final do repositório, §19)
 
 Legenda das evidências:
 - **[E]** executado nesta etapa;
@@ -187,15 +187,18 @@ Ver `docs/guides/KNOWN_LIMITATIONS.md`. Principais:
     está em `AGENTS.md` §1, importado por `CLAUDE.md`.
 
 ## 14. SHA final do Git
-- **JAR gerado de:** `77f7ddc391c5d6494d62d39d522104bf93936244`.
-- **Topo da branch:** o commit deste relatório, filho de `77f7ddc`, só com documentação. O SHA vai na mensagem de
-  entrega.
+- **Revisão 2 (vigente):** JAR gerado de `ff8222d` (estrutura definitiva, §19). O topo da branch é o commit desta
+  revisão do relatório, filho de `ff8222d`, só com documentação. O SHA vai na mensagem de entrega.
+- **Revisão 1 (substituída):** JAR gerado de `77f7ddc391c5d6494d62d39d522104bf93936244`.
 
 ## 15. Caminho absoluto do JAR
-`C:\dev\Dotopia-RC\dotopia-0.1.0-rc-final.jar` (5.672.516 bytes)
+- **Vigente:** `C:\dev\Dotopia-RC\dotopia-0.1.0-rc-final-r2.jar` (5.676.069 bytes).
+- **Revisão 1, preservado:** `C:\dev\Dotopia-RC\dotopia-0.1.0-rc-final.jar` (5.672.516 bytes).
 
 ## 16. SHA-256 do JAR
-`8881db94c2b95802b4b6dfd4e578451573286a13a2a851cc7097d1628de2fc51`
+- **Vigente (r2):** `45becc91e1422efc8b32331ed17b8bd685c27786e11e0a32b514f7da833b42c7`.
+  - Dois builds limpos, de `fe409ca` e de `ff8222d`, geraram o mesmo hash (build reprodutível).
+- **Revisão 1:** `8881db94c2b95802b4b6dfd4e578451573286a13a2a851cc7097d1628de2fc51`.
 
 ## 17. Pendências obrigatórias antes da publicação
 1. Decisão de versão: manter `0.1.0` ou adotar `1.0.0` (proposta: `1.0.0` para a V1 pública; exige trocar
@@ -206,8 +209,8 @@ Ver `docs/guides/KNOWN_LIMITATIONS.md`. Principais:
 5. Teste manual curto de combate real da espada (carga e Pulso em mobs) e de Fortuna, se quiserem evidência além
    do gameplay.
 6. Confirmar a procedência das mídias do Dotium:
-   - verificado: texturas sem correspondência com assets vanilla e sons sintetizados por `tools/dot-ore-sounds.py`;
-   - os vídeos e imagens em `docs/` são capturas do jogo.
+   - verificado: texturas sem correspondência com assets vanilla e sons sintetizados por `tools/dotium/dot-ore-sounds.py`;
+   - os vídeos e imagens em `docs/dotium/media/` são capturas do jogo.
 7. Opcional: limpar no PC do Breno os backups locais pré-sanitização e o `refs/original`. Nada disso foi publicado.
 
 ## 18. Backlog sugerido (versões futuras)
@@ -226,3 +229,74 @@ Ver `docs/guides/KNOWN_LIMITATIONS.md`. Principais:
 - LAN e Dotium verificados nos fluxos principais;
 - documentação consolidada.
 A publicação depende das decisões de versão e licença e da revisão final da documentação pública (§17).
+
+## 19. Reorganização final do repositório (revisão 2)
+Encerramento estrutural da V1, antes do merge na `main`. Não mudou comportamento, IDs `dotopia:*`, recursos,
+assets do Avatar Engine, versão nem licença. Registro completo em `docs/REPOSITORY_MIGRATION.md` (§1, §2, §3.7, §4
+e §5).
+
+**Commits** (`f9a15d1..`, fast-forward):
+- `89cd75c`: pacotes Java;
+- `fe409ca`: docs, mídias e ferramentas do Dotium;
+- `ff8222d`: documentação da estrutura.
+
+Todas as movimentações foram feitas com `git mv`.
+
+**Estrutura nova:**
+- `dev.dotopia`: só o entrypoint `main`;
+- `core`: 13 classes;
+- `network`: `DotSync`;
+- `gameplay.dotium`: 4 classes, incluindo o novo `DotiumContent`, que recebeu o corpo do antigo `Dotopia`;
+- `gameplay.dotium.client`: 8 classes, incluindo o novo entrypoint `DotiumClient`;
+- `avatar` e `mixin`: sem mudança;
+- testes no pacote da classe testada;
+- `docs/dotium/` (+ `media/`), `tools/dotium/` e `tools/lab/`.
+
+**Decisões:**
+- Core e API num pacote só, porque compartilham estado package-private.
+- Customização e `RemoteDots` dentro de `avatar/`, por causa do acoplamento package-private com `AvatarClient`.
+- Render do Dotium dentro do tema, em vez de um `rendering/` genérico.
+- Membros que passaram a `public`, só os que o cliente lê:
+  - IDs de `DotiumContent`;
+  - classes `DotiumSword` e `DotiumLantern`;
+  - `charge`, `lit`, `ID` e os tipos de partícula;
+  - `register()` de `DotSync` e `DotiumContent`.
+- O teste de isolamento do Core passou a varrer `core/` e também barra imports de `gameplay`.
+
+**Validação [E]:**
+- **Build:** `gradlew clean build` três vezes, depois de cada commit. 15 suítes, **108 testes, 0 falhas**.
+- **JAR:**
+  - 421 entradas, CRC OK;
+  - entrypoints `main` (`dev.dotopia.Dotopia`) e `client` (`DotiumClient`, `DotopiaClient`, `AvatarClient`, nessa
+    ordem) presentes;
+  - os 4 mixins resolvem no pacote `dev.dotopia.mixin`;
+  - 95/95 recursos e 96 assets do avatar presentes;
+  - 0 classes de teste;
+  - só `Dotopia` no pacote raiz.
+- **Cliente Dotium (`tools/dot-ore-test`, Vulkan, avatar ligado):**
+  - 40 blocos naturais;
+  - drops: ferro, diamante e netherite → 1, demais → 0;
+  - toque de seda, fundição e alto-forno OK;
+  - 15 capturas, com itens 3D na mão, partículas e avatar;
+  - 0 erros do dotopia.
+- **LAN (`tools/two-dots-test`, host e convidado em worktree temporário, já removido):** cada cliente vê o Dot do
+  outro com a aparência certa.
+- **Sessão real (`run/saves/dotopia-teste`, Vulkan):**
+  - avatar carregado;
+  - `tools/dot-test.ps1 smoke`: todos os testes passaram;
+  - comandos pela API: lampião, espada, totem e noite;
+  - fala do Dot no chat;
+  - editor de aparência aberto pela tecla B, com prévia e os 11 corpos, e fechado sem salvar;
+  - 0 erros do dotopia; fechamento gracioso;
+  - config do avatar restaurada e backend gráfico em `default`.
+  - Evidências: `docs/integration/evidence/reorg-itens-avatar.jpg` e `reorg-editor.jpg`.
+- **Auditoria:** sem e-mails, nomes de usuário, caminhos pessoais ou tokens no diff; commits com identidade
+  noreply; mídias novas sem EXIF.
+
+**Não repetido [N]:**
+- campanha completa de QA;
+- OpenGL, porque o código de render não mudou, só pacotes e o ponto de inicialização;
+- combate real e Fortuna.
+
+**Prontidão para merge:** a branch está pronta para o merge na `main` do ponto de vista estrutural e técnico. O
+merge, a tag e a release continuam com os desenvolvedores, junto das decisões do §17.
