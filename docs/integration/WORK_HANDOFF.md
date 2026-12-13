@@ -1,5 +1,7 @@
 # DOTOPIA — Work Handoff (Avatar Runtime, Integrations 01–03)
 
+> **Documento histórico (Integrations 01–03).** O estado atual está em [`../ARCHITECTURE.md`](../ARCHITECTURE.md) e em [`integration-05-report.md`](integration-05-report.md).
+
 Documento de passagem para continuar a implementação fora do Claude Code. É objetivo: aponta para os documentos
 existentes em vez de repeti-los. Data: 2026-12-12.
 

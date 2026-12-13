@@ -1,4 +1,25 @@
-# Integration 05 — progresso (recuperação após o limite do Work)
+# Integration 05 — progresso
+
+## Estado atual (2026-12-12, fechamento da V1)
+- **Concluída.** Relatório final: [`integration-05-report.md`](integration-05-report.md). Checklist:
+  [`integration-05-publication-checklist.md`](integration-05-publication-checklist.md).
+- **Base:** remoto `c623fee` (11 commits depois do RC05, com Dotium, Lab e LAN), atualizado por fast-forward.
+- **Commits desta etapa:**
+  - `17cc01f`: cache limitado dos Dots remotos;
+  - `77f7ddc`: documentação consolidada;
+  - o commit do relatório.
+- **Build:** 108/108. JAR RC final `dotopia-0.1.0-rc-final.jar`, SHA-256
+  `8881db94c2b95802b4b6dfd4e578451573286a13a2a851cc7097d1628de2fc51`, gerado de `77f7ddc`.
+- **Testes de cliente executados:** `dot-ore-test` (Vulkan), `two-dots-test` (LAN) e sessão OpenGL (smoke do Core,
+  lampião, espada, Nether).
+- **Pendente (decisões dos desenvolvedores):** versão (`0.1.0` ou `1.0.0`), licença, revisão da documentação
+  pública, merge e release.
+- **Itens históricos abaixo:** "pico de 4,48 s" continua sem causa confirmada. A sanitização dos commits da
+  Integration 04 já foi feita (RC05). A revisão do `fabric.mod.json` está registrada no relatório.
+
+---
+
+## Histórico: recuperação após o limite do Work
 
 Data: 2026-12-12. Recuperado pelo Claude Code a partir do workspace do Work, sem reiniciar a integração.
 
