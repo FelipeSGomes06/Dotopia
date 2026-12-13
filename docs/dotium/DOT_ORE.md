@@ -1,4 +1,6 @@
-# Dotium Ore · Dotopia Lab
+# Dotium Ore · Referência técnica
+
+> Registro original do Dotopia-Lab, integrado à V1 e reorganizado na `main`. As seções de validação e patches abaixo registram o histórico; não reaplique patches antigos. Para jogar, veja [o guia de Dotium](../guides/DOTIUM.md).
 
 11 de dezembro de 2026 • Minecraft Java 26.4 • Fabric Loader 0.20.1 • Fabric API 0.169.2+26.4 • JDK 25
 
@@ -8,7 +10,7 @@
 
 ## Jogar no laboratório
 
-Abra `tools/lab/Iniciar Dotopia Lab.bat` (o atalho volta para a raiz do repositório). O arquivo usa o JDK 25 instalado neste PC e o cache local do Gradle. Crie um mundo de teste. O minério está na aba de blocos naturais. O bruto e a barra estão nos ingredientes.
+Abra `tools/lab/Iniciar Dotopia Lab.bat` (o atalho volta para a raiz do repositório). O atalho pressupõe JDK 25 e dependências no cache local do Gradle; alternativamente, execute o wrapper conforme [CONTRIBUTING.md](../CONTRIBUTING.md). Crie um mundo de teste. O minério está na aba de blocos naturais. O bruto e a barra estão nos ingredientes.
 
 | Em inglês | Em português | Comando em um mundo com comandos habilitados |
 | --- | --- | --- |
@@ -16,7 +18,7 @@ Abra `tools/lab/Iniciar Dotopia Lab.bat` (o atalho volta para a raiz do reposit�
 | Raw Dotium | Dotium bruto | `/give @s dotopia:raw_dotium` |
 | Dotium Ingot | Barra de Dotium | `/give @s dotopia:dotium_ingot` |
 
-O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na branch `codex/dot-ore`. Não há remoto Git. Os mundos e as configurações ficam em `run` dentro do clone. A configuração inicial do laboratório usa a porta 18766 e desativa voz, síntese e comandos da API do Dot. O token é gerado pelo mod localmente. Essas opções não alteram o JAR. O laboratório compartilha o JDK e os caches de dependências do PC.
+Historicamente, o clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na branch `codex/dot-ore`. Naquele laboratório ainda não havia remoto Git; hoje o código integra a `main`. Os mundos e as configurações ficam em `run` dentro do clone. A configuração inicial daquele laboratório usava a porta 18766 e desativa voz, síntese e comandos da API do Dot. O token é gerado pelo mod localmente. Essas opções não alteram o JAR. O laboratório compartilha o JDK e os caches de dependências do PC.
 
 ## Decisões de jogo
 
@@ -30,7 +32,7 @@ O clone local partiu do commit `f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1` na bra
 - Aumentei em 20% as partículas contínuas por mão. As estrelas passaram de 10 para 12 no modo normal e de 5 para 6 no reduzido. A chance de soltar uma faísca por tick em primeira pessoa passou de 1/12 para 1/10. Mantive a rajada inicial de três faíscas, o tamanho, a intensidade e o efeito do bloco colocado.
 - O brilho na mão é visual. Ele mantém o cristal visível no escuro sem mudar a iluminação do mundo. Só o bloco colocado emite luz de nível 9.
 - Em novas regiões do Overworld, há quatro tentativas por chunk, com tamanho de veio configurado em 5 e origem entre Y 8 e 48. A geração substitui rochas da tag `stone_ore_replaceables`. A distribuição inicial pode ser ajustada nos arquivos de `worldgen`.
-- O escopo continua sendo o cliente e o servidor integrado para um jogador. O novo registro de bloco pode exigir o mesmo mod nos visitantes da LAN. Não foi testado em rede. Use um mundo separado para evitar perda de blocos ao remover o mod.
+- A V1 suporta single-player e LAN no servidor integrado. Todos os participantes precisam do mod; os testes de rede posteriores estão no [relatório Integration 05](../integration/integration-05-report.md). Use um mundo separado para evitar perda de blocos ao remover o mod.
 
 ## Profundidade do Dotium na mão
 
@@ -52,7 +54,7 @@ Os arquivos OGG Vorbis são mono a 48 kHz para o jogo posicionar cada som na ori
 
 Para alterar os timbres, ajuste `tools/dotium/dot-ore-sounds.py` e execute `python tools/dotium/dot-ore-sounds.py` na raiz. O script gera novamente os nove efeitos e a prévia, usando NumPy, SciPy e imageio-ffmpeg. Nenhuma dessas dependências é necessária para jogar. O código e os sons gerados são originais, sem amostras de terceiros.
 
-## Verificação
+## Verificação original do Lab (histórico)
 
 Para reutilizar as cenas com outros itens, siga o [guia de testes visuais](TESTES_ITENS.md).
 
@@ -68,14 +70,14 @@ $env:JAVA_HOME = "$HOME\.jdks\jdk-25.0.5.1+2"
 
 A opção Gradle `-PdotiumPreview=true` grava também 125 quadros do jogo na pasta de capturas, sem redimensionar a janela. O teste de integração usa `build/client-tests/game` e a porta 18765. O JAR de jogo fica em `build/libs` e exclui o teste.
 
-## Integração pelo Claude
+## Integração pelo Claude (histórico — não executar na V1 consolidada)
 
-O pacote contém o JAR, as prévias e dois patches alternativos. Escolha apenas um de acordo com a versão instalada.
+O pacote original continha o JAR, as prévias e dois patches alternativos. Os dois patches abaixo já foram integrados; ficam apenas como referência histórica.
 
 - `dotium.patch` inclui tudo desde a base original `f0c7447`.
 - `dotium-particulas.patch` aplica somente o aumento das partículas à versão com profundidade corrigida em `cb69231`.
 
-Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. Somente o Claude deve aplicar a mudança no projeto original. Para a base original, ele pode executar
+Os patches incluem os arquivos do mod, os geradores e o teste. O launcher e as configurações locais ficam no laboratório. O procedimento original para a base anterior era
 
 ```powershell
 $patch = "$HOME\.codex\entregas-para-claude\Dotopia-Dotium-Particulas-2026-12-11\dotium.patch"
@@ -83,4 +85,4 @@ git apply --check "$patch"
 if ($LASTEXITCODE -eq 0) { git apply "$patch" }
 ```
 
-Se houver conflito com mudanças recentes, preserve os registros existentes e mescle as entradas de idioma e de inicialização. Execute os testes acima após a integração. O JAR mantém o identificador `dotopia`. Carregue apenas uma versão por instância.
+Não execute esses comandos sobre a V1 atual. Para adaptar experimentos locais, veja [REPOSITORY_MIGRATION.md](../REPOSITORY_MIGRATION.md). O JAR mantém o identificador `dotopia`. Carregue apenas uma versão por instância.
