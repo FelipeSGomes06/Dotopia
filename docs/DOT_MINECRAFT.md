@@ -118,10 +118,19 @@ Os eventos que você recebe:
 | `world.opened` | o jogador entrou num mundo (uma vez por entrada) | `level_name`, `dimension`, `position`, `cursor`, `paused` |
 | `player.message` | o jogador falou com você | `source` (`text` = digitou `/dotopia ...`; `voice` = falou segurando V), `text`, `player`, `host`, `surroundings` |
 | `action.result` | uma ação sua terminou | `request_id`, `type`, `ok`, `result` ou `error` + `message` |
+| `dot.hunger` | aviso de fome, alimentação, morte, início ou fim do ritual | `hunger` |
 | `world.closed` | o jogador saiu do mundo ou fechou o jogo | `reason`, `level_name` |
 
 Todo evento traz `id`, `session_id` e `time_ms`. Entrar de novo no **mesmo** mundo gera um
 `session_id` novo. Use sempre o `session_id` do evento a que você está respondendo.
+
+Leia `data.hunger` em cada `player.message`, `world.opened` e `action.result`. O mesmo objeto aparece em `session.hunger` e na resposta de aceite de uma ação.
+
+```json
+{"seconds_since_meal":2100,"seconds_remaining":300,"status":"hungry"}
+```
+
+Nesse exemplo, seu Dot está há 35 minutos sem comer e tem mais 5 minutos. Avise o jogador que ele pode usar Minério de Dotium ou Dotium bruto no ar. Quando o estado for `dead` ou `reviving`, aguarde o evento `dot.hunger` com `status: "alive"` antes de retomar as ações do companion. A API retorna `409 dot_unavailable` durante esse intervalo. A fome acompanha o Dot de quem hospeda, inclusive quando a mensagem vem de um convidado.
 
 Texto e voz chegam iguais: para você, os dois são `player.message`. O campo `source` só diz por onde veio.
 

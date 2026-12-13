@@ -55,7 +55,7 @@ faz parte da Definition of Done.
 
 ## 3. Limites de produto e comunicação
 
-A V1 não contém um LLM próprio. Planejamento, interpretação de vídeos/imagens/links e decisões autônomas pertencem ao agente externo. Documente exemplos de gameplay como experiências demonstradas, não garantias universais. Preserve o escopo atual, a identidade genérica de cada Dot, os IDs do jogo, a separação entre cursor lógico e avatar, e a distinção entre funcionalidades entregues e backlog. O totem ainda não revive companions.
+A V1 não contém um LLM próprio. Planejamento, interpretação de vídeos/imagens/links e decisões autônomas pertencem ao agente externo. Documente exemplos de gameplay como experiências demonstradas, não garantias universais. Preserve o escopo atual, a identidade genérica de cada Dot, os IDs do jogo, a separação entre cursor lógico e avatar, e a distinção entre funcionalidades entregues e backlog. O Totem de Dotium reanima o Dot do jogador. Preserve a decisão do servidor sobre fome e consumo.
 
 ## 4. Guia de itens, animações e efeitos do Dotium
 
@@ -81,6 +81,7 @@ Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.propertie
 5. Para brilho, reutilize `DotiumInHand.emissive`. A passagem opaca recortada escreve profundidade antes da camada luminosa. Isso impede que água e nuvens apareçam sobre a silhueta. Preserve o brilho de encantamento na base.
 6. Para modelos de cubos com peças móveis, veja `client/LanternModel.java` e `docs/dotium/LAMPIAO.md`. O lampião gira pela alça e separa estrutura e cristal. Em terceira pessoa, `LanternArmMixin` ergue o braço e `LanternGripMixin` mantém o lampião pendurado. Preserve a mesma transformação para o cristal e o emissor do feixe. A iluminação do terreno usa `client/LanternLight.java` e os mixins de terreno, independentemente do brilho do item.
 7. Para o Totem de Dotium, `client/DotiumInHand` envia as quatro camadas a `client/TotemModel.java`. Os índices 0 a 3 correspondem ao corpo, à asa esquerda, à asa direita e ao cristal. A animação reutiliza o cristal nas órbitas e a estrela compartilhada nos rastros. Consulte a cena de fabricação em `docs/dotium/TESTES_ITENS.md`.
+8. `DotHunger` controla fome e ritual. `network/DotSync` persiste e sincroniza `DotVitals`. `client/RevivalCircle` desenha o círculo e o feixe, e `avatar/RevivalPose` posiciona o Dot local e os remotos. Ambos usam `DotSync.ritualTime`. A prévia do ritual com `-PdotiumPreview=true` tem três quadros por tick (60 fps). Use `-PrevivalTest=true` na cena do Dotium com o avatar ligado.
 
 #### Coleta, equipamento e combate
 

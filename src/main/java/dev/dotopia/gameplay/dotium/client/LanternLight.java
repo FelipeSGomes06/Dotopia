@@ -35,6 +35,11 @@ public final class LanternLight {
 	public static final int UNIFORM_VECTORS = MAX_LIGHTS * 24;
 	private static volatile Map<Integer, Beam> current = Map.of();
 	private static RenderType shaft;
+
+	/** Shared depth-tested additive pass for shafts and the totem circle. */
+	static RenderType additive() {
+		return shaft;
+	}
 	private record Sample(int tick, Vec3 origin, Vec3 axis, float[] depths) {}
 	private static final Map<Player, Sample> shadows = new WeakHashMap<>();
 

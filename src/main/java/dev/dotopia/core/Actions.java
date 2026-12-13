@@ -53,8 +53,14 @@ public final class Actions {
 						? new Outcome(202, prev.body().deepCopy())
 						: new Outcome(409, error("request_id_conflict", "request_id ja usado com outro conteudo nesta sessao"));
 			}
+			if (current.blocked(dot)) {
+				JsonObject b = error("dot_unavailable", "o Dot morreu de fome ou esta em reanimacao");
+				b.add("hunger", current.hunger());
+				return new Outcome(409, b);
+			}
 			if (!queue.offer(new Pending(current, dot, requestId, action)))
 				return new Outcome(429, error("queue_full", "fila de acoes cheia, tente de novo"));
+			if (current.companion == null) current.companion = dot.id();
 			boolean paused = current.snapshot.paused();
 			JsonObject body = new JsonObject();
 			body.addProperty("accepted", true);
@@ -62,6 +68,7 @@ public final class Actions {
 			body.addProperty("request_id", requestId);
 			body.addProperty("type", action.type());
 			body.addProperty("paused", paused);
+			body.add("hunger", current.hunger());
 			if (paused) body.addProperty("note", "jogo pausado: a acao roda no proximo tick do servidor integrado");
 			current.accepted.put(key, new Session.Accepted(fingerprint, body));
 			CompanionActivity.publish(CompanionActivity.Kind.ACTION_ACCEPTED, current.id, dot.id(), action.type(), true,

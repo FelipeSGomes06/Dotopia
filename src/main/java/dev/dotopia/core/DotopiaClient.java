@@ -3,6 +3,7 @@ package dev.dotopia.core;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import dev.dotopia.network.DotSync;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -126,6 +127,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		String dim = player.level().dimension().identifier().toString();
 		s.moveCursor(dim, bp.getX(), bp.getY(), bp.getZ());
 		s.snapshot = new Session.Snapshot(dim, player.getX(), player.getY(), player.getZ(), false);
+		s.vitals = DotSync.vitals(player);
 		session = s;
 		JsonObject d = s.toJson();
 		d.remove("session_id");
@@ -184,6 +186,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		String name = player.getName().getString();
 		d.addProperty("player", name);
 		d.addProperty("host", player.getUUID().equals(s.playerUuid));
+		d.add("hunger", s.hunger());
 		try {
 			d.add("surroundings", Surroundings.of(player));
 		} catch (RuntimeException e) {
@@ -213,6 +216,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		d.addProperty("dot", a.dot().id());
 		d.addProperty("type", a.action().type());
 		d.addProperty("ok", error == null);
+		d.add("hunger", a.session().hunger());
 		if (error == null) d.add("result", result);
 		else {
 			d.addProperty("error", error);

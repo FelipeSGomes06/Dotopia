@@ -1,6 +1,6 @@
 # Derivado do código do commit f0c7447 (ApiServer.java, Actions.java, Action.java, EventLog.java, Session.java,
 # DotopiaClient.java, WorldOps.java) durante a análise de handoff de 2026-12-10. Não é publicado pelo projeto.
-# Valores de exemplo são fictícios.
+# Atualizado com fome e reanimação. Valores de exemplo são fictícios.
 openapi: 3.1.0
 info:
   title: Dotopia local API
@@ -55,6 +55,13 @@ components:
         x: { type: integer }
         y: { type: integer }
         z: { type: integer }
+    Hunger:
+      type: object
+      required: [seconds_since_meal, seconds_remaining, status]
+      properties:
+        seconds_since_meal: { type: integer, minimum: 0, maximum: 2400 }
+        seconds_remaining: { type: integer, minimum: 0, maximum: 2400 }
+        status: { type: string, enum: [alive, hungry, dead, reviving] }
     Session:
       type: object
       properties:
@@ -64,15 +71,20 @@ components:
         position: { $ref: "#/components/schemas/Position" }
         cursor: { $ref: "#/components/schemas/Cursor" }
         paused: { type: boolean }
+        hunger: { $ref: "#/components/schemas/Hunger" }
     Event:
       type: object
       required: [id, session_id, type, time_ms, data]
       properties:
         id: { type: integer, format: int64, description: Monotônico por instância do jogo }
         session_id: { type: string }
-        type: { type: string, enum: [world.opened, world.closed, player.message, action.result] }
+        type: { type: string, enum: [world.opened, world.closed, player.message, action.result, dot.hunger] }
         time_ms: { type: integer, format: int64 }
-        data: { type: object, description: "Ver schemas/event.schema.json" }
+        data:
+          type: object
+          description: Ver schemas/event.schema.json
+          properties:
+            hunger: { $ref: "#/components/schemas/Hunger" }
     ActionRequest:
       type: object
       required: [session_id, request_id, type]
@@ -89,6 +101,7 @@ components:
         request_id: { type: string }
         type: { type: string }
         paused: { type: boolean }
+        hunger: { $ref: "#/components/schemas/Hunger" }
         note: { type: string }
 paths:
   /v1/session:
@@ -156,6 +169,16 @@ paths:
         "202": { description: Aceita (ou repetição idêntica), content: { application/json: { schema: { $ref: "#/components/schemas/Accepted" } } } }
         "400": { description: bad_request }
         "401": { description: unauthorized }
-        "409": { description: "stale_session (com current_session_id) ou request_id_conflict" }
+        "409":
+          description: stale_session, request_id_conflict ou dot_unavailable (com hunger)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Error" }
+                  - type: object
+                    properties:
+                      hunger: { $ref: "#/components/schemas/Hunger" }
+                      current_session_id: { type: [string, "null"] }
         "413": { description: body_too_large (> 16384 bytes) }
         "429": { description: queue_full }

@@ -22,7 +22,7 @@ A inteligência é externa: o mod não implementa um LLM, navegador, leitor de v
                                                                                  │ lê (somente leitura)
  Avatar Engine (Blender, fora do jogo) ──export──▶ avatar-engine/exports/release-v1-rc/ (assets canônicos)
 
- servidor do mundo (integrado/LAN) ◀──DotSync (aparência + escala)──▶ clientes ──▶ RemoteDots
+ servidor do mundo (integrado/LAN) ◀──DotSync (aparência + escala + vida)──▶ clientes ──▶ RemoteDots
 ```
 
 ## 2. Módulos e fronteiras
@@ -31,14 +31,14 @@ A inteligência é externa: o mod não implementa um LLM, navegador, leitor de v
 |---|---|---|---|
 | **Companion Core** | `dev.dotopia.core`: `DotopiaClient` (entrypoint), `Session`, `EventLog`, `Action(s)`, `WorldOps`, `Surroundings`, `Config` | Sessões, eventos, fila e idempotência de ações, percepção, chat `/dotopia`, configuração | Nada visual além de chat e overlay; não conhece o avatar nem o gameplay |
 | **Comunicação e API** | `dev.dotopia.core`: `ApiServer`, `Bridge`, `VoiceInput`, `Speech` | API REST local com token, ponte com o serviço Red, voz (whisper.cpp), TTS (Windows) | Ficam no pacote do Core porque compartilham o estado package-private de `DotopiaClient` |
-| **Fronteira Core → avatar** | `dev.dotopia.core.CompanionActivity` | Fila limitada e somente leitura de sinais (sessão, mensagem, fala, ação), sem texto de conversa | Não recebe nada de volta |
+| **Fronteira Core → avatar** | `dev.dotopia.core.CompanionActivity` | Fila limitada de sinais (sessão, mensagem, fala, ação). Na inicialização, `attach(id)` informa a identidade configurada | Não expõe o texto das conversas |
 | **Avatar Engine** | `avatar-engine/` | Geometria procedural, materiais, rig, morphs, catálogo, contratos, export GLB, release V1 | Código de Minecraft; não depende do runtime |
 | **Assets do avatar** | `avatar-engine/exports/release-v1-rc/` | Fonte única dos assets de runtime (GLB, catálogo, contratos, texturas), byte-exata, com `RELEASE_MANIFEST.json` | Nunca editar à mão; nova release = novo diretório |
 | **Avatar Runtime** | `dev.dotopia.avatar` (`asset/`, `model/`, `animation/`, `activity/`, `render/`, `AvatarClient`, `AvatarFollower`, `AvatarLifecycle`) | Ler a release do JAR, compor corpo, rosto e acessório, animar, olhar, seguir o jogador, desenhar | Alterar contratos do Core; lógica de servidor |
 | **Customization** | `dev.dotopia.avatar`: `AppearanceScreen`, `AppearanceEditor`, `EditorLayout`, `AvatarPreview`, `PreviewMotion`, `AvatarSettings` | Editor (tecla **B**), preview 3D interativo, persistência em `config/dotopia-avatar.json`. Fica no pacote do avatar porque chama e é chamado por `AvatarClient` via membros package-private | Criar opções fora do catálogo V1 |
-| **Multiplayer Synchronization** | `dev.dotopia.network.DotSync` (código comum), `dev.dotopia.avatar.RemoteDots` (cliente) | Compartilhar aparência e escala de cada companion pelo servidor do mundo; desenhar os Dots dos outros jogadores em repouso | Sincronizar fala, expressões ou ações remotas |
-| **Gameplay e Dotium** | `dev.dotopia.Dotopia` (entrypoint `main`, só orquestra); `dev.dotopia.gameplay.dotium`: `DotiumContent`, `DotOreBlock`, `DotiumSword`, `DotiumLantern`; `src/main/resources/data/dotopia/` | Registro de bloco, itens, sons, partículas, receitas, geração de minério, mecânica de carga e pulso da espada, estado do lampião | Renderização |
-| **Renderização, shaders e efeitos** | Avatar: `avatar/render/`, `assets/dotopia/shaders/core/avatar.*`. Dotium: `dev.dotopia.gameplay.dotium.client` (`DotiumClient` entrypoint, `DotiumInHand`, `DotiumGrip`, `DotiumParticles`, `SwordModel`, `LanternModel`, `TotemModel`, `LanternLight`), `dev.dotopia.mixin` (`LanternArmMixin`, `LanternGripMixin`, `Terrain*`, `SwordPickupMixin`), `assets/dotopia/shaders/include/lantern*.glsl` | Modelos animados em mão, partículas, luz do lampião no terreno, matcap do avatar | Mudar estado de jogo |
+| **Multiplayer Synchronization** | `dev.dotopia.network.DotSync` (código comum), `dev.dotopia.avatar.RemoteDots` (cliente) | Compartilhar aparência, escala e `DotVitals` pelo servidor do mundo; desenhar os Dots dos outros jogadores em repouso | Sincronizar fala, expressões ou ações remotas |
+| **Gameplay e Dotium** | `dev.dotopia.Dotopia` (entrypoint `main`, só orquestra); `dev.dotopia.gameplay.dotium`: `DotiumContent`, `DotOreBlock`, `DotiumSword`, `DotiumLantern`, `DotHunger`; `src/main/resources/data/dotopia/` | Registro de bloco, itens, sons, partículas, receitas, geração de minério, mecânica de carga e pulso da espada, estado do lampião, alimentação e reanimação | Renderização |
+| **Renderização, shaders e efeitos** | Avatar: `avatar/render/`, `assets/dotopia/shaders/core/avatar.*`. Dotium: `dev.dotopia.gameplay.dotium.client` (`DotiumClient` entrypoint, `DotiumInHand`, `DotiumGrip`, `DotiumParticles`, `SwordModel`, `LanternModel`, `TotemModel`, `LanternLight`, `RevivalCircle`), `dev.dotopia.mixin` (`LanternArmMixin`, `LanternGripMixin`, `Terrain*`, `SwordPickupMixin`), `assets/dotopia/shaders/include/lantern*.glsl` | Modelos animados em mão, partículas, luz do lampião no terreno, matcap do avatar | Mudar estado de jogo |
 | **Testes** | `src/test/java/dev/dotopia/` (JUnit no pacote da classe testada, roda no `build`); `tools/dot-test.ps1`; `tools/dot-ore-test/`, `tools/two-dots-test/` (testes de cliente opt-in) | Lógica determinística; smoke da API; cenas de cliente reais | Entrar no JAR |
 | **Ferramentas** | `tools/dotium/` (geradores de texturas, sons e modelos), `tools/lab/` (atalhos do laboratório), `tools/dot-test.ps1`; `avatar-engine/scripts/` | Regenerar assets a partir da fonte | Rodar no jogo |
 | **Documentação** | `README.md`, `docs/`, `docs/guides/`, `docs/integration/`, `docs/companion-core/`, `avatar-engine/docs/` | Ver [§6](#6-mapa-da-documentação) | — |
@@ -53,6 +53,8 @@ A inteligência é externa: o mod não implementa um LLM, navegador, leitor de v
   `DotiumLantern.lit`, IDs de `DotiumContent`, tipos de partícula).
 - Entrypoints: `main` = `dev.dotopia.Dotopia`; `client` = `DotiumClient`, `DotopiaClient` e `AvatarClient`, nessa
   ordem.
+- O servidor integrado executa `DotHunger` antes de `WorldOps` no fim do tick. `DotSync` persiste `DotVitals` no jogador pelo attachment `dotopia:vitals` do Fabric, copiado no respawn e sincronizado com os clientes que acompanham o jogador. Durante o ritual o servidor atualiza o quadro a cada tick. Durante a vida, atualiza o relógio uma vez por segundo.
+- O Core lê esse valor imutável de `network` para a sessão de quem hospeda. A API continua sem acesso ao render ou às regras de consumo. `RevivalPose` e `RevivalCircle` compartilham o centro e o tempo interpolado de `DotSync.ritualTime`. No cliente, o relógio de cada jogador suaviza atrasos da rede a cada quadro sem alterar a duração do ritual no servidor. O comando `/dotrevive` usa o attachment temporário `dotopia:revival_preview`. Só o visual e os efeitos usam essa prévia, enquanto a API continua lendo `dotopia:vitals`. A pose substitui temporariamente a posição do seguidor, sem alterar o cursor.
 - `DotSync` é código comum: sem classes de cliente. `RemoteDots` só existe no cliente.
 
 ## 3. Ciclo de vida e threads
@@ -75,7 +77,7 @@ Falhas do avatar desligam **só o avatar**, com log; o jogo e o Core continuam.
 - **Servidor dedicado não é suportado:** o mod não carrega em servidor dedicado.
 - O mod registra bloco e itens (Dotium). Por isso, numa LAN, os participantes precisam do mesmo mod. A entrada sem
   o mod não foi verificada.
-- Sincronizado entre jogadores: aparência (corpo, cor, olhos, material, acessório) e escala. Os Dots remotos seguem
+- Sincronizado entre jogadores: aparência (corpo, cor, olhos, material, acessório) e escala, fome, morte e ritual. Fora do ritual, os Dots remotos vivos seguem
   o dono e ficam em repouso.
 - Não sincronizado: fala, estados de atividade, expressões e reações dos Dots remotos. Também não sincroniza nada do
   Core: o Core e a API ficam no PC de quem hospeda.

@@ -2,6 +2,7 @@ package dev.dotopia.core;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.dotopia.network.DotVitals;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -15,6 +16,29 @@ class CoreLogicTest {
 
 	private static Session session() {
 		return new Session(UUID.randomUUID(), "teste", new Session.Snapshot("minecraft:overworld", 0.5, 64, -3.2, false));
+	}
+
+	@Test
+	void hungerTravelsWithMessagesWithoutChangingReplaysOrOtherAgents() {
+		var s = session();
+		var actions = new Actions(4);
+		var say = new Action.Say("Oi");
+		s.vitals = new DotVitals(2300, 0, 0);
+		var accepted = actions.submit(s, s.id, Actions.Dot.LOCAL, "one", say);
+		assertEquals(s.toJson().get("hunger"), accepted.body().get("hunger"));
+		assertEquals(100, s.hunger().get("seconds_remaining").getAsInt());
+		s.vitals = new DotVitals(2400, 0, 0);
+		assertTrue(s.blocked(actions.poll().dot()));
+		assertEquals(accepted.body(), actions.submit(s, s.id, Actions.Dot.LOCAL, "one", say).body());
+		var denied = actions.submit(s, s.id, Actions.Dot.LOCAL, "two", say);
+		assertEquals(409, denied.status());
+		assertEquals("dead", denied.body().getAsJsonObject("hunger").get("status").getAsString());
+		assertNull(actions.poll());
+		s.vitals = new DotVitals(2400, 80, 1);
+		assertEquals(409, actions.submit(s, s.id, Actions.Dot.LOCAL, "two", say).status());
+		assertEquals(202, actions.submit(s, s.id, new Actions.Dot("other", "Other"), "two", say).status());
+		s.vitals = DotVitals.FED;
+		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "two", say).status());
 	}
 
 	@Test

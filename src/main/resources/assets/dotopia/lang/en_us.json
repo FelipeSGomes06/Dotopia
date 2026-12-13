@@ -1,4 +1,12 @@
 {
+	"dotopia.life.hungry": "Your Dot is hungry! %s min left. Use Raw Dotium or Dotium Ore in the air.",
+	"dotopia.life.dead": "Your Dot starved. Use a Dotium Totem to revive it.",
+	"dotopia.life.full": "Your Dot is already full.",
+	"dotopia.life.fed": "Your Dot ate! Next meal in 40 min.",
+	"dotopia.life.alive": "Your Dot is alive. Save the Totem.",
+	"dotopia.life.busy": "Revival is already in progress.",
+	"dotopia.life.space": "Face a flat, clear floor three blocks ahead.",
+	"dotopia.life.revived": "Your Dot is back to life!",
 	"block.dotopia.dot_ore": "Dotium Ore",
 	"item.dotopia.raw_dotium": "Raw Dotium",
 	"item.dotopia.dotium_ingot": "Dotium Ingot",

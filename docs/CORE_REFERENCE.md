@@ -134,6 +134,7 @@ Guia de integração para o agente, passo a passo e com um ciclo pronto em Power
     "dimension": "minecraft:overworld",
     "position": {"x": -2.28, "y": 63.0, "z": 74.42, "block_x": -3, "block_y": 63, "block_z": 74},
     "cursor": {"dimension": "minecraft:overworld", "x": -3, "y": 63, "z": 74},
+    "hunger": {"seconds_since_meal": 68, "seconds_remaining": 2332, "status": "alive"},
     "paused": false
   },
   "latest_event_id": 14
@@ -142,6 +143,12 @@ Guia de integração para o agente, passo a passo e com um ciclo pronto em Power
 
 `session` é `null` no menu ou quando o cliente não hospeda o mundo. `instance_id` muda a cada abertura do jogo.
 
+### Fome do companion
+
+O campo `hunger` aparece em `session`, nas respostas HTTP 202 e em `data` de `world.opened`, `player.message`, `action.result` e `dot.hunger`. Os campos `seconds_since_meal` e `seconds_remaining` são segundos de jogo, de 0 a 2400. O relógio para em 2400 até a reanimação. O campo `status` passa de `alive` para `hungry` aos 1800 s, `dead` aos 2400 s e `reviving` durante o ritual. Refeições e reanimações completas reiniciam a contagem.
+
+O estado é do jogador que hospeda, mesmo com mensagens de convidados. As ações do companion ficam bloqueadas enquanto morto ou em reanimação, inclusive se estavam na fila ao morrer. O vínculo usa `companion_dot` ou a primeira identidade aceita na sessão em modo automático. Antes desse vínculo, a indisponibilidade vale para todos. Depois do vínculo, outras identidades continuam podendo agir. Repetir um pedido já aceito mantém a resposta original.
+
 ### `GET /v1/events?after=<id>&wait_ms=<ms>`
 
 Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` responde na hora, e o máximo é
@@ -149,7 +156,8 @@ Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` res
 
 ```json
 {"instance_id": "...", "events": [{"id": 13, "session_id": "...", "type": "player.message", "time_ms": 1765240000000,
-  "data": {"source": "text", "text": "Olá Dot", "player": "Player527"}}], "next_cursor": 13}
+  "data": {"source": "text", "text": "Olá Dot", "player": "Player527", "host": true,
+    "hunger": {"seconds_since_meal": 68, "seconds_remaining": 2332, "status": "alive"}}}], "next_cursor": 13}
 ```
 
 - O buffer é do processo (padrão de 1024 eventos) e sobrevive ao fechamento do mundo.
@@ -160,6 +168,7 @@ Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` res
 | Evento | Quando | `data` |
 | --- | --- | --- |
 | `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `dimension`, `position`, `cursor`, `paused` |
+| `dot.hunger` | avisos aos 30, 35 e 39 minutos, refeição, morte e transições do ritual | `hunger` |
 | `world.closed` | ao sair do mundo ou fechar o jogo | `reason` (`disconnect`, `client_stopping`), `level_name` |
 | `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` (nome), `host` (`true` se foi quem hospeda), `surroundings` (o entorno de quem falou; ver `docs/DOT_MINECRAFT.md`) |
 | `action.result` | ao terminar cada ação | `request_id`, `dot` (quem pediu: `local`, `principal` ou `cta_...`), `type`, `ok`, `result` ou `error`+`message` |
@@ -180,7 +189,7 @@ ações pendentes recebem `action.result` com `error: "session_closed"`.
 | `202` | ação enfileirada. O resultado real chega em `action.result` com o mesmo `request_id`. Se o jogo estiver pausado, a resposta traz `"paused": true` e a ação roda no próximo tick. |
 | `202` (repetição) | mesmo `request_id` e mesmo conteúdo na sessão: devolve a aceitação anterior sem executar de novo |
 | `400` | JSON, tipo ou argumentos inválidos |
-| `409` | `stale_session` (sessão antiga ou nenhuma; traz `current_session_id`) ou `request_id_conflict` (ID reutilizado com outro conteúdo) |
+| `409` | `stale_session` (sessão antiga ou nenhuma; traz `current_session_id`) ou `request_id_conflict` (ID reutilizado com outro conteúdo) ou `dot_unavailable` (inclui `hunger`) |
 | `429` | fila cheia (`queue_capacity`) |
 
 `request_id` e `session_id` aceitam de 1 a 64 caracteres. Uma operação por requisição.
@@ -194,7 +203,7 @@ ações pendentes recebem `action.result` com `error: "session_closed"`.
 | `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` (ou `[Dot de <conta>]`) no chat de todos e narra no PC de quem hospeda. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
 | `command` | `command` (até 256 caracteres, com ou sem `/`) | roda um comando do Minecraft como quem hospeda (`@s` e `~` são o jogador), com permissão de *gamemaster* (nível 2) mesmo sem cheats: `/give`, `/tp`, `/fill`, `/time`, `/summon`... Comandos de admin (`/stop`, `/op`, `/ban`, `/kick`) ficam de fora. Todos veem `[Dot] /comando` no chat. Resultado: `command`, `result` (o número que o comando devolve) e `output` (até 20 linhas de resposta). Desligue com `commands_enabled: false`. |
 
-Erros de `action.result`: `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
+Erros de `action.result`: `dot_unavailable`, `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
 `chunk_not_loaded` (o mod nunca força o carregamento de chunks), `not_empty`, `already_empty`,
 `unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`, `command_failed` (a mensagem traz a resposta do jogo),
 `commands_disabled`.

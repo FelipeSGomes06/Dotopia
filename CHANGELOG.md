@@ -1,5 +1,10 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Fome por jogador e mundo, alimentação com minério ou Dotium bruto e ritual do Totem de Dotium.
+- A API informa o tempo sem comer e o estado do companion em `hunger`.
+
 ## [0.1.0] — Release Candidate da V1 (2026-12-12, não publicado)
 
 Primeira versão do DOTOPIA: um companion inteligente e único para cada jogador de Minecraft Java 26.4 (Fabric).

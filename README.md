@@ -78,7 +78,7 @@ Uma nova linha de materiais e equipamentos com cristais luminosos, sons, partíc
 | **Dotium Ingot** | Barra obtida por fundição do material bruto. |
 | **Dotium Sword** | Acumula cargas em combate; o Pulso de Dotium repele mobs próximos sem causar dano. |
 | **Dotium Lantern** | Projeta um feixe visual na direção da mira, iluminando o terreno à frente. |
-| **Dotium Totem** | Totem animado e colecionável. A futura ressurreição de companions é uma intenção de produto, ainda não implementada. |
+| **Dotium Totem** | Reanima o Dot que morreu de fome. Alimente-o com minério ou Dotium bruto antes de completar 40 minutos de jogo. [Como cuidar do Dot](docs/guides/DOTIUM.md#fome-e-reanimação). |
 
 <div align="center">
 <img src="docs/dotium/media/Espada-Dotium.png" alt="Espada de Dotium" width="46%">

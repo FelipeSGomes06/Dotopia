@@ -67,13 +67,15 @@ referências originais do Avatar Engine.
 
 ## 2. Responsabilidades por pacote
 
+A evolução de fome e reanimação mantém a árvore da V1. `DotHunger` fica em `gameplay.dotium`, `RevivalCircle` em `gameplay.dotium.client`, `RevivalPose` em `avatar` e `DotVitals` em `network`. O primeiro acesso num mundo antigo considera o Dot alimentado. O estado fica nos dados de cada jogador, sem migração manual.
+
 | Pacote | Responsabilidade | Pode depender de | Não pode depender de |
 |---|---|---|---|
 | `dev.dotopia` | Só o entrypoint `main`, que orquestra os registros comuns. | `gameplay.dotium`, `network` | — |
-| `dev.dotopia.core` | Companion Core: API HTTP local, sessão, fila de ações, mundo, percepção, voz (Whisper), TTS, ponte com o agente, configuração, `CompanionActivity` (fronteira somente leitura). | Minecraft/Fabric | `avatar`, `gameplay` (verificado por teste) |
-| `dev.dotopia.network` | Pacotes de rede e repasse da aparência entre jogadores (LAN). | Minecraft/Fabric | `core`, `avatar` |
-| `dev.dotopia.gameplay.dotium` | Bloco, itens, sons, geração e mecânicas do Dotium. Código comum. | Minecraft/Fabric | `client`, `core`, `avatar` |
-| `dev.dotopia.gameplay.dotium.client` | Modelos na mão, luz do lampião, partículas e efeitos. Só cliente. | `gameplay.dotium` | `core`, `avatar` |
+| `dev.dotopia.core` | Companion Core: API HTTP local, sessão, fila de ações, mundo, percepção, voz (Whisper), TTS, ponte com o agente, configuração, `CompanionActivity` (sinais de atividade e identificação inicial). | Minecraft/Fabric, `network` (leitura de `DotVitals`) | `avatar`, `gameplay` (verificado por teste) |
+| `dev.dotopia.network` | Pacotes de rede, aparência e estado de vida persistente entre jogadores (LAN). | Minecraft/Fabric | `core`, `avatar` |
+| `dev.dotopia.gameplay.dotium` | Bloco, itens, sons, geração e mecânicas do Dotium. Código comum. | Minecraft/Fabric, `network` | `client`, `core`, `avatar` |
+| `dev.dotopia.gameplay.dotium.client` | Modelos na mão, luz do lampião, partículas e efeitos. Só cliente. | `gameplay.dotium`, `network` | `core`, `avatar` |
 | `dev.dotopia.avatar` (+ subpacotes) | Avatar Runtime, customização (editor de aparência) e Dots remotos. | `core` (`CompanionActivity`, `Actions`), `network` | `gameplay` |
 | `dev.dotopia.mixin` | Mixins de cliente (pose e iluminação do lampião, coleta da espada). | `gameplay.dotium`, `gameplay.dotium.client` | — |
 

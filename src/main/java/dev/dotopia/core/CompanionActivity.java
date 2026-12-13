@@ -56,12 +56,23 @@ public final class CompanionActivity {
 
 	private static final ArrayBlockingQueue<Signal> QUEUE = new ArrayBlockingQueue<>(CAPACITY);
 	private static volatile boolean attached;
+	private static String preferredDot;
 
 	private CompanionActivity() {}
 
 	/** Starts recording signals. Called once by the consumer. */
 	public static void attach() {
 		attached = true;
+	}
+
+	/** At startup the consumer may identify which agent represents the player's companion. */
+	public static void attach(String id) {
+		preferredDot = "auto".equals(id) ? null : id;
+		attach();
+	}
+
+	static String preferredDot() {
+		return preferredDot;
 	}
 
 	/** Hands every pending signal, oldest first, to {@code consumer}. @return how many */
@@ -98,6 +109,7 @@ public final class CompanionActivity {
 
 	/** Test hook: forget everything and detach. */
 	static void resetForTests() {
+		preferredDot = null;
 		attached = false;
 		QUEUE.clear();
 	}

@@ -2,6 +2,8 @@ package dev.dotopia.core;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.dotopia.network.DotSync;
+import dev.dotopia.network.DotVitals;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -52,6 +54,17 @@ final class WorldOps {
 		Session s = DotopiaClient.session;
 		ServerPlayer player = s != null && s.active ? server.getPlayerList().getPlayer(s.playerUuid) : null;
 		if (player != null) {
+			DotVitals previous = s.vitals;
+			DotVitals current = DotSync.vitals(player);
+			if (previous != current) {
+				s.vitals = current;
+				if (!previous.status().equals(current.status()) || current.seconds() < previous.seconds()
+						|| current.seconds() == 35 * 60 || current.seconds() == 39 * 60) {
+					JsonObject data = new JsonObject();
+					data.add("hunger", s.hunger());
+					DotopiaClient.EVENTS.publish(s.id, "dot.hunger", data);
+				}
+			}
 			String dim = player.level().dimension().identifier().toString();
 			s.snapshot = new Session.Snapshot(dim, player.getX(), player.getY(), player.getZ(), s.snapshot.paused());
 			if (!dim.equals(s.cursorDimension)) {
@@ -64,6 +77,10 @@ final class WorldOps {
 			if (a == null) return;
 			if (a.session() != s || player == null) {
 				DotopiaClient.publishResult(a, null, "session_closed", "a sessao desta acao foi encerrada");
+				continue;
+			}
+			if (s.blocked(a.dot())) {
+				DotopiaClient.publishResult(a, null, "dot_unavailable", "o Dot morreu de fome ou esta em reanimacao");
 				continue;
 			}
 			if (a.action() instanceof Action.Say say) {

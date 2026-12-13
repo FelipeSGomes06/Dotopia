@@ -15,6 +15,7 @@ rootProject {
 			systemProperty 'test.heldItem', providers.gradleProperty('heldItem').getOrElse('')
 			systemProperty 'test.offhandItem', providers.gradleProperty('offhandItem').getOrElse('')
 			systemProperty 'test.lantern', providers.gradleProperty('lanternTest').getOrElse('false')
+			systemProperty 'test.revival', providers.gradleProperty('revivalTest').getOrElse('false')
 			systemProperty 'dotium.preview', providers.gradleProperty('dotiumPreview').getOrElse('false')
 			def config = project.file('build/client-tests/game/config/dotopia.json')
 			doFirst {

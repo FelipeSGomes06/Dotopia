@@ -115,7 +115,7 @@ public final class AvatarClient implements ClientModInitializer {
 				LOG.info("Avatar desligado em config/dotopia-avatar.json");
 				return;
 			}
-			CompanionActivity.attach();
+			CompanionActivity.attach(settings.companionDot);
 			AvatarPreview.register();
 			customize = KeyMappingHelper.registerKeyMapping(
 					new KeyMapping("key.dotopia.customize", InputConstants.KEY_B,
@@ -292,6 +292,10 @@ public final class AvatarClient implements ClientModInitializer {
 			if (p == null) return;
 			float partial = ctx.levelState().worldPartialTicks;
 			double seconds = (ctx.levelState().gameTime + partial) / PlayerStillness.TICKS_PER_SECOND;
+			if (mc.player == null || RevivalPose.submit(mc.player, ctx, p, settings.scale, animator, pose, renderer, seconds)) {
+				pendingReaction = null;
+				return;
+			}
 			double centreY = p.y() + RIG_HOVER_HEIGHT * settings.scale;
 			fillBehaviorInput(mc, p, centreY, partial);
 			animator.update(seconds, pose, behaviorInput);

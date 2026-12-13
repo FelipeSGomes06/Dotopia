@@ -26,6 +26,16 @@ Antes das cenas compartilhadas, o jogador caminha até a espada no chão. O test
 
 Na coleta, procure uma espiral curta de luz. Ao equipar, a mão ergue a espada e gira o pulso. As faíscas devem acompanhar a lâmina durante o golpe e sumir com partículas mínimas. As faixas de carga continuam visíveis.
 
+## Reanimação do Dot
+
+```powershell
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle -PrevivalTest=true -PdotiumPreview=true runClient
+```
+
+Com o avatar ligado, a cena prepara uma sala em mundo descartável na dificuldade pacífica, adianta a fome e usa os controles do cliente em sobrevivência. Testa `/dotrevive` com o Dot vivo, preservação da fome e do inventário, alimentação com bruto e minério, Totem preservado com o Dot vivo, morte, consumo do Totem, eventos de áudio e retorno alimentado. A segunda reanimação usa partículas mínimas. A prévia opcional grava `ritual-000.png` a `ritual-404.png` em `build/client-tests/game/screenshots/`. A cena renderiza três quadros por tick, nas frações 0, 1/3 e 2/3. Use 60 fps ao montar o vídeo. A captura pode levar mais tempo que a reprodução.
+
+Confira os olhos fechados durante a subida, a transição suave do feixe até o Dot e o brilho circular no piso. Observe o contorno das linhas mais distantes durante a rotação. Na segunda reanimação, confira se o círculo reaparece com partículas mínimas no mesmo local.
+
 ## Totem de Dotium
 
 [Ver o totem no chão e na mão](media/Totem-Dotium.mp4) · [Ver a receita na bancada](media/Totem-receita.png)
@@ -34,7 +44,7 @@ Na coleta, procure uma espiral curta de luz. Ao equipar, a mão ergue a espada e
 .\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle "-PheldItem=dotopia:dotium_totem" "-PoffhandItem=dotopia:raw_dotium" -PdotiumPreview=true runClient
 ```
 
-O Dotium bruto libera a receita. Use quatro unidades nos cantos, quatro blocos de Minério de Dotium no meio das bordas e uma esmeralda no centro. Para obter os blocos, use uma picareta de ferro ou superior com Toque Suave. O totem ainda não revive Dots.
+O Dotium bruto libera a receita. Use quatro unidades nos cantos, quatro blocos de Minério de Dotium no meio das bordas e uma esmeralda no centro. Para obter os blocos, use uma picareta de ferro ou superior com Toque Suave. Para reanimar o Dot, veja [Fome e reanimação](../guides/DOTIUM.md#fome-e-reanimação).
 
 A cena abre a bancada, testa o centro com diamante e depois com esmeralda, retira o totem e verifica o consumo dos ingredientes. A prévia grava `totem-000.png` a `totem-159.png` a 20 quadros por segundo. Confira as asas, a pulsação do cristal e os quatro fragmentos em órbita. Com partículas mínimas, as asas e o cristal continuam animados e os efeitos ao redor desaparecem.
 

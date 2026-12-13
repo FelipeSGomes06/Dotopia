@@ -7,6 +7,8 @@
 - O avatar reage à conversa e às ações do agente: escuta, aguarda, fala, executa, e mostra sucesso ou erro.
   Isso exige um agente externo conectado ([`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md)).
 
+- Alimente o Dot no ar com Minério de Dotium ou Dotium bruto antes de completar 40 minutos. Se ele morrer, use o [Totem de Dotium](DOTIUM.md#fome-e-reanimação).
+
 ## Customização (tecla B)
 1. Pressione **B** no mundo. O editor abre com o mundo ao fundo e um preview 3D. Arraste para girar.
 2. Escolha **Corpo**, **Olhos**, **Cor**, **Material** e **Acessórios**. São 11 corpos, 2 olhos, 10 cores,

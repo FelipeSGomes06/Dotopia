@@ -48,7 +48,19 @@ Conteúdo de gameplay do DOTOPIA: um minério, dois materiais derivados e três 
 ## Totem de Dotium
 - **Receita** (bancada): Dotium bruto nos cantos, Minério de Dotium nas laterais e uma esmeralda no centro.
 - Item épico, não empilhável, com corpo, asas e cristal animados na mão e no chão.
-- **Na V1 o totem é decorativo/colecionável:** não tem efeito de jogo e **não ressuscita** jogadores nem companions. A ressurreição de companions é uma intenção futura, ainda sem implementação.
+- Reanima o seu Dot. Não ressuscita jogadores.
+
+## Fome e reanimação
+
+Seu Dot começa alimentado. Após **40 minutos de jogo** sem comer, ele morre de fome, desaparece e fica sem falar ou agir. O chat avisa quando faltam 10, 5 e 1 minuto. O relógio acompanha o jogador no mundo salvo, inclusive no criativo. Ele para fora do mundo, na pausa real do servidor, na tela de morte e no modo espectador. Desligar a exibição do avatar não desliga a fome.
+
+- **Alimentar** — segure um Minério de Dotium ou um Dotium bruto e clique com o botão direito no ar. Um item repõe os 40 minutos. No primeiro minuto o Dot ainda está cheio. Mirar um bloco com o minério continua permitindo colocá-lo.
+- **Reanimar** — com o Dot morto, olhe para uma área plana e livre e use o Totem de Dotium. O círculo surge cerca de três blocos à frente, sobre um bloco sólido com dois espaços de ar. Se faltar espaço ou o Dot estiver vivo, você conserva o Totem.
+- **Ritual** — o Dot levita no centro por cerca de seis segundos. Um feixe desce, soa o impacto e ele desperta, volta para perto de você e recupera os 40 minutos. Se você sair no meio, o ritual continua quando voltar.
+
+Para testar, digite `/dotrevive` no chat com espaço livre três blocos à frente. A prévia dura seis segundos e também aparece para jogadores próximos na LAN. Não exige Totem, não alimenta o Dot e não ressuscita um Dot morto. A fome continua contando normalmente. Aguarde o fim da animação antes de repetir.
+
+Em sobrevivência, cada uso válido consome uma unidade. No criativo os itens são preservados.
 
 ## Remover o mod
 Blocos e itens `dotopia:*` somem de mundos abertos sem o mod. Faça backup antes ([INSTALL.md](INSTALL.md)).

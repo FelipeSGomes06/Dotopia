@@ -1,5 +1,10 @@
 package dev.dotopia.network;
 
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.entity.player.Player;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -12,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
@@ -75,7 +81,68 @@ public final class DotSync {
 
 	private DotSync() {}
 
+	private static AttachmentType<DotVitals> vitals;
+	private static AttachmentType<DotVitals> preview;
+
+	/** Visual override only. Never persisted, copied on death or read by the Core. */
+	public static DotVitals visualState(Player player) {
+		return player.getAttachedOrElse(preview, vitals(player));
+	}
+
+	public static void preview(ServerPlayer player, DotVitals frame) {
+		if (frame == null) player.removeAttached(preview);
+		else player.setAttached(preview, frame);
+	}
+
+	public static DotVitals vitals(Player player) {
+		return player.getAttachedOrElse(vitals, DotVitals.FED);
+	}
+
+	// Render thread only. Both the pose and the circle sample the same continuous
+	// timeline even when two server updates arrive together or one arrives late.
+	private static final Map<Player, RitualClock> CLOCKS = new WeakHashMap<>();
+
+	public static double ritualTime(Player player, DotVitals state, float partial) {
+		return CLOCKS.computeIfAbsent(player, ignored -> new RitualClock()).sample(player.tickCount, state, partial);
+	}
+
+	static final class RitualClock {
+		private int tick;
+		private int lastServerTick;
+		private long centre;
+		private double age;
+		private double rate;
+
+		double sample(int now, DotVitals state, float partial) {
+			int elapsed = now - tick;
+			if (age == 0 || centre != state.centre() || state.ritualTicks() < lastServerTick
+					|| elapsed < 0 || elapsed >= DotVitals.DURATION) {
+				age = state.ritualTicks();
+				centre = state.centre();
+				rate = 1;
+			} else if (elapsed > 0) {
+				age += rate * elapsed;
+				double drift = state.ritualTicks() - age;
+				// Adjust the speed rather than snapping to the last packet.
+				rate = 1 + Math.clamp(drift * .12, -.35, .35);
+			}
+			tick = now;
+			lastServerTick = state.ritualTicks();
+			return Math.min(DotVitals.DURATION, age + rate * partial);
+		}
+	}
+
+	public static void syncVitals(ServerPlayer player, DotVitals state) {
+		player.setAttached(vitals, state);
+	}
+
 	public static void register() {
+		preview = AttachmentRegistry.<DotVitals>builder()
+				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotVitals.CODEC), AttachmentSyncPredicate.all())
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "revival_preview"));
+		vitals = AttachmentRegistry.<DotVitals>builder().persistent(DotVitals.CODEC).copyOnDeath()
+				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotVitals.CODEC), AttachmentSyncPredicate.all())
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "vitals"));
 		PayloadTypeRegistry.serverboundPlay().register(Mine.TYPE, Mine.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Theirs.TYPE, Theirs.CODEC);
 

@@ -11,6 +11,7 @@
 | Recurso | Sincronizado? |
 |---|---|
 | Aparência (corpo, cor, olhos, material, acessório) e escala | Sim (`DotSync`, pelo servidor do mundo) |
+| Fome, morte e ritual | O servidor guarda o estado por jogador e o envia aos clientes próximos. A API da sessão informa a fome do Dot de quem hospeda. |
 | Posição dos Dots remotos | Calculada localmente: cada Dot segue o próprio dono |
 | Animação de repouso dos Dots remotos (flutuar, piscar, olhar para o dono) | Local, sem sincronização |
 | Fala, escuta, ações, reações e expressões dos Dots remotos | **Não**: só o Dot local reage ao Core |

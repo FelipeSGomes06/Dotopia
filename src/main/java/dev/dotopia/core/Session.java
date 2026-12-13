@@ -1,6 +1,7 @@
 package dev.dotopia.core;
 
 import com.google.gson.JsonObject;
+import dev.dotopia.network.DotVitals;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,6 +23,22 @@ public final class Session {
 	volatile boolean active = true;
 	/** Position from the server tick, paused flag from the client tick; read by HTTP threads. */
 	volatile Snapshot snapshot;
+	volatile DotVitals vitals = DotVitals.FED;
+	/** Mirrors the activity tracker: configured identity or the first agent accepted in this session. */
+	volatile String companion = CompanionActivity.preferredDot();
+
+	boolean blocked(Actions.Dot dot) {
+		return !vitals.alive() && (companion == null || companion.equals(dot.id()));
+	}
+
+	JsonObject hunger() {
+		DotVitals v = vitals;
+		JsonObject h = new JsonObject();
+		h.addProperty("seconds_since_meal", v.seconds());
+		h.addProperty("seconds_remaining", DotVitals.LIMIT - v.seconds());
+		h.addProperty("status", v.status());
+		return h;
+	}
 
 	// Logical cursor (no entity): written on creation, then only on the integrated server thread.
 	volatile String cursorDimension;
@@ -79,6 +96,7 @@ public final class Session {
 		o.add("position", p);
 		o.add("cursor", cursorJson());
 		o.addProperty("paused", s.paused());
+		o.add("hunger", hunger());
 		return o;
 	}
 }

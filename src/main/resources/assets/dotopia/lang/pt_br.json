@@ -1,4 +1,12 @@
 {
+	"dotopia.life.hungry": "Seu Dot está com fome! Restam %s min. Use Dotium bruto ou Minério de Dotium no ar.",
+	"dotopia.life.dead": "Seu Dot morreu de fome. Use um Totem de Dotium para reanimá-lo.",
+	"dotopia.life.full": "Seu Dot já está de barriga cheia.",
+	"dotopia.life.fed": "Seu Dot comeu! A próxima refeição é em 40 min.",
+	"dotopia.life.alive": "Seu Dot está vivo. Guarde o Totem.",
+	"dotopia.life.busy": "A reanimação já começou.",
+	"dotopia.life.space": "Olhe para um piso plano com espaço livre três blocos à frente.",
+	"dotopia.life.revived": "Seu Dot voltou à vida!",
 	"block.dotopia.dot_ore": "Minério de Dotium",
 	"item.dotopia.raw_dotium": "Dotium bruto",
 	"item.dotopia.dotium_ingot": "Barra de Dotium",

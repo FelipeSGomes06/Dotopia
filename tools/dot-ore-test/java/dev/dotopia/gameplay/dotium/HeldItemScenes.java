@@ -1,7 +1,14 @@
 package dev.dotopia.gameplay.dotium;
 
+import dev.dotopia.network.DotSync;
+import dev.dotopia.network.DotVitals;
+import net.minecraft.client.sounds.SoundEventListener;
+import net.minecraft.world.level.GameType;
+import java.util.HashSet;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -392,6 +399,140 @@ final class HeldItemScenes {
 			context.waitTick();
 		}
 		return start + count;
+	}
+
+	static void revival(ClientGameTestContext context) {
+		var raw = resolve("dotopia:raw_dotium");
+		var totem = resolve("dotopia:dotium_totem");
+		try (var world = context.worldBuilder().setUseConsistentSettings(false)
+				.adjustSettings(settings -> settings.setSeed("20261211")).create()) {
+			world.getConnection().waitForChunksDownload();
+			var base = world.getServer().computeOnServer(server -> {
+				server.setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setGameMode(GameType.SURVIVAL);
+				var origin = p.blockPosition().atY(36);
+				for (var pos : BlockPos.betweenClosed(origin.offset(-7, -1, -4), origin.offset(7, 9, 12))) {
+					int x = Math.abs(pos.getX() - origin.getX()), z = pos.getZ() - origin.getZ();
+					int y = pos.getY() - origin.getY();
+					var block = y == -1 ? Blocks.POLISHED_DEEPSLATE : Blocks.AIR;
+					if (x == 7 || z == 12 || z == -4 || y == 9) block = Blocks.DEEPSLATE_TILES;
+					if (x == 4 && (z == 1 || z == 6 || z == 10))
+						block = y == 2 || y == 7 ? Blocks.SEA_LANTERN : Blocks.CHISELED_DEEPSLATE;
+					server.overworld().setBlockAndUpdate(pos, block.defaultBlockState());
+				}
+				p.teleportTo(origin.getX() + .5, origin.getY(), origin.getZ() + .5);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(raw, 2));
+				DotSync.syncVitals(p, new DotVitals(2100, 0, 0));
+				return origin;
+			});
+			world.getConnection().waitForChunksRender();
+			context.waitFor(mc -> mc.player.getMainHandItem().is(raw) && DotSync.vitals(mc.player).seconds() >= 2100);
+			context.waitTicks(10);
+			context.getInput().lookAt(base.offset(0, 0, 3));
+			context.waitTicks(4);
+			context.runOnClient(mc -> mc.player.connection.sendCommand("dotrevive"));
+			context.waitFor(mc -> DotSync.visualState(mc.player).ritualTicks() >= 81);
+			context.takeScreenshot("revival-command");
+			context.waitFor(mc -> !DotSync.visualState(mc.player).reviving());
+			context.runOnClient(mc -> {
+				var state = DotSync.vitals(mc.player);
+				if (!state.alive() || state.seconds() < 2105 || mc.player.getMainHandItem().getCount() != 2)
+					throw new AssertionError("Preview changed hunger or inventory");
+			});
+			context.runOnClient(mc -> mc.player.connection.sendCommand("dotopia teste de fome"));
+			context.waitTicks(6);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitFor(mc -> mc.player.getMainHandItem().getCount() == 1 && DotSync.vitals(mc.player).seconds() < 2);
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(totem));
+				DotSync.syncVitals(p, new DotVitals(DotVitals.LIMIT - 2, 0, 0));
+			});
+			context.waitFor(mc -> mc.player.getMainHandItem().is(totem));
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitTicks(5);
+			if (!context.computeOnClient(mc -> mc.player.getMainHandItem().is(totem)))
+				throw new AssertionError("Totem consumed while alive");
+			context.waitFor(mc -> !DotSync.vitals(mc.player).alive());
+			context.runOnClient(mc -> { if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
+			context.takeScreenshot("revival-dead");
+			var heard = new HashSet<String>();
+			SoundEventListener listener = (sound, event, distance, audible) -> heard.add(sound.getIdentifier().getPath());
+			context.runOnClient(mc -> mc.getSoundManager().addListener(listener));
+			try {
+				context.getInput().pressKey(o -> o.keyUse);
+				context.waitFor(mc -> DotSync.vitals(mc.player).reviving() && mc.player.getMainHandItem().isEmpty());
+				for (int i = 0; i < 135; i++) {
+					if (i == 31 || i == 67 || i == 76 || i == 94 || i == 130)
+						writeFrame(context, "revival-stage-" + i + ".png");
+					if (Boolean.getBoolean("dotium.preview")) {
+						for (int sub = 0; sub < 3; sub++) revivalFrame(context, i * 3 + sub);
+					}
+					context.waitTick();
+				}
+				context.runOnClient(mc -> {
+					if (DotSync.vitals(mc.player).seconds() > 2) throw new AssertionError("Revival failed");
+					for (String sound : List.of("block.beacon.activate", "entity.warden.sonic_boom", "item.totem.use"))
+						if (!heard.contains(sound)) throw new AssertionError("Missing " + sound + " in " + heard);
+				});
+				System.out.println("DOT REVIVAL OK: food, starvation, totem, sounds, return");
+			} finally {
+				context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
+			}
+			var ore = resolve("dotopia:dot_ore");
+			world.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ore, 2));
+				DotSync.syncVitals(p, new DotVitals(1800, 0, 0));
+			});
+			context.waitFor(mc -> mc.player.getMainHandItem().is(ore) && DotSync.vitals(mc.player).seconds() >= 1800);
+			context.getInput().lookAt(base.offset(0, 1, 4));
+			context.waitTicks(4);
+			context.getInput().pressKey(o -> o.keyUse);
+			context.waitFor(mc -> mc.player.getMainHandItem().getCount() == 1 && DotSync.vitals(mc.player).seconds() < 2);
+			var setting = context.computeOnClient(mc -> mc.options.particles().get());
+			try {
+				context.runOnClient(mc -> mc.options.particles().set(ParticleStatus.MINIMAL));
+				world.getServer().runOnServer(server -> {
+					var p = server.getPlayerList().getPlayers().getFirst();
+					p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(totem));
+					DotSync.syncVitals(p, new DotVitals(DotVitals.LIMIT, 0, 0));
+				});
+				context.waitFor(mc -> mc.player.getMainHandItem().is(totem) && !DotSync.vitals(mc.player).alive());
+				context.getInput().lookAt(base.offset(0, 0, 3));
+				context.getInput().pressKey(o -> o.keyUse);
+				context.waitFor(mc -> DotSync.vitals(mc.player).ritualTicks() >= 81);
+				context.runOnClient(mc -> {
+					var state = DotSync.vitals(mc.player);
+					if (Math.abs(DotSync.ritualTime(mc.player, state, 0) - state.ritualTicks()) > 3)
+						throw new AssertionError("Second ritual did not restart its visual clock");
+				});
+				context.takeScreenshot("revival-minimal");
+				context.waitFor(mc -> DotSync.vitals(mc.player).alive());
+			} finally {
+				context.runOnClient(mc -> mc.options.particles().set(setting));
+			}
+		}
+	}
+
+	private record FrameTime(float partial) implements DeltaTracker {
+		@Override public float getGameTimeDeltaTicks() { return 1 / 3f; }
+		@Override public float getGameTimeDeltaPartialTick(boolean paused) { return partial; }
+		@Override public float getRealtimeDeltaTicks() { return 1 / 3f; }
+	}
+
+	// The synchronous screenshot helper advances game ticks waiting for GPU readback.
+	// Submit all three renders asynchronously before letting the simulation advance.
+	private static void revivalFrame(ClientGameTestContext context, int frame) {
+		context.runOnClient(mc -> {
+			var time = new FrameTime((frame % 3) / 3f);
+			mc.gameRenderer.update(time);
+			mc.gameRenderer.extract(time, true);
+			mc.gameRenderer.render();
+			RenderSystem.getDevice().createCommandEncoder().submit();
+		});
+		writeFrame(context, "ritual-%03d.png".formatted(frame));
 	}
 
 	private static void writeFrame(ClientGameTestContext context, String name) {

@@ -18,7 +18,7 @@ não foram testados; não são defeitos confirmados.
 
 ## Multiplayer
 - Todos os participantes da LAN precisam do mod. A entrada sem o mod não foi verificada.
-- Só aparência e escala são sincronizadas. Fala, ações, reações e expressões dos Dots remotos não aparecem para
+- Aparência, escala, fome e reanimação são sincronizadas. Fala, ações, reações e expressões dos Dots remotos não aparecem para
   os outros jogadores.
 - O servidor não limita a frequência de mudanças de aparência de um cliente. Cada cliente limita o próprio cache de
   modelos. Risco aceitável em LAN entre conhecidos.
@@ -38,7 +38,7 @@ não foram testados; não são defeitos confirmados.
 
 ## Dotium
 - O minério só aparece em chunks novos.
-- O Totem de Dotium não tem efeito de jogo na V1 (não ressuscita).
+- O Totem de Dotium reanima apenas o Dot do dono e precisa de espaço à frente. Veja [Fome e reanimação](DOTIUM.md#fome-e-reanimação).
 - A luz do lampião é visual: não muda o nível de luz nem o surgimento de criaturas.
 - Remover o mod apaga blocos e itens `dotopia:*` dos mundos: faça backup.
 
