@@ -7,14 +7,15 @@ JAR**: o jogador instala. Sem eles, o mod avisa no chat; texto, API e avatar con
 1. Em https://github.com/ggml-org/whisper.cpp/releases baixe o build de CPU para Windows x64
    (`whisper-bin-x64.zip`).
 2. Extraia **todo o conteúdo** (o `whisper-cli.exe` e as DLLs) em `%APPDATA%\.minecraft\dotopia\whisper\`.
-3. Baixe o modelo multilíngue `ggml-base-q5_1.bin` (cerca de 60 MB) do repositório oficial de modelos do
-   whisper.cpp (https://huggingface.co/ggerganov/whisper.cpp) para a mesma pasta.
+3. Baixe o modelo multilíngue `ggml-base-q5_1.bin` (cerca de 60 MB) do [repositório de modelos do whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) para a mesma pasta. Use o modelo multilíngue, não a variante `.en`.
 4. Confira em `config/dotopia.json`:
    - `voice.enabled: true`;
    - `voice.whisper_cli` e `voice.model` apontando para esses arquivos (caminhos relativos partem da pasta do
      jogo);
    - `voice.language: "pt"`.
    - Outros modelos funcionam ajustando `voice.model`: maiores transcrevem melhor e demoram mais.
+
+O caminho padrão deve conter `whisper-cli.exe`, suas DLLs e `ggml-base-q5_1.bin` diretamente em `dotopia/whisper/`, sem uma pasta intermediária do ZIP. A transcrição não é um agente: conecte também uma IA externa conforme [DOT_MINECRAFT.md](../DOT_MINECRAFT.md).
 
 ## Uso (push-to-talk)
 - Segure **V** (Opções → Controles → Dotopia) para gravar; solte para enviar. A barra de ação mostra
