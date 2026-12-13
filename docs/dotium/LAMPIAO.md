@@ -1,6 +1,6 @@
 # Lampião de Dotium
 
-Minecraft Java 26.4 · Fabric · Dotopia-Lab
+Minecraft Java 26.4 · Fabric · Referência técnica da V1
 
 ![Feixe de Dotium a 68 blocos](media/Lampiao.png)
 
@@ -20,13 +20,13 @@ Use `/give @s dotopia:dotium_lantern` ou procure o lampião na aba de ferramenta
 
 O corpo gira em torno da alça, com balanço suave em repouso e maior durante a caminhada. O foco acompanha a mira. A luz incide nas superfícies do terreno, com queda de intensidade de 80 até 96 blocos. O círculo é mais nítido numa parede perpendicular à mira. O alcance visível depende da distância de renderização e da neblina.
 
-O cliente traça um raio central para o feixe e usa a profundidade do terreno para a iluminação em primeira pessoa. Em terceira pessoa, uma grade de 9 × 9 raios aproxima a sombra a partir do jogador. A luz não altera os níveis de iluminação do mundo nem o surgimento de criaturas. O efeito foi feito para o renderizador padrão do Lab. Mods que substituem os shaders de terreno podem exigir adaptação.
+O cliente traça um raio central para o feixe e usa a profundidade do terreno para a iluminação em primeira pessoa. Em terceira pessoa, uma grade de 9 × 9 raios aproxima a sombra a partir do jogador. A luz não altera os níveis de iluminação do mundo nem o surgimento de criaturas. O efeito foi feito para o renderizador padrão do Minecraft utilizado no Lab. Mods que substituem os shaders de terreno podem exigir adaptação.
 
 O gerador `python tools/dotium/dotium-lantern.py` recria o modelo de cubos e os mapeamentos de textura. O atlas de blocos usa referências ao cristal animado e à faísca existentes.
 
 ## Verificação no cliente isolado
 
-Com JDK 25, execute na raiz do Lab.
+Com JDK 25, execute na raiz do repositório.
 
 ```powershell
 .\gradlew.bat --offline build
