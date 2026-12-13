@@ -26,17 +26,9 @@ Criado por **Breno Redusino** e **Felipe Gomes**, o projeto nasce da ideia de qu
 
 Converse por texto ou voz, peça ajuda, dê uma ideia de construção ou explore diferentes maneiras de resolver um problema no jogo. O agente conectado recebe o contexto do mundo e pode executar ações, verificar resultados e continuar trabalhando conforme suas próprias capacidades.
 
-Durante nossas sessões de desenvolvimento e gameplay, experimentamos:
+As possibilidades de interação vão além da conversa. Durante os testes, os agentes conectados demonstraram a capacidade de construir estruturas complexas, desenvolver farms automatizadas com redstone e transformar referências visuais em pixel art.
 
-- entrega de itens e execução de comandos do Minecraft;
-- construção de casas e mansões;
-- construção de farms com mecanismos de redstone;
-- reprodução de farms a partir de referências em vídeos do YouTube;
-- resolução de problemas com planejamento e decisões do agente;
-- pixel art a partir de uma imagem PNG hospedada no GitHub;
-- construção de um personagem gigante a partir de uma captura compartilhada pelo Lightshot.
-
-Esses são exemplos relatados pelos desenvolvedores durante o gameplay, não uma lista de habilidades nativas garantidas para qualquer agente. A demonstração em vídeo ainda não foi publicada. Veja [experiências e capacidades](docs/guides/SHOWCASE.md).
+Explore outros exemplos no [showcase de gameplay](docs/guides/SHOWCASE.md).
 
 **Como funciona:** o mod fornece percepção, comunicação, ações e presença visual. A inteligência, o planejamento e a interpretação de referências externas dependem do agente conectado e das ferramentas a que ele tem acesso. O DOTOPIA não inclui um modelo de IA, leitor de vídeos do YouTube ou navegador próprio.
 
