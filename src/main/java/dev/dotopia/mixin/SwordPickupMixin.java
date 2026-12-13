@@ -1,6 +1,6 @@
 package dev.dotopia.mixin;
 
-import dev.dotopia.DotiumParticles;
+import dev.dotopia.gameplay.dotium.client.DotiumParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;

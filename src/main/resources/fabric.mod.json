@@ -10,7 +10,7 @@
 	"mixins": ["dotopia.client.mixins.json"],
 	"entrypoints": {
 		"main": ["dev.dotopia.Dotopia"],
-		"client": ["dev.dotopia.DotopiaClient", "dev.dotopia.avatar.AvatarClient"]
+		"client": ["dev.dotopia.gameplay.dotium.client.DotiumClient", "dev.dotopia.core.DotopiaClient", "dev.dotopia.avatar.AvatarClient"]
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",

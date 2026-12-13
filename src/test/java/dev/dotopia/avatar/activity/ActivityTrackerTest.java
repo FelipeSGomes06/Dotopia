@@ -1,8 +1,8 @@
 package dev.dotopia.avatar.activity;
 
-import dev.dotopia.CompanionActivity.Kind;
-import dev.dotopia.CompanionActivity.Signal;
-import dev.dotopia.CompanionActivity.Target;
+import dev.dotopia.core.CompanionActivity.Kind;
+import dev.dotopia.core.CompanionActivity.Signal;
+import dev.dotopia.core.CompanionActivity.Target;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

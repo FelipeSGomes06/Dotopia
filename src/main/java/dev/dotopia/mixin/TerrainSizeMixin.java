@@ -2,7 +2,7 @@ package dev.dotopia.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
-import dev.dotopia.LanternLight;
+import dev.dotopia.gameplay.dotium.client.LanternLight;
 import net.minecraft.client.renderer.DynamicGpuData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

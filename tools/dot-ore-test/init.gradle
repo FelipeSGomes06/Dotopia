@@ -6,7 +6,7 @@ rootProject {
 		def checks = tasks.register('dotOreTestJar', Jar) {
 			archiveClassifier = 'client-tests'
 			destinationDirectory = layout.buildDirectory.dir('client-tests')
-			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/DotOreGameTest*.class', 'dev/dotopia/HeldItemScenes*.class' }
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/gameplay/dotium/DotOreGameTest*.class', 'dev/dotopia/gameplay/dotium/HeldItemScenes*.class' }
 			from('tools/dot-ore-test/fabric.mod.json')
 		}
 		tasks.named('runClient') {

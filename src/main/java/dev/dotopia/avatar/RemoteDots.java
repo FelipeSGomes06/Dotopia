@@ -1,6 +1,6 @@
 package dev.dotopia.avatar;
 
-import dev.dotopia.DotSync;
+import dev.dotopia.network.DotSync;
 import dev.dotopia.avatar.activity.ActivityState;
 import dev.dotopia.avatar.animation.AvatarAnimator;
 import dev.dotopia.avatar.animation.AvatarPose;

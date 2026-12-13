@@ -1,8 +1,8 @@
 package dev.dotopia.avatar.activity;
 
-import dev.dotopia.CompanionActivity;
-import dev.dotopia.CompanionActivity.Kind;
-import dev.dotopia.CompanionActivity.Signal;
+import dev.dotopia.core.CompanionActivity;
+import dev.dotopia.core.CompanionActivity.Kind;
+import dev.dotopia.core.CompanionActivity.Signal;
 
 import java.util.ArrayDeque;
 

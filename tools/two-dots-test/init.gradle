@@ -8,7 +8,7 @@ rootProject {
 		def checks = tasks.register('twoDotsTestJar', Jar) {
 			archiveClassifier = 'two-dots-test'
 			destinationDirectory = layout.buildDirectory.dir('two-dots')
-			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/TwoDotsGameTest*.class' }
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/network/TwoDotsGameTest*.class' }
 			from('tools/two-dots-test/fabric.mod.json')
 		}
 		tasks.named('runClient') {
