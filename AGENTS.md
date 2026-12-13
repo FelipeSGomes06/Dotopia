@@ -5,8 +5,8 @@ lê também [`CLAUDE.md`](CLAUDE.md), que importa este arquivo. Regras completas
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## 1. Instrução permanente
-Antes de implementar qualquer funcionalidade, consulte a arquitetura atual e verifique se o workspace está
-sincronizado com a branch oficial. Não recrie estruturas antigas, não duplique módulos existentes e não ignore
+Antes de implementar qualquer funcionalidade, consulte a arquitetura atual na `main` e compare o workspace
+com a base oficial. Sincronização não significa apagar ou sobrescrever experimentos locais. Não recrie estruturas antigas, não duplique módulos existentes e não ignore
 decisões arquiteturais documentadas.
 
 Sempre que uma implementação alterar significativamente a arquitetura, a organização de arquivos, os contratos entre
@@ -16,12 +16,14 @@ faz parte da Definition of Done.
 
 ## 2. Regras essenciais
 - **Fonte de verdade:** a branch oficial no GitHub (`https://github.com/FelipeSGomes06/Dotopia`,
-  `feature/avatar-runtime-integration` até a V1 entrar na `main`). Antes de começar:
+  `main`, após o merge da V1). Antes de começar:
   1. `git status`;
   2. `git fetch`;
   3. comparar com a remota;
   4. preservar o trabalho local, inclusive arquivos fora do Git, mundos e configurações.
   - Workspace antigo: [`docs/REPOSITORY_MIGRATION.md`](docs/REPOSITORY_MIGRATION.md).
+  - Se o pedido for somente contextualização, use leitura do remoto (por exemplo `git fetch` e `git show origin/main:<arquivo>`); não execute pull, merge, rebase, checkout, commit, stash ou reorganização local. Não envie arquivos privados.
+  - Experimentos locais pertencem ao desenvolvedor. Integre-os à arquitetura vigente somente quando solicitado; preserve lógica, assets, testes e histórico.
 - **Produto:** projeto colaborativo de Breno Redusino e Felipe Gomes; módulos são responsabilidades técnicas
   compartilhadas. Pixie e Red são exemplos de companions, não identidades fixas: código, nomes e testes ficam
   genéricos. "Red" também é o serviço remoto da ponte (`Bridge`), que não está neste repositório e não deve ser
@@ -29,7 +31,7 @@ faz parte da Definition of Done.
 - **V1 congelada (2026-12-12):** só correções. Sem novos corpos, olhos, acessórios, itens, minérios, receitas,
   poderes ou sistemas sem decisão dos dois desenvolvedores.
 - **Git:**
-  - trabalhar em `feature/*`;
+  - trabalhar em `feature/*`, `fix/*` ou `docs/*` a partir da base apropriada;
   - nunca commitar direto na `main`, nunca `push --force`, nunca `reset --hard` sobre trabalho alheio;
   - push, merge, PR, tags e releases só com autorização.
 - **Segurança:** o repositório é público. Nada de tokens, `config/dotopia.json` reais, e-mails pessoais, caminhos
@@ -39,7 +41,8 @@ faz parte da Definition of Done.
   - cenas de cliente quando a mudança for visual;
   - mundos descartáveis, nunca mundos pessoais;
   - nunca rodar dois Gradle sobre o mesmo `build/`;
-  - nunca relatar teste que não foi executado.
+  - nunca relatar teste que não foi executado;
+  - alterações somente documentais: conferir fatos, links, exemplos e consistência; não declarar nova execução de build ou QA sem executá-la.
 - **Idioma:** documentação e relatórios em português brasileiro; código e identificadores em inglês.
 - **Estrutura de pacotes (definitiva na V1):** `dev.dotopia` (só o entrypoint `main`), `core` (Core, API, voz,
   TTS, ponte), `network` (`DotSync`), `gameplay.dotium` (lógica) e `gameplay.dotium.client` (render e efeitos),
@@ -47,7 +50,11 @@ faz parte da Definition of Done.
   não crie pacote de uma classe só sem motivo e não torne membros `public` só para atravessar pacotes. Código
   vindo da estrutura antiga (tudo em `dev.dotopia`): siga `docs/REPOSITORY_MIGRATION.md` §5.
 
-## 3. Guia de itens, animações e efeitos do Dotium
+## 3. Limites de produto e comunicação
+
+A V1 não contém um LLM próprio. Planejamento, interpretação de vídeos/imagens/links e decisões autônomas pertencem ao agente externo. Documente exemplos de gameplay como experiências demonstradas, não garantias universais. Preserve o escopo atual, a identidade genérica de cada Dot, os IDs do jogo, a separação entre cursor lógico e avatar, e a distinção entre funcionalidades entregues e backlog. O totem ainda não revive companions.
+
+## 4. Guia de itens, animações e efeitos do Dotium
 
 Ponto de partida para itens, animações e efeitos. Consulte diretamente os arquivos indicados para a mudança em questão; a investigação inicial já foi feita. Atualize esta seção quando mudar o fluxo. Guia de jogador: `docs/guides/DOTIUM.md`. O avatar fica ligado nas cenas de teste; para capturas só dos itens, grave `{"enabled":false}` em `build/client-tests/game/config/dotopia-avatar.json`.
 
@@ -113,7 +120,7 @@ Para testar dois Dots no mesmo mundo (LAN), rode `-I tools/two-dots-test/init.gr
 
 Para outro item, troque `-PheldItem`. Omitir `-PoffhandItem` coloca o mesmo item nas duas mãos. Sem `-PdotiumPreview=true`, o teste ainda salva as capturas principais. Execute uma cena por vez, pois compartilham o mundo de teste e os nomes das imagens.
 
-- O build roda os testes unitários e gera o JAR em `build/libs/`. O script `tools/dot-ore-test/init.gradle` empacota os testes visuais separadamente e usa um mundo descartável em `build/client-tests/game/`. A entrada e as cenas ficam em `tools/dot-ore-test/java/dev/dotopia/{DotOreGameTest,HeldItemScenes}.java`.
+- O build roda os testes unitários e gera o JAR em `build/libs/`. O script `tools/dot-ore-test/init.gradle` empacota os testes visuais separadamente e usa um mundo descartável em `build/client-tests/game/`. A entrada e as cenas ficam em `tools/dot-ore-test/java/dev/dotopia/gameplay/dotium/{DotOreGameTest,HeldItemScenes}.java`.
 - Examine as imagens em `build/client-tests/game/screenshots/`. Confira saque, repouso, mãos isoladas, terceira pessoa, água e céu. Procure ponta cortada, manga solta, braço duplicado, faíscas residuais e transparência incorreta. Um build aprovado sozinho não valida o visual.
 - Com a espada como item principal, a cena verifica a coleta real, simula as quatro cargas, executa um golpe no ar e captura partículas mínimas. Confira se as faixas continuam visíveis. A prévia salva `sword-000.png` a `sword-144.png` e 125 quadros da troca de mãos, a 20 quadros por segundo. A simulação das cargas não testa acertos em criaturas.
 - Consulte `docs/dotium/TESTES_ITENS.md`, `docs/dotium/media/Espada-Dotium.mp4` e `docs/dotium/media/Espada-Dotium.png`. Preserve referências úteis fora de `build/`, pois repetir a cena pode sobrescrever as capturas.
