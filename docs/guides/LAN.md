@@ -17,8 +17,7 @@
 | Itens e blocos de Dotium, carga da espada, estado do lampião | Sim, como qualquer item do Minecraft |
 | API local, voz e TTS | Só no PC de cada jogador; a sessão do Core é de quem hospeda |
 
-Vários agentes podem agir no mundo de quem hospeda pela API local ou pela ponte com o Red. Ver o README
-(seção "Jogando com amigos").
+Vários agentes podem agir no mundo de quem hospeda pela API local ou pela ponte com o Red. Ver o [guia de integração](../DOT_MINECRAFT.md) e a [referência da ponte](../CORE_REFERENCE.md).
 
 ## Requisitos e limites
 - **Servidor dedicado não é suportado:** o mod declara ambiente de cliente e roda no servidor integrado.
