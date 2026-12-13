@@ -18,7 +18,9 @@ log. **Nunca publique o seu `dotopia.json`:** ele contém o token da API e o da 
 | `tts.enabled`, `tts.timeout_seconds` | `true`, `30` | Narração das respostas (Windows, voz pt-BR) |
 | `ponte.url`, `ponte.token` | vazios | Ponte HTTPS de saída com o serviço Red; vazio = desligada |
 
-Detalhes da API e da ponte: [`../../README.md`](../../README.md) e [`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md).
+Detalhes da API e da ponte: [`../CORE_REFERENCE.md`](../CORE_REFERENCE.md) e [`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md).
+
+**Atenção:** habilitar comandos permite ao agente alterar o mundo e conceder itens. Conecte apenas agentes de confiança; desative `commands_enabled` se esse acesso não for desejado.
 
 ## `config/dotopia-avatar.json` — avatar
 | Campo | Padrão | Uso |
