@@ -30,6 +30,8 @@ import java.util.concurrent.CompletableFuture;
  */
 final class RemoteDots {
 	private static final Logger LOG = LoggerFactory.getLogger("dotopia/avatar");
+	/** Ids from another client only pass a format check, so bound the cache instead of trusting the catalog. */
+	private static final int MAX_CACHED_MODELS = 32;
 
 	private final Map<UUID, DotSync.Look> looks = new HashMap<>();
 	private final Map<UUID, Remote> shown = new HashMap<>();
@@ -66,6 +68,7 @@ final class RemoteDots {
 	void clear() {
 		looks.clear();
 		shown.clear();
+		models.clear();
 	}
 
 	void tick(Minecraft mc) {
@@ -123,6 +126,8 @@ final class RemoteDots {
 
 	private CompletableFuture<AvatarModel> model(DotSync.Look look) {
 		AvatarAppearance a = new AvatarAppearance(look.body(), look.color(), look.eyes(), look.material(), look.accessory());
+		if (models.size() >= MAX_CACHED_MODELS && !models.containsKey(a))
+			models.values().removeIf(f -> shown.values().stream().noneMatch(r -> r.model == f));
 		return models.computeIfAbsent(a, k -> CompletableFuture
 				.supplyAsync(() -> AvatarClient.loadModel(AvatarClient.modResources(), k))
 				.whenComplete((m, e) -> {
