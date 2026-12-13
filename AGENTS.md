@@ -41,6 +41,11 @@ faz parte da Definition of Done.
   - nunca rodar dois Gradle sobre o mesmo `build/`;
   - nunca relatar teste que não foi executado.
 - **Idioma:** documentação e relatórios em português brasileiro; código e identificadores em inglês.
+- **Estrutura de pacotes (definitiva na V1):** `dev.dotopia` (só o entrypoint `main`), `core` (Core, API, voz,
+  TTS, ponte), `network` (`DotSync`), `gameplay.dotium` (lógica) e `gameplay.dotium.client` (render e efeitos),
+  `avatar` (runtime, customização, Dots remotos) e `mixin`. Classe nova vai para o pacote da sua responsabilidade;
+  não crie pacote de uma classe só sem motivo e não torne membros `public` só para atravessar pacotes. Código
+  vindo da estrutura antiga (tudo em `dev.dotopia`): siga `docs/REPOSITORY_MIGRATION.md` §5.
 
 ## 3. Guia de itens, animações e efeitos do Dotium
 

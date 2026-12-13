@@ -63,8 +63,12 @@ scripts são exemplos locais, não requisitos.
   config própria (`config/dotopia-avatar.json`, `enabled: false` desliga), e qualquer falha dele é registrada e
   desliga só o avatar. O mod roda no cliente e no servidor integrado (single-player/LAN); servidor dedicado não é
   suportado.
-- Conteúdo de Dotium e `DotSync` vivem no entrypoint `main` (`dev.dotopia.Dotopia`). IDs `dotopia:*` publicados nunca
-  mudam (mundos guardam os IDs).
+- Pacotes (definitivos na V1): `core` (Core, API, voz, TTS, ponte), `network` (`DotSync`), `gameplay.dotium`
+  (lógica) e `gameplay.dotium.client` (render), `avatar` (runtime, customização, `RemoteDots`), `mixin`. O
+  entrypoint `main` (`dev.dotopia.Dotopia`) só chama `DotiumContent.register()` e `DotSync.register()`; os de
+  cliente são `DotiumClient`, `DotopiaClient` e `AvatarClient`, nessa ordem. `core/` não importa `avatar` nem
+  `gameplay` (há teste). Não torne membros públicos só para atravessar pacotes. Ver
+  `docs/REPOSITORY_MIGRATION.md` §1–§2. IDs `dotopia:*` publicados nunca mudam (mundos guardam os IDs).
 - Sem parsing de GLB nem I/O por frame: carregar em thread de trabalho, desenhar de dados imutáveis.
   Custo de CPU por frame: `-Ddotopia.avatar.profile=true` registra média e máximo a cada 1.200 frames.
 

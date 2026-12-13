@@ -39,17 +39,24 @@ Regras:
 ## 3. Padrões de código
 - **Nomes em inglês**, com responsabilidade clara (`AvatarModelLoader`, `DotiumSword`). Documentação e mensagens de
   commit podem ser em português brasileiro.
-- **Pacotes:**
-  - `dev.dotopia` tem o Core, o registro de gameplay e o `DotSync`;
-  - `dev.dotopia.avatar.*` tem o Avatar Runtime e a customização;
-  - `dev.dotopia.mixin` tem os mixins.
-  - Novos conjuntos coesos podem ganhar subpacote, com registro em REPOSITORY_MIGRATION.md.
+- **Pacotes** (estrutura definitiva da V1; detalhes em REPOSITORY_MIGRATION.md §1–§2):
+  - `dev.dotopia`: só o entrypoint `main` (`Dotopia`);
+  - `dev.dotopia.core`: Companion Core, API, voz, TTS e ponte (`DotopiaClient` é o entrypoint);
+  - `dev.dotopia.network`: sincronização multiplayer (`DotSync`);
+  - `dev.dotopia.gameplay.dotium`: lógica do Dotium; `...dotium.client`: render e efeitos (`DotiumClient`);
+  - `dev.dotopia.avatar.*`: Avatar Runtime, customização e Dots remotos;
+  - `dev.dotopia.mixin`: mixins.
+  - Classe nova vai para o pacote da responsabilidade dela. Não crie pacote de uma classe só sem motivo e não torne
+    membros `public` só para atravessar pacotes: se a classe precisa de estado interno de outra, ela pertence ao
+    pacote dessa outra. Pacote novo ou fronteira nova entra em REPOSITORY_MIGRATION.md.
+  - Testes JUnit ficam no mesmo pacote da classe testada (`src/test/java/dev/dotopia/<pacote>/`).
 - **Classes coesas**, métodos pequenos, dados imutáveis depois da carga. Evite classes gigantes, duplicação e
   abstrações sem uso concreto.
 - **Gameplay separado de renderização:** o servidor decide o estado (por exemplo `CUSTOM_MODEL_DATA`); o cliente
   só desenha.
 - **Itens e blocos:**
-  - registro no entrypoint `main` (`Dotopia`);
+  - registro em `gameplay/dotium/DotiumContent.register()` (chamado pelo entrypoint `main`); render e efeitos em
+    `gameplay/dotium/client/`, inicializados em `DotiumClient`;
   - IDs `dotopia:<snake_case>`, nunca renomeados depois de publicados (mundos guardam os IDs);
   - dados (receitas, loot, tags, worldgen) em `src/main/resources/data/dotopia/`;
   - visual em `assets/dotopia/`;
@@ -62,7 +69,7 @@ Regras:
 - **Threads:** I/O e parsing fora da thread de render. A troca de estado acontece na thread do cliente ou do
   servidor. Nada de I/O por frame.
 - **Assets:** o runtime lê só o que o `processResources` copia da release. Nunca editar arquivos da release à mão.
-  Texturas e sons gerados por script são regenerados pelo gerador em `tools/`.
+  Texturas e sons gerados por script são regenerados pelo gerador em `tools/dotium/` (rodar da raiz do repositório).
 - **Configurações:**
   - `config/dotopia.json` (Core) e `config/dotopia-avatar.json` (avatar);
   - valores inválidos voltam ao padrão com log; o jogo nunca cai;

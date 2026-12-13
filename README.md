@@ -324,26 +324,26 @@ Requer o JDK 25 (`JAVA_HOME` apontando para ele).
 .\gradlew.bat runClient
 ```
 
-O `build` gera `build\libs\dotopia-<versão>.jar` e roda a suíte JUnit (`src\test`: Core, `DotSync` e avatar).
+O `build` gera `build\libs\dotopia-<versão>.jar` e roda a suíte JUnit (`src\test`: Core, rede e avatar).
 Testes de cliente opt-in, arquitetura e padrões: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) e
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Código em `src\main\java\dev\dotopia`:
+Código em `src\main\java\dev\dotopia` (pacotes descritos em [docs/REPOSITORY_MIGRATION.md](docs/REPOSITORY_MIGRATION.md)):
 
 | Arquivo | Papel |
 | --- | --- |
-| `DotopiaClient` | entrada do mod, ciclo de sessão, `/dotopia`, eventos do Fabric |
-| `ApiServer` | `HttpServer` do JDK, autenticação e rotas |
-| `EventLog` | buffer limitado de eventos com IDs monotônicos e long poll |
-| `Action` / `Actions` | validação das ações, fila limitada e idempotência |
-| `Session` | sessão, snapshot de posição e cursor lógico |
-| `WorldOps` | execução no servidor integrado, limites e bloqueios |
-| `VoiceInput` | push-to-talk, Java Sound, whisper-cli |
-| `Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
-| `Bridge` | ponte opcional com o Red: long poll de saída, repassa à API local |
+| `core/DotopiaClient` | entrada do Core, ciclo de sessão, `/dotopia`, eventos do Fabric |
+| `core/ApiServer` | `HttpServer` do JDK, autenticação e rotas |
+| `core/EventLog` | buffer limitado de eventos com IDs monotônicos e long poll |
+| `core/Action` / `Actions` | validação das ações, fila limitada e idempotência |
+| `core/Session` | sessão, snapshot de posição e cursor lógico |
+| `core/WorldOps` | execução no servidor integrado, limites e bloqueios |
+| `core/VoiceInput` | push-to-talk, Java Sound, whisper-cli |
+| `core/Speech` | System.Speech via script PowerShell fixo (`resources/dotopia/speak.ps1`) |
+| `core/Bridge` | ponte opcional com o Red: long poll de saída, repassa à API local |
 | `avatar/` | Avatar Runtime opcional: carrega os GLB da release V1 (`avatar-engine/`), compõe, anima e desenha o avatar, editor de customização, Dots remotos; config `config/dotopia-avatar.json` |
-| `DotSync` | sincronização da aparência dos Dots em LAN |
-| `Dotopia`, `DotOreBlock`, `DotiumSword`, `DotiumLantern` + classes de render do Dotium | conteúdo de gameplay (ver [docs/guides/DOTIUM.md](docs/guides/DOTIUM.md)) |
+| `network/DotSync` | sincronização da aparência dos Dots em LAN |
+| `Dotopia` (entrypoint `main`), `gameplay/dotium/` (lógica) e `gameplay/dotium/client/` (render) | conteúdo de gameplay (ver [docs/guides/DOTIUM.md](docs/guides/DOTIUM.md)) |
 
 ## Validação histórica do Core (08/12/2026, Windows 11, `runClient`, mundo descartável)
 
