@@ -1,0 +1,15 @@
+{
+  "parent": "dotopia:block/dot_ore",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [7, 13, 0],
+      "translation": [-1.45, 5.42, -1.05],
+      "scale": [0.235, 0.235, 0.235]
+    },
+    "firstperson_lefthand": {
+      "rotation": [7, 193, 0],
+      "translation": [-1.45, 5.42, -1.05],
+      "scale": [0.235, 0.235, 0.235]
+    }
+  }
+}

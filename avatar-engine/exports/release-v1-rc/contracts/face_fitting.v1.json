@@ -1,0 +1,189 @@
+{
+  "_doc": "Limites de olhar por combina\u00e7\u00e3o corpo \u00d7 estilo (graus: yaw, pitch, roll), lidos dos registros de build selados. O renderer limita o olhar a estes valores; a tabela de olhar completa vem nos extras do GLB do rosto.",
+  "units": "deg",
+  "bodies": {
+    "body_sphere": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          2.8
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          2.8
+        ],
+        "gaze_correctives": false
+      }
+    },
+    "body_bunny": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          2.8
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          2.8
+        ],
+        "gaze_correctives": false
+      }
+    },
+    "body_capsule": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_rounded_triangle": {
+      "eyes_oval": {
+        "limits_deg": null
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          8.0,
+          6.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_flower": {
+      "eyes_oval": {
+        "limits_deg": [
+          8.0,
+          6.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          8.0,
+          6.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_frog": {
+      "eyes_oval": {
+        "limits_deg": [
+          6.0,
+          4.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          6.0,
+          4.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_heart": {
+      "eyes_oval": {
+        "limits_deg": [
+          10.0,
+          7.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          10.0,
+          7.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_butterfly": {
+      "eyes_oval": {
+        "limits_deg": [
+          8.0,
+          6.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          8.0,
+          6.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_rosette": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_rounded_polygon": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    },
+    "body_rounded_diamond": {
+      "eyes_oval": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ]
+      },
+      "eyes_dot": {
+        "limits_deg": [
+          12.0,
+          8.0,
+          0.0
+        ],
+        "gaze_correctives": true
+      }
+    }
+  }
+}

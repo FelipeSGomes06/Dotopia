@@ -1,0 +1,29 @@
+// Opt-in only: two clients in one LAN world. Run "-Ptwo=host" first, then "-Ptwo=guest" from a copy of the project.
+rootProject {
+	afterEvaluate {
+		def role = providers.gradleProperty('two').getOrElse('host')
+		def game = "build/two-dots/${role}"
+		loom.runs.named('client') { runDir game; programArgs('--username', role == 'host' ? 'Anfitriao' : 'Amigo') }
+		sourceSets.test.java.srcDir('tools/two-dots-test/java')
+		def checks = tasks.register('twoDotsTestJar', Jar) {
+			archiveClassifier = 'two-dots-test'
+			destinationDirectory = layout.buildDirectory.dir('two-dots')
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/network/TwoDotsGameTest*.class' }
+			from('tools/two-dots-test/fabric.mod.json')
+		}
+		tasks.named('runClient') {
+			classpath(checks)
+			systemProperty 'fabric.client.gametest', 'true'
+			systemProperty 'test.two', role
+			def config = project.file("${game}/config")
+			doFirst {
+				config.mkdirs()
+				// Separate API ports so both clients start; distinct looks so each Dot is recognisable.
+				new File(config, 'dotopia.json').text = "{\"port\":${role == 'host' ? 18771 : 18772},\"commands_enabled\":false,\"voice\":{\"enabled\":false},\"tts\":{\"enabled\":false}}"
+				new File(config, 'dotopia-avatar.json').text = role == 'host'
+						? '{"appearance":{"body":"body_sphere","color":"color_coral","eyes":"eyes_oval","material":"mat_smooth","accessory":"acc_headphones"}}'
+						: '{"appearance":{"body":"body_heart","color":"color_cyan","eyes":"eyes_dot","material":"mat_fuzzy","accessory":"acc_crown"}}'
+			}
+		}
+	}
+}

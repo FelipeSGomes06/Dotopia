@@ -1,0 +1,17 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.1 Contexto geral do sistema
+flowchart LR
+    host["Jogador host<br/>(PC Windows)"]
+    visitor["Visitante LAN<br/>(sem mod)"]
+    mc["Minecraft Java 26.4<br/>+ mod Dotopia"]
+    agent["Agente Dot<br/>(externo, UNKNOWN)"]
+    red["Servidor Red<br/>(Rust, VPS HTTPS)"]
+    whisper["whisper-cli local"]
+    tts["Windows System.Speech"]
+
+    host -- "chat /dotopia, tecla V" --> mc
+    visitor -- "chat /dotopia" --> mc
+    agent -- "HTTP 127.0.0.1 (mesmo PC)" --> mc
+    agent -- "HTTPS /api/editor/minecraft" --> red
+    mc -- "long poll de saida /api/ponte" --> red
+    mc --> whisper
+    mc --> tts

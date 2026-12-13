@@ -1,0 +1,125 @@
+{
+  "contract_version": "0.1.0-handoff",
+  "status": "DESCRIPTIVE — documents what exists at commit f0c7447; it is not an implemented API for avatars",
+  "source": { "repository": "Dotopia", "branch": "main", "commit": "f0c7447235e3f7e09898547c2f5ebdcd6bbe16e1", "analysis_date": "2026-12-10" },
+  "classification_legend": ["VERIFIED", "DOCUMENTED", "INFERRED", "PROPOSED", "UNKNOWN", "NOT_IMPLEMENTED"],
+
+  "platform": {
+    "edition": { "value": "Minecraft Java Edition", "status": "VERIFIED" },
+    "minecraft_version": { "value": "26.4", "status": "VERIFIED", "evidence": "gradle.properties:8; runtime log" },
+    "loader": { "value": "Fabric Loader 0.20.1", "status": "VERIFIED" },
+    "fabric_api": { "value": "0.169.2+26.4", "status": "VERIFIED" },
+    "mappings": { "value": "official Mojang names, no remapping (Loom 1.19.7)", "status": "VERIFIED" },
+    "java": { "value": "25", "status": "VERIFIED" },
+    "side": { "value": "client-only (fabric.mod.json environment=client)", "status": "VERIFIED" },
+    "graphics_backends": { "value": ["OpenGL", "Vulkan"], "status": "VERIFIED", "evidence": "net.minecraft.client.PreferredGraphicsApi {DEFAULT, OPENGL, VULKAN}; local run used Vulkan" },
+    "bedrock_or_mobile_minecraft": { "value": false, "status": "VERIFIED", "note": "No Bedrock/Pocket support anywhere. 'Mobile' in this ecosystem means the external agent reaching the game through the Red bridge." },
+    "dedicated_server": { "value": false, "status": "VERIFIED", "note": "Only the host's integrated server (single-player, optionally opened to LAN)." }
+  },
+
+  "companion_today": {
+    "has_visual_body": { "value": false, "status": "NOT_IMPLEMENTED" },
+    "entity_type_registered": { "value": false, "status": "VERIFIED" },
+    "renderer": { "value": null, "status": "NOT_IMPLEMENTED" },
+    "animation_system": { "value": null, "status": "NOT_IMPLEMENTED" },
+    "appearance_customization": { "value": null, "status": "NOT_IMPLEMENTED" },
+    "identity": { "value": "Actions.Dot(id, name); id in {local, principal, cta_*}", "status": "VERIFIED", "evidence": "Actions.java:16-30" },
+    "position": { "value": "logical invisible cursor per session (Session.cursorX/Y/Z), moved by 'move'", "status": "VERIFIED" },
+    "ai_in_repository": { "value": false, "status": "VERIFIED", "note": "Agent 'Dot' is external; its implementation is UNKNOWN." }
+  },
+
+  "local_api": {
+    "status": "VERIFIED",
+    "bind": "127.0.0.1:8765 (config.port)",
+    "auth": "Authorization: Bearer <config.token>, constant-time compare, all routes",
+    "error_body": { "error": "string", "message": "string" },
+    "routes": [
+      { "method": "GET", "path": "/v1/session", "returns": "instance_id, session (or null), latest_event_id" },
+      { "method": "GET", "path": "/v1/events", "query": { "after": "int>=0", "wait_ms": "int>=0, capped 25000" }, "limits": { "max_long_polls": 4, "buffer_events": 100 }, "errors": [400, 410, 429] },
+      { "method": "POST", "path": "/v1/actions", "body_max_bytes": 16384, "success": "202 queued (not executed)", "errors": [400, 409, 413, 429], "optional_headers": ["X-Dotopia-Dot-Id", "X-Dotopia-Dot-Nome"] }
+    ],
+    "events": ["world.opened", "world.closed", "player.message", "action.result"],
+    "actions": ["inspect", "move", "place_block", "break_block", "say", "command"],
+    "execution": "integrated server tick, up to 4 actions per tick; 'say' TTS on client thread",
+    "idempotency": "(dot.id, request_id) per session, LRU 1024",
+    "schemas": ["schemas/action-request.schema.json", "schemas/event.schema.json"],
+    "openapi": "contracts/openapi-dotopia-local-api.yaml"
+  },
+
+  "bridge": {
+    "status": "VERIFIED",
+    "direction": "outbound from the mod to the Red server (long poll), no inbound port",
+    "routes_tunneled": ["GET v1/session", "GET v1/events", "POST v1/actions"],
+    "red_error_body": { "erro": "string", "mensagem": "string", "campos": "array" },
+    "openapi": "contracts/openapi-red-bridge.yaml"
+  },
+
+  "signals_usable_by_an_avatar": [
+    { "signal": "world entered / left", "source": "world.opened / world.closed events, DotopiaClient.session", "status": "VERIFIED" },
+    { "signal": "player talked to the Dot (text or voice)", "source": "player.message (source=text|voice)", "status": "VERIFIED" },
+    { "signal": "Dot speaks (start)", "source": "action.result type=say ok=true result.tts=queued", "status": "VERIFIED", "limitation": "no end-of-speech event; duration only in log" },
+    { "signal": "Dot acted (success/failure)", "source": "action.result ok / error", "status": "VERIFIED" },
+    { "signal": "Dot focus point", "source": "Session cursor (move / inspect)", "status": "VERIFIED" },
+    { "signal": "host is recording voice", "source": "VoiceInput.recording (private field, no event)", "status": "INFERRED", "limitation": "needs accessor or event (decision D-10)" },
+    { "signal": "action accepted (thinking)", "source": "HTTP 202 only, not an event", "status": "NOT_IMPLEMENTED" },
+    { "signal": "emotion / expression", "source": null, "status": "NOT_IMPLEMENTED" }
+  ],
+
+  "render_platform_capabilities": {
+    "status": "VERIFIED (signatures via javap); behaviour INFERRED until a PoC runs",
+    "extract_submit_pipeline": "EntityRenderer.extractRenderState(T,S,float) -> submit(S, PoseStack, SubmitNodeCollector, CameraRenderState)",
+    "per_frame_custom_geometry": "OrderedSubmitNodeCollector.submitCustomGeometry(PoseStack, RenderType, CustomGeometryRenderer{render(PoseStack.Pose, VertexConsumer)})",
+    "fabric_level_events": ["LevelRenderEvents.COLLECT_SUBMITS (LevelSubmitContext: submitNodeCollector, poseStack, gameRenderer, levelRenderer, levelState)", "LevelExtractionEvents.END_EXTRACTION (LevelExtractionContext: level, camera, deltaTracker)"],
+    "custom_pipelines": "RenderPipeline.Builder with vertex/fragment shaders, defines, bind group layouts, depth-stencil state, primitive topology",
+    "render_type_creation": "RenderType.create(String, RenderSetup) package-private; reachable through fabric-transitive-access-wideners-v1 (INFERRED)",
+    "primitive_topologies": ["TRIANGLES", "QUADS", "TRIANGLE_STRIP", "TRIANGLE_FAN", "LINES", "POINTS"],
+    "depth_bias": "DepthStencilState(CompareOp, writeDepth, depthBiasScaleFactor, depthBiasConstant)",
+    "entity_vertex_format": ["Position", "Color", "UV0", "UV1 overlay", "UV2 lightmap", "Normal"],
+    "tangents": false,
+    "lighting_model_vanilla_entity": "two directional lights + ambient, multiplied by lightmap, then fog (entity.vsh/fsh, GLSL 330)",
+    "order_independent_transparency": true,
+    "anti_aliasing": { "value": false, "status": "VERIFIED (no MSAA/FXAA/SMAA/TAA classes by name)" },
+    "gltf_glb_loader": { "value": false, "status": "VERIFIED" },
+    "morph_targets": { "value": false, "status": "VERIFIED" },
+    "skeletal_animation_for_custom_meshes": { "value": false, "status": "VERIFIED" },
+    "near_plane": { "value": 0.05, "status": "INFERRED (literal in GameRenderer)" },
+    "depth_buffer_format": { "value": null, "status": "UNKNOWN" },
+    "shaderpack_compatibility": { "value": null, "status": "UNKNOWN (no Iris/Sodium/OptiFine in project; availability for 26.4 not checked)" }
+  },
+
+  "avatar_asset_compatibility_preliminary": {
+    "glb_container": { "status": "NOT_IMPLEMENTED", "path": "needs minimal loader for the exported subset" },
+    "triangulated_meshes": { "status": "INFERRED_OK", "via": "custom RenderType with TRIANGLES or degenerate quads" },
+    "node_hierarchy_trs": { "status": "INFERRED_OK", "via": "PoseStack per node before emitting its mesh" },
+    "morph_targets_including_negative_weights": { "status": "INFERRED_OK", "via": "CPU blending before emission, no clamping" },
+    "matcap_materials": { "status": "INFERRED_OK", "via": "custom fragment shader + extra sampler; must keep lightmap and fog" },
+    "fur_shells": { "status": "INFERRED_COSTLY", "via": "multiple translucent passes; optional, off by default" },
+    "anchors_for_composition": { "status": "PROPOSED" },
+    "pbr_normal_maps": { "status": "NOT_SUPPORTED_BY_VANILLA_FORMAT", "reason": "no tangents in ENTITY vertex format" }
+  },
+
+  "recommended_extension_points": [
+    { "point": "new client entrypoint/registration for the avatar module", "status": "PROPOSED", "touches_core": false },
+    { "point": "read DotopiaClient.session (volatile) for world/host state", "status": "PROPOSED", "touches_core": false },
+    { "point": "read DotopiaClient.EVENTS.poll(after, 0) on client tick for action.result / player.message", "status": "PROPOSED", "touches_core": false },
+    { "point": "LevelRenderEvents.COLLECT_SUBMITS + submitCustomGeometry with a custom RenderType", "status": "PROPOSED", "touches_core": false },
+    { "point": "optional new events (speech end, recording, accepted) in the core", "status": "PROPOSED", "touches_core": true, "decision": "D-10" }
+  ],
+
+  "constraints_for_integration": [
+    { "id": "C-1", "rule": "Keep the mod client-only; registering an EntityType likely breaks vanilla LAN visitors (README:114-115).", "status": "INFERRED" },
+    { "id": "C-2", "rule": "Shaders must compile on OpenGL and Vulkan backends.", "status": "VERIFIED (both backends exist)" },
+    { "id": "C-3", "rule": "Do not change Action/Actions/ApiServer/Bridge/WorldOps/Surroundings/EventLog for the PoC.", "status": "PROPOSED" },
+    { "id": "C-4", "rule": "Render work on the render thread only; world state from the integrated server is not thread-safe for the client.", "status": "INFERRED" }
+  ],
+
+  "minimum_poc": {
+    "status": "PROPOSED",
+    "name": "Matcap sphere that follows the host and reacts to action.result",
+    "acceptance": ["runs on OpenGL and Vulkan", "no regression in R1-R19 (14_TESTING_AND_REGRESSION.md)", "vanilla LAN visitor can still use /dotopia", "zero edits to core classes listed in C-3"]
+  },
+
+  "open_decisions": ["D-1 virtual vs entity", "D-2 who sees the avatar", "D-3 simultaneous avatars", "D-4 size/position", "D-5 shaderpack compatibility", "D-6 where appearance lives", "D-7 own GLB loader vs library", "D-8 dynamic vs pre-composed", "D-9 fur shells", "D-10 new core events", "D-11 customization UI"],
+
+  "measured_benchmarks": []
+}

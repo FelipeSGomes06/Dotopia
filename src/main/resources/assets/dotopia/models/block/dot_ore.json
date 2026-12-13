@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#stone",
+    "stone": "dotopia:block/dot_ore",
+    "crystals": "dotopia:block/dot_ore_glow"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "up": { "texture": "#stone", "cullface": "up" },
+        "down": { "texture": "#stone", "cullface": "down" },
+        "north": { "texture": "#stone", "cullface": "north" },
+        "south": { "texture": "#stone", "cullface": "south" },
+        "east": { "texture": "#stone", "cullface": "east" },
+        "west": { "texture": "#stone", "cullface": "west" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "light_emission": 15,
+      "shade_direction_override": "up",
+      "faces": {
+        "up": { "texture": "#crystals", "cullface": "up" },
+        "down": { "texture": "#crystals", "cullface": "down" },
+        "north": { "texture": "#crystals", "cullface": "north" },
+        "south": { "texture": "#crystals", "cullface": "south" },
+        "east": { "texture": "#crystals", "cullface": "east" },
+        "west": { "texture": "#crystals", "cullface": "west" }
+      }
+    }
+  ]
+}

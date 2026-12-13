@@ -1,0 +1,48 @@
+{
+  "_doc": "body_bunny (Phase 2). Unidades em R (raio do corpo = 0,5 m). Eixos do corpo: x = esquerda do personagem (direita da imagem frontal), y = trás, z = cima; origem = centro do corpo. Medidas frontais de docs/specifications/data/pixie_analysis.json; profundidades (y) e espessuras são INFERIDAS. Histórico em previews/phase-02-pixie/iterations.md.",
+  "iteration": 2,
+  "body": {
+    "radii": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "ears": {
+    "ear_right": {
+      "_doc": "orelha direita do personagem = esquerda da imagem: maior, quase vertical",
+      "centre": [
+        -0.1137,
+        0.06,
+        1.2671
+      ],
+      "radii": [
+        0.3271,
+        0.24,
+        0.4032
+      ],
+      "lean_deg": -6.7507,
+      "back_tilt_deg": 8.0
+    },
+    "ear_left": {
+      "_doc": "orelha esquerda do personagem = direita da imagem: menor, mais baixa, no 'ombro'",
+      "centre": [
+        0.4987,
+        0.06,
+        1.1005
+      ],
+      "radii": [
+        0.3266,
+        0.24,
+        0.4085
+      ],
+      "lean_deg": -3.6675,
+      "back_tilt_deg": 8.0
+    }
+  },
+  "blend_k": 0.085,
+  "mesh": {
+    "source_cell_R": 0.018,
+    "runtime_target_faces": 1800
+  }
+}

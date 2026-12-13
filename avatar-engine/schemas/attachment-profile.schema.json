@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dotopia.local/schemas/attachment-profile.schema.json",
+  "title": "DOTOPIA Attachment Profile (por corpo) — rascunho v0",
+  "description": "Transformações dos anchors semânticos de um corpo, em espaço do bone 'body' (glTF: Y-up, frente +Z, 1 unidade = 1 bloco). Rotação em graus Euler XYZ.",
+  "type": "object",
+  "required": ["body", "profile_version", "anchors"],
+  "$defs": {
+    "vec3": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+    "transform": {
+      "type": "object",
+      "required": ["position"],
+      "properties": {
+        "position": { "$ref": "#/$defs/vec3" },
+        "rotation_deg": { "$ref": "#/$defs/vec3" },
+        "scale": { "$ref": "#/$defs/vec3" },
+        "surface_normal": { "$ref": "#/$defs/vec3", "description": "Normal da superfície no ponto de encaixe, para alinhamento" }
+      }
+    }
+  },
+  "properties": {
+    "body": { "type": "string", "pattern": "^body_" },
+    "profile_version": { "type": "string" },
+    "body_center_height": { "type": "number", "description": "Altura do bone 'hover' acima de 'root', em blocos" },
+    "anchors": {
+      "type": "object",
+      "required": ["eye_left", "eye_right", "glasses_anchor", "head_anchor", "left_anchor", "right_anchor", "bottom_anchor"],
+      "additionalProperties": { "$ref": "#/$defs/transform" }
+    },
+    "gaze_limits_deg": {
+      "type": "object",
+      "properties": { "yaw": { "type": "number" }, "pitch": { "type": "number" } },
+      "description": "Amplitude máxima de gaze antes de os olhos descolarem da superfície"
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Chave = id de componente (ex.: acc_headphones). Substitui a transformação do anchor e/ou indica variante de geometria.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "transform": { "$ref": "#/$defs/transform" },
+          "variant_model": { "type": "string", "description": "ex.: acc_headphones@body_bunny" }
+        }
+      }
+    },
+    "forbidden": { "type": "array", "items": { "type": "string" }, "description": "Componentes incompatíveis com este corpo" }
+  }
+}

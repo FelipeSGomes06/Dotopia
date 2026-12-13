@@ -1,0 +1,59 @@
+{
+  "family": "radial_body",
+  "kind": "fourier_star",
+  "scale_m": 0.4902,
+  "r0": 0.984027,
+  "harmonics_k_cos_sin_about_up": [
+    [
+      6,
+      -0.002034,
+      0.070429
+    ],
+    [
+      12,
+      0.015072,
+      0.001006
+    ],
+    [
+      18,
+      0.000552,
+      -0.004916
+    ],
+    [
+      24,
+      -0.001448,
+      -0.000411
+    ],
+    [
+      30,
+      -0.000257,
+      0.00099
+    ],
+    [
+      36,
+      0.000107,
+      0.000105
+    ]
+  ],
+  "half_depth_m": 0.42,
+  "fade": [
+    0.5,
+    1.0
+  ],
+  "_doc": "silhueta = Fourier do ícone (k múltiplo de 6, fase medida: lóbulos a 45°+60°n); profundidade = interpretação",
+  "_doc_fade": "iter-02: modulação da silhueta só em r/rho ∈ [0,5; 1] (rosto = domo liso; olhos deslizam sem ondulação)",
+  "_doc_kind": "iter-02 testou: depth_puff 0,6/1,0 (gomos de abóbora), fade 0,65/0,8 (vincos em V), puff_union (núcleo + 6 lóbulos, ajuste RMS 2,8 mm: lê como cacho de esferas). Todas rejeitadas; mantida a estrela de Fourier da iter-01. Parâmetros puff_* preservados só como registro da exploração (ignorados por kind=fourier_star).",
+  "lobe_count": 6,
+  "lobe_phase_deg": 45.0,
+  "lobe_offset_m": 0.32,
+  "lobe_radius_m": 0.19,
+  "lobe_depth_scale": 1.0,
+  "core_radius_m": 0.36,
+  "core_half_depth_m": 0.42,
+  "smooth_k_m": 0.045,
+  "_fit": {
+    "method": "grid + coordinate search, RMS radial error vs measured contour over 360 directions",
+    "rms_m": 0.00278,
+    "max_m": 0.00528
+  }
+}

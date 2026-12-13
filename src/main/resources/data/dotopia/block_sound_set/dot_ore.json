@@ -1,0 +1,7 @@
+{
+  "break_sound": "dotopia:block.dot_ore.break",
+  "hit_sound": "dotopia:block.dot_ore.hit",
+  "place_sound": "minecraft:block.amethyst_block.place",
+  "step_sound": "minecraft:block.amethyst_block.step",
+  "fall_sound": "minecraft:block.amethyst_block.fall"
+}

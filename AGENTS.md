@@ -1,0 +1,119 @@
+# DOTOPIA — instruções compartilhadas para agentes
+
+Vale para qualquer agente de desenvolvimento (Claude Code, ChatGPT Work, Codex e outros) e para pessoas. Claude Code
+lê também [`CLAUDE.md`](CLAUDE.md), que importa este arquivo. Regras completas de contribuição:
+[`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## 1. Instrução permanente
+Antes de implementar qualquer funcionalidade, consulte a arquitetura atual e verifique se o workspace está
+sincronizado com a branch oficial. Não recrie estruturas antigas, não duplique módulos existentes e não ignore
+decisões arquiteturais documentadas.
+
+Sempre que uma implementação alterar significativamente a arquitetura, a organização de arquivos, os contratos entre
+módulos ou os procedimentos de desenvolvimento, atualize os documentos correspondentes (`docs/ARCHITECTURE.md`,
+`docs/CONTRIBUTING.md`, `docs/REPOSITORY_MIGRATION.md`) no mesmo conjunto de commits. A documentação arquitetural
+faz parte da Definition of Done.
+
+## 2. Regras essenciais
+- **Fonte de verdade:** a branch oficial no GitHub (`https://github.com/FelipeSGomes06/Dotopia`,
+  `feature/avatar-runtime-integration` até a V1 entrar na `main`). Antes de começar:
+  1. `git status`;
+  2. `git fetch`;
+  3. comparar com a remota;
+  4. preservar o trabalho local, inclusive arquivos fora do Git, mundos e configurações.
+  - Workspace antigo: [`docs/REPOSITORY_MIGRATION.md`](docs/REPOSITORY_MIGRATION.md).
+- **Produto:** projeto colaborativo de Breno Redusino e Felipe Gomes; módulos são responsabilidades técnicas
+  compartilhadas. Pixie e Red são exemplos de companions, não identidades fixas: código, nomes e testes ficam
+  genéricos. "Red" também é o serviço remoto da ponte (`Bridge`), que não está neste repositório e não deve ser
+  modificado daqui.
+- **V1 congelada (2026-12-12):** só correções. Sem novos corpos, olhos, acessórios, itens, minérios, receitas,
+  poderes ou sistemas sem decisão dos dois desenvolvedores.
+- **Git:**
+  - trabalhar em `feature/*`;
+  - nunca commitar direto na `main`, nunca `push --force`, nunca `reset --hard` sobre trabalho alheio;
+  - push, merge, PR, tags e releases só com autorização.
+- **Segurança:** o repositório é público. Nada de tokens, `config/dotopia.json` reais, e-mails pessoais, caminhos
+  pessoais, logs ou mundos no Git. Assets de terceiros só com direito de redistribuição.
+- **Testes:**
+  - `gradlew build` antes de entregar (roda a suíte JUnit);
+  - cenas de cliente quando a mudança for visual;
+  - mundos descartáveis, nunca mundos pessoais;
+  - nunca rodar dois Gradle sobre o mesmo `build/`;
+  - nunca relatar teste que não foi executado.
+- **Idioma:** documentação e relatórios em português brasileiro; código e identificadores em inglês.
+- **Estrutura de pacotes (definitiva na V1):** `dev.dotopia` (só o entrypoint `main`), `core` (Core, API, voz,
+  TTS, ponte), `network` (`DotSync`), `gameplay.dotium` (lógica) e `gameplay.dotium.client` (render e efeitos),
+  `avatar` (runtime, customização, Dots remotos) e `mixin`. Classe nova vai para o pacote da sua responsabilidade;
+  não crie pacote de uma classe só sem motivo e não torne membros `public` só para atravessar pacotes. Código
+  vindo da estrutura antiga (tudo em `dev.dotopia`): siga `docs/REPOSITORY_MIGRATION.md` §5.
+
+## 3. Guia de itens, animações e efeitos do Dotium
+
+Ponto de partida para itens, animações e efeitos. Consulte diretamente os arquivos indicados para a mudança em questão; a investigação inicial já foi feita. Atualize esta seção quando mudar o fluxo. Guia de jogador: `docs/guides/DOTIUM.md`. O avatar fica ligado nas cenas de teste; para capturas só dos itens, grave `{"enabled":false}` em `build/client-tests/game/config/dotopia-avatar.json`.
+
+### Onde começar
+
+Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.properties` e `build.gradle`. Os caminhos Java abaixo partem de `src/main/java/dev/dotopia/gameplay/dotium/`: lógica de jogo na raiz do pacote, render e efeitos em `client/`. Os recursos visuais ficam em `src/main/resources/assets/dotopia/`.
+
+| Alteração | Arquivos e responsabilidades |
+| --- | --- |
+| Registro e comportamento | `DotiumContent.java` registra o minério e os materiais e chama os registros de `DotiumSword.java` e `DotiumLantern.java`. O entrypoint `main` (`dev.dotopia.Dotopia`) só chama `DotiumContent.register()` e `DotSync.register()`. Mantenha a lógica de jogo separada da renderização. |
+| Cliente | `client/DotiumClient.onInitializeClient()` (entrypoint de cliente próprio) inicializa `DotiumInHand`, `LanternModel`, `LanternLight` e `DotiumParticles`. O cliente só lê o estado público da lógica (IDs, `DotiumSword.charge`, `DotiumLantern.lit`, tipos de partícula). |
+| Aparência de um item | Siga o ID de `items/<id>.json` até `models/item/<modelo>.json` e `textures/item/<textura>.png`. Traduções em `lang/pt_br.json` e `lang/en_us.json`. Receitas e tags ficam em `src/main/resources/data/`. |
+| Referência do minério | `dotopia:dot_ore`, `dotopia:raw_dotium` e `dotopia:dotium_ingot`. Veja `docs/dotium/DOT_ORE.md`, `docs/dotium/media/Dotium.png` e `docs/dotium/media/Dotium.mp4`. `DotOreBlock.java` controla as faíscas do bloco no mundo. |
+
+### Como animar um item
+
+1. Em `DotiumInHand.initialize()`, o plugin de modelos do Fabric registra a estrela `item/dotium_spark` e adapta os modelos depois do bake. Prepare a geometria uma vez. Em `ItemModel.update`, escolha as camadas e calcule a pose do quadro. Preserve a aparência do inventário e das molduras.
+2. Para minério, bruto e barra, siga `DotiumInHand.update`. O evento `END_CLIENT_TICK` acompanha separadamente a mão esquerda e a direita. `equipAge` usa o instante em que o tipo de item mudou. Uma mudança de carga na mesma espada não deve repetir o saque. Use ticks da entidade mais a fração do quadro e marque o estado animado com `state.setAnimated()`.
+3. Para a espada, siga `client/SwordModel.java`. A pose gira em torno da empunhadura. Em primeira pessoa, a matriz do pulso posiciona o braço da skin com `client/DotiumGrip.appendAt` e a lâmina com `ItemTransform.NO_TRANSFORM`. O saque espera a descida do item anterior. O golpe compensa parte da rotação do Minecraft para manter a manga abaixo da câmera. Em terceira pessoa, preserve o braço do personagem e a transformação do modelo.
+4. Aplique a mesma pose à lâmina, às faixas e às estrelas. As estrelas percorrem a diagonal da arte da guarda à ponta, inclusive durante o golpe. São 12 mais duas por carga, metade em partículas reduzidas e nenhuma em mínimas. A espada no chão também usa esse efeito. Evite ligar partículas decorativas da mão a coordenadas fixas do mundo.
+5. Para brilho, reutilize `DotiumInHand.emissive`. A passagem opaca recortada escreve profundidade antes da camada luminosa. Isso impede que água e nuvens apareçam sobre a silhueta. Preserve o brilho de encantamento na base.
+6. Para modelos de cubos com peças móveis, veja `client/LanternModel.java` e `docs/dotium/LAMPIAO.md`. O lampião gira pela alça e separa estrutura e cristal. A iluminação do terreno usa `client/LanternLight.java` e os mixins de terreno, independentemente do brilho do item.
+7. Para o Totem de Dotium, `client/DotiumInHand` envia as quatro camadas a `client/TotemModel.java`. Os índices 0 a 3 correspondem ao corpo, à asa esquerda, à asa direita e ao cristal. A animação reutiliza o cristal nas órbitas e a estrela compartilhada nos rastros. Consulte a cena de fabricação em `docs/dotium/TESTES_ITENS.md`.
+
+#### Coleta, equipamento e combate
+
+- **Coleta do chão** ocorre quando o cliente recebe a confirmação. `src/main/java/dev/dotopia/mixin/SwordPickupMixin.java`, registrado em `src/main/resources/dotopia.client.mixins.json`, chama `DotiumParticles.pickup` antes da remoção do item. A espiral acompanha a coleta nativa mesmo se a espada for para outro espaço do inventário.
+- **Equipamento** ocorre quando a espada entra em uma mão, inclusive pela barra rápida. O saque e o balanço ficam em `SwordModel`.
+- **Carga e pulso** ficam em `DotiumSword.java`. O servidor atualiza a carga de 0 a 3 no primeiro float de `CUSTOM_MODEL_DATA`. Os efeitos de combate `GLINT`, `SHARD` e `WAVE` usam os provedores de `client/DotiumParticles.java`. Preserve a mecânica ao alterar apenas o visual.
+
+### Texturas e geradores
+
+Edite a fonte da arte quando houver gerador. Execute somente o gerador necessário a partir desta raiz e confira os arquivos produzidos antes de concluir.
+
+| Comando | Saída |
+| --- | --- |
+| `java tools/dotium/DotiumSprites.java` | Sprites de 32 px do bruto e da barra e estrela compartilhada `dotium_spark.png`. |
+| `java tools/dotium/DotiumTotem.java` | Quatro texturas de 24 quadros de 32 × 32 e metadados de animação do totem. |
+| `python tools/dotium/dotium-pulse.py` | Espada, máscaras, partículas, sons e prévias em `build/dotium-preview/`. Também regrava recursos de áudio e JSON. Confira o diff para evitar mudanças alheias. |
+| `python tools/dotium/dotium-lantern.py` | Modelo de cubos e UVs do lampião. |
+
+O arquivo `items/dotium_sword.json` usa `range_dispatch` para os modelos `dotium_sword_0` a `dotium_sword_3`. A base fica em `layer0`. Nas cargas 1 a 3, `layer1` aponta para `dotium_lit_1` a `dotium_lit_3`. O código separa a máscara pelo índice de cor 1. Mantenha base e máscara alinhadas nos 16 quadros de 32 × 32 de cada PNG vertical de 32 × 512. Cada `.png.mcmeta` usa `frametime: 2` e interpolação. A textura anima o reflexo, enquanto o Java move a espada. Ao mudar a diagonal da arte, revise o pivô e o percurso das estrelas em `SwordModel`.
+
+### Compilar e testar as cenas de cliente no PowerShell
+
+Use um JDK 25 e o wrapper do projeto. `--offline` só funciona com as dependências já no cache do Gradle. Execute o build e escolha a cena adequada à mudança.
+
+```powershell
+$env:JAVA_HOME = "<caminho do JDK 25>"
+.\gradlew.bat --offline build
+
+# Espada e Dotium bruto, com gravação de quadros
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle "-PheldItem=dotopia:dotium_sword" "-PoffhandItem=dotopia:raw_dotium" -PdotiumPreview=true runClient
+
+# Minério, geração, mineração, sons e fundição
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle runClient
+
+# Lampião no túnel
+.\gradlew.bat --offline --no-configuration-cache -I tools/dot-ore-test/init.gradle -PlanternTest=true -PdotiumPreview=true runClient
+```
+
+Para testar dois Dots no mesmo mundo (LAN), rode `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` na raiz e, ao mesmo tempo, `-Ptwo=guest` numa segunda cópia do projeto, por exemplo `git worktree add ../Dotopia-guest` (dois Gradle não compartilham `build/`; remova a cópia depois com `git worktree remove`). As capturas ficam em `build/two-dots/<papel>/screenshots/`.
+
+Para outro item, troque `-PheldItem`. Omitir `-PoffhandItem` coloca o mesmo item nas duas mãos. Sem `-PdotiumPreview=true`, o teste ainda salva as capturas principais. Execute uma cena por vez, pois compartilham o mundo de teste e os nomes das imagens.
+
+- O build roda os testes unitários e gera o JAR em `build/libs/`. O script `tools/dot-ore-test/init.gradle` empacota os testes visuais separadamente e usa um mundo descartável em `build/client-tests/game/`. A entrada e as cenas ficam em `tools/dot-ore-test/java/dev/dotopia/{DotOreGameTest,HeldItemScenes}.java`.
+- Examine as imagens em `build/client-tests/game/screenshots/`. Confira saque, repouso, mãos isoladas, terceira pessoa, água e céu. Procure ponta cortada, manga solta, braço duplicado, faíscas residuais e transparência incorreta. Um build aprovado sozinho não valida o visual.
+- Com a espada como item principal, a cena verifica a coleta real, simula as quatro cargas, executa um golpe no ar e captura partículas mínimas. Confira se as faixas continuam visíveis. A prévia salva `sword-000.png` a `sword-144.png` e 125 quadros da troca de mãos, a 20 quadros por segundo. A simulação das cargas não testa acertos em criaturas.
+- Consulte `docs/dotium/TESTES_ITENS.md`, `docs/dotium/media/Espada-Dotium.mp4` e `docs/dotium/media/Espada-Dotium.png`. Preserve referências úteis fora de `build/`, pois repetir a cena pode sobrescrever as capturas.

@@ -3,12 +3,14 @@
 	"id": "dotopia",
 	"version": "${version}",
 	"name": "Dotopia",
-	"description": "Prototipo: API REST local para um agente externo (o Dot) conversar por texto/voz e editar o mundo single-player.",
-	"authors": ["Felipe Gomes"],
+	"description": "An intelligent, customizable 3D companion for every player: it talks by text and voice, acts in the world through a local API for external agents, appears to friends over LAN, and comes with Dotium gameplay content.",
+	"authors": ["Breno Redusino", "Felipe Gomes"],
 	"license": "All-Rights-Reserved",
 	"environment": "client",
+	"mixins": ["dotopia.client.mixins.json"],
 	"entrypoints": {
-		"client": ["dev.dotopia.DotopiaClient"]
+		"main": ["dev.dotopia.Dotopia"],
+		"client": ["dev.dotopia.gameplay.dotium.client.DotiumClient", "dev.dotopia.core.DotopiaClient", "dev.dotopia.avatar.AvatarClient"]
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",

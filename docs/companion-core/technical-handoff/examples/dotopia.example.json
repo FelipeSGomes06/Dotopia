@@ -1,0 +1,26 @@
+{
+  "port": 8765,
+  "token": "",
+  "max_radius": 32,
+  "actions_per_tick": 4,
+  "queue_capacity": 64,
+  "event_buffer": 1024,
+  "commands_enabled": true,
+  "voice": {
+    "enabled": true,
+    "whisper_cli": "dotopia/whisper/whisper-cli.exe",
+    "model": "dotopia/whisper/ggml-base-q5_1.bin",
+    "language": "pt",
+    "threads": 2,
+    "max_record_seconds": 15,
+    "timeout_seconds": 60
+  },
+  "tts": {
+    "enabled": true,
+    "timeout_seconds": 30
+  },
+  "ponte": {
+    "url": "",
+    "token": ""
+  }
+}

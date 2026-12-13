@@ -1,0 +1,119 @@
+# Subconjunto observado do servidor Red relacionado à ponte Minecraft.
+# Derivado de Dot_No_Android@4623409 (backend/src/ponte.rs, backend/src/main.rs:137-144) e de Dotopia@f0c7447 (Bridge.java).
+# Não é publicado pelo projeto; nenhum endpoint real foi chamado. Host fictício.
+openapi: 3.1.0
+info:
+  title: Red — ponte Minecraft (subconjunto observado)
+  version: "observado em 2026-12-10"
+servers:
+  - url: https://red.example.invalid
+components:
+  securitySchemes:
+    pontePc:
+      type: http
+      scheme: bearer
+      description: Credencial de ponte do PC (formato redp_<64 hex>); guardada no Red como SHA-256; revogável.
+    editor:
+      type: http
+      scheme: bearer
+      description: Token de editor do Dot (ou cookie de sessão do painel).
+  schemas:
+    Dot:
+      type: object
+      properties:
+        id: { type: string, examples: [principal, cta_0000000000000000] }
+        nome: { type: string, examples: ["Dot", "Dot de EXAMPLE_ACCOUNT"] }
+    Pedido:
+      type: object
+      required: [id, metodo, caminho, consulta, dot]
+      properties:
+        id: { type: integer, format: int64 }
+        metodo: { type: string, enum: [GET, POST] }
+        caminho: { type: string, enum: ["v1/session", "v1/events", "v1/actions"] }
+        consulta: { type: string, description: "Query sem conta/ponte" }
+        corpo: { type: [object, "null"] }
+        dot: { $ref: "#/components/schemas/Dot" }
+    RespostaPc:
+      type: object
+      additionalProperties: false
+      required: [id, status, corpo]
+      properties:
+        id: { type: integer, format: int64 }
+        status: { type: integer, minimum: 100, maximum: 599 }
+        corpo: {}
+    ApiErro:
+      type: object
+      properties:
+        erro: { type: string, examples: [ponte_offline, ponte_cheia, ponte_sem_resposta, rota_inexistente, credencial_invalida] }
+        mensagem: { type: string }
+        campos: { type: array, items: { type: object }, description: "Erros de validação por campo (422 validacao)" }
+      description: Formato de erro do Red (backend/src/main.rs:71-72). Diferente do mod, que usa error/message.
+paths:
+  /api/ponte/pedidos:
+    get:
+      summary: Long poll do PC (mod) para buscar pedidos dos Dots
+      security: [ { pontePc: [] } ]
+      parameters:
+        - { name: wait_ms, in: query, schema: { type: integer, minimum: 0, maximum: 25000 } }
+      responses:
+        "200":
+          description: Até 32 pedidos (vazio após timeout). Marca a ponte como online por 60 s.
+          content:
+            application/json:
+              schema: { type: object, properties: { pedidos: { type: array, items: { $ref: "#/components/schemas/Pedido" } } } }
+        "401": { description: credencial_invalida }
+  /api/ponte/respostas:
+    post:
+      summary: PC devolve a resposta da API local para um pedido
+      security: [ { pontePc: [] } ]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/RespostaPc" } } } }
+      responses:
+        "204": { description: Entregue ao Dot que esperava }
+        "401": { description: credencial_invalida }
+        "404": { description: pedido_inexistente (expirado) }
+  /api/editor/minecraft/{caminho}:
+    parameters:
+      - { name: caminho, in: path, required: true, schema: { type: string, enum: ["v1/session", "v1/events", "v1/actions"] } }
+      - { name: conta, in: query, required: false, schema: { type: string }, description: "Admin escolhe a conta (consumido pelo Red)" }
+      - { name: ponte, in: query, required: false, schema: { type: string }, description: "Escolhe a ponte pon_... (consumido pelo Red)" }
+    get:
+      summary: Repassa GET v1/session ou GET v1/events ao mod (mesmas respostas da API local)
+      security: [ { editor: [] } ]
+      responses:
+        "200": { description: Resposta do mod repassada }
+        "404": { description: rota_inexistente / ponte_inexistente }
+        "429": { description: ponte_cheia (> 64 pedidos em curso) }
+        "503": { description: ponte_offline }
+        "504": { description: ponte_sem_resposta (wait_ms + 15 s) }
+    post:
+      summary: Repassa POST v1/actions ao mod
+      security: [ { editor: [] } ]
+      requestBody: { content: { application/json: { schema: { type: object } } } }
+      responses:
+        "202": { description: Resposta do mod repassada }
+        "400": { description: json_invalido }
+        "413": { description: corpo_grande (> 16 KB) }
+        "503": { description: ponte_offline }
+        "504": { description: ponte_sem_resposta }
+  /api/editor/minecraft/pontes:
+    get:
+      summary: Pontes que o Dot alcança
+      security: [ { editor: [] } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pontes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        nome: { type: string }
+                        conta: { type: string }
+                        de_outra_conta: { type: boolean }
+                        online: { type: boolean }

@@ -1,0 +1,16 @@
+%% Extraído de 03_SYSTEM_ARCHITECTURE.md — 5.5 Fluxo de dados
+flowchart LR
+    mic["Microfone"] --> pcm["PCM 16 kHz mono"] --> wav["WAV temporario"] --> wh["whisper-cli"] --> txt["texto"]
+    chat["/dotopia texto"] --> clean["Action.cleanText<br/>max 500"]
+    txt --> clean
+    clean --> pm["evento player.message<br/>+ surroundings"]
+    pm --> buf[("EventLog")]
+    buf --> agent["Agente"]
+    agent --> req["POST /v1/actions"]
+    req --> q[("fila de acoes")]
+    q --> tick["WorldOps (server tick)"]
+    tick --> worldst[("Mundo")]
+    tick --> ar["evento action.result"]
+    ar --> buf
+    tick --> chatout["Chat para todos"]
+    tick --> ttsq["TTS (host)"]

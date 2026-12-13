@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "dotopia:item/dotium_sword_1",
+    "layer1": "dotopia:item/dotium_lit_1"
+  }
+}

@@ -1,0 +1,794 @@
+{
+  "_doc": "Instâncias faciais por corpo. eyes_oval = estilo neutro PROVISÓRIO (Phase 1); expr_relaxed_closed medido na ref_01.",
+  "eyes_oval": {
+    "width_R": 0.18279115403462645,
+    "height_R": 0.27131956618922015,
+    "blink_scale": 0.07,
+    "lift_m": 0.0012,
+    "lift_runtime_m": 0.0018
+  },
+  "expr_relaxed_closed": {
+    "centreline_R": [
+      [
+        0.1,
+        0.225
+      ],
+      [
+        0.14,
+        0.19
+      ],
+      [
+        0.19,
+        0.162
+      ],
+      [
+        0.26,
+        0.148
+      ],
+      [
+        0.33,
+        0.152
+      ],
+      [
+        0.39,
+        0.178
+      ],
+      [
+        0.44,
+        0.22
+      ],
+      [
+        0.49,
+        0.262
+      ],
+      [
+        0.545,
+        0.29
+      ],
+      [
+        0.61,
+        0.322
+      ]
+    ],
+    "width_R": [
+      0.06,
+      0.075,
+      0.085,
+      0.09,
+      0.09,
+      0.095,
+      0.11,
+      0.11,
+      0.085,
+      0.05
+    ],
+    "lift_m": 0.0018,
+    "lift_runtime_m": 0.0024,
+    "template_eye_centre_R": [
+      0.355,
+      0.23
+    ],
+    "scale_with_eye_spacing": true,
+    "_doc_T02_spacing": "T02: traço definido relativo ao centro do olho do template (bunny/ref_01) e escalado por s = min(1, ex/ex_template) (espessura x sqrt(s)) -> não se funde em corpos com olhos mais próximos. Bunny: s = 1 (inalterado).",
+    "line_tip_exponent": 0.3,
+    "line_min_width_m": 0.0008,
+    "_doc_line_tip": "Fase 3 · T02: ponta da linha fechada mais arredondada (expoente 0,5→0,3; largura mínima 0,2→0,8 mm) — estabilidade de rasterização (flor, 3/4, quadro 113)"
+  },
+  "bodies": {
+    "bunny": {
+      "face_yaw_deg": 3.0,
+      "eye_centre_R": [
+        0.355,
+        0.23
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "yaw 3°: ponto médio dos olhos da ref_01 a +0,05R (interpretação: leve giro da cabeça)",
+      "verify_sub": 4,
+      "_doc_T03": "Fase 3 · T03: elevação adaptativa verificada em grade 4× mais densa (verify_sub 4): a validação densa da T02 achou folga 0,507 mm (esfera) / 0,596 mm (bunny) fora dos nós; ponta da linha fechada 0,8 mm propagada (parâmetros globais)",
+      "style_scale": {
+        "eyes_starry": 0.9
+      }
+    },
+    "sphere": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.2061522966849137,
+        0.09725259842540694
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "olhos idênticos ao Golden Sphere; traço relaxado posicionado pela regra genérica (relativo ao olho, escala pelo espaçamento)",
+      "verify_sub": 4,
+      "_doc_T03": "Fase 3 · T03: elevação adaptativa verificada em grade 4× mais densa (verify_sub 4): a validação densa da T02 achou folga 0,507 mm (esfera) / 0,596 mm (bunny) fora dos nós; ponta da linha fechada 0,8 mm propagada (parâmetros globais)"
+    },
+    "capsule": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.206,
+        0.1
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "sem referência com olhos: espaçamento = esfera (mesmo componente eyes_oval); altura ≈ esfera (interpretação)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "Fase 3 · T03: corretivos PCA aplicados porque ampliam o olhar dentro de 1 mm (previews/phase-03-task-03/gaze/evaluate_correctives.json); limites escolhidos pela regra do build e conferidos na validação densa"
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T03: morph opcional blink_bulge (peso 4·b·(1−b)); a meia piscada linear afundava e o lift adaptativo erguia o olho aberto (validação densa: flutuação da fonte > 1 mm).",
+      "style_scale": {
+        "eyes_starry": 0.85
+      }
+    },
+    "rounded_triangle": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.206,
+        0.385
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "altura medida na ref_01 (centro das lentes do preset triangular, +0,37 meia-largura acima do centróide); espaçamento = esfera (lentes deslocadas na referência: não mensurável)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "limits": [
+          8.0,
+          6.0,
+          0.0
+        ],
+        "_doc": "Fase 3 · T02: morphs corretivos de olhar (base de 4 + gêmeos fechados, pesos por estado da grade 9x7); prova de conceito; limites 8/6 escolhidos pela validação densa",
+        "verify_sub": 4,
+        "joint_strokes": true
+      },
+      "style_scale": {
+        "eyes_starry": 0.75
+      }
+    },
+    "flower": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.201,
+        0.187
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "medido na ref_01 (preset branco em forma de nuvem): olhos ±0,201R, +0,187R; tamanho medido 0,171×0,284R ≈ eyes_oval 0,183×0,271R",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "Fase 3 · T03: corretivos PCA aplicados porque ampliam o olhar dentro de 1 mm (previews/phase-03-task-03/gaze/evaluate_correctives.json); limites escolhidos pela regra do build e conferidos na validação densa"
+      }
+    },
+    "frog": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.455,
+        0.628
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "medido na ref_01 (preset verde): olhos sobre as protuberâncias; centro do olho = centro da protuberância (diferença medida −(0,03; 0,02) meia-largura < 1 px no render de ~85 px = ruído); protuberância ajustada no ícone (±0,438; 0,604 hw) -> ±0,455R, +0,628R",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "Fase 3 · T03: corretivos PCA aplicados porque ampliam o olhar dentro de 1 mm (previews/phase-03-task-03/gaze/evaluate_correctives.json); limites escolhidos pela regra do build e conferidos na validação densa",
+        "limits": [
+          6,
+          4,
+          0
+        ],
+        "_doc_limits_T03": "T03: regra do build (lift incluído), medido no build10: 6/4 → fonte 0,349 / runtime 1,946 mm; 4/3 → 0,142 / 1,884; 3/2 → 0,084 / 1,719. O runtime fica acima do teto de 1,5 mm em todos (resíduo estático das facetas da malha runtime na protuberância, não do olhar): mantém-se o maior limite em que a fonte passa (6/4) e registra-se a exceção do runtime (mesma regra que avatar_components aplica automaticamente: GAZE_RESTORE)."
+      },
+      "stroke_scale": 0.7,
+      "_doc_stroke": "T03: traço relaxado escalado 0,7 em torno do olho (parâmetro genérico stroke_scale): no tamanho do template (±0,128 m) ele sai da protuberância (raio 0,146 m) — interpretação; não há referência do sapo com expressão relaxada",
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T03: piscada linear = corda; na protuberância (raio ~15 cm, olho ~13 cm de altura) a meia piscada afundava ~2,6 mm e o lift adaptativo erguia o olho aberto inteiro (flutuação 3,1 mm fonte / 5,3 mm runtime em repouso, olho acima do traço nas transições relaxed). Morph opcional blink_bulge, peso 4·b·(1−b). Tentativa anterior (limites 4/3) não resolvia: a causa não era o olhar.",
+      "lift_centroids": true,
+      "_doc_lift_centroids_T03": "T03: com a amostragem só por vértices, o olho runtime penetrava 0,062 mm no centro de triângulos (validate_avatar, todos os estados × olhar). O lift adaptativo passa a amostrar também os centroides (opção por corpo). Folga positiva tem prioridade sobre a flutuação (já acima do teto provisório no runtime).",
+      "style_offset_scale": 0.0,
+      "eye_style_scale": 0.7,
+      "_doc_eye_styles": "T01: olhos assentados nas protuberâncias (parte do corpo) -> estilos centrados no mesmo ponto do oval (offset 0) e escala 0,7 (como o traço). Verificar clearance nas protuberâncias.",
+      "style_scale": {
+        "eyes_starry": 0.75
+      }
+    },
+    "heart": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.206,
+        -0.07
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "altura = linha dos óculos do preset magenta na ref_01 (−0,08 meia-largura do centróide; olhos ocultos pelas lentes: proxy); espaçamento = esfera (interpretação, mesmo componente eyes_oval)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "Fase 3 · T03: corretivos PCA aplicados porque ampliam o olhar dentro de 1 mm (previews/phase-03-task-03/gaze/evaluate_correctives.json); limites escolhidos pela regra do build e conferidos na validação densa",
+        "_doc_limits_T03": "T03: limites escolhidos pela regra do build com o lift (desce até fonte ≤ 1 mm e runtime ≤ 1,5 mm após o lift adaptativo). Antes: 8/6 fixo à mão."
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T03: morph opcional blink_bulge (peso 4·b·(1−b)); a meia piscada linear afundava e o lift adaptativo erguia o olho aberto (validação densa: flutuação da fonte > 1 mm).",
+      "style_scale": {
+        "eyes_starry": 0.85
+      }
+    },
+    "butterfly": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.206,
+        0.1
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "sem referência com olhos (só o ícone): espaçamento e altura da esfera/cápsula, logo acima da cintura (entalhes laterais a +0,04 meia-largura) — interpretação",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "Fase 3 · T03: corretivos PCA aplicados porque ampliam o olhar dentro de 1 mm (previews/phase-03-task-03/gaze/evaluate_correctives.json); limites escolhidos pela regra do build e conferidos na validação densa"
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T03: morph opcional blink_bulge (peso 4·b·(1−b)); a meia piscada linear afundava e o lift adaptativo erguia o olho aberto (validação densa: flutuação da fonte > 1 mm).",
+      "style_scale": {
+        "eyes_starry": 0.8
+      }
+    },
+    "rosette": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.228,
+        0.289
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "medido na ref_01 (preset vermelho com monóculo): olhos (−0,262; 0,289) e (0,195; 0,289) meia-largura do centróide -> espaçamento simetrizado ±0,228R, altura +0,289R (meia-largura ≈ R)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "T04: arquitetura aprovada (PCA + gêmeos fechados); limites pela regra do build com o lift"
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T04: habilitado de saída (T03: a meia piscada linear afundava em corpos não esféricos)",
+      "style_scale": {
+        "eyes_starry": 0.9
+      }
+    },
+    "rounded_polygon": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.253,
+        0.33
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "ref_01 (preset azul com boina): espaçamento medido ±0,257 meia-largura (simetrizado; ±0,253R); altura medida +0,415 meia-largura sobre o centróide VISÍVEL (topo oculto pela boina -> centróide baixo); corrigida em ≈ −0,08 -> +0,33R (estimativa)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "T04: arquitetura aprovada (PCA + gêmeos fechados); limites pela regra do build com o lift"
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T04: habilitado de saída (T03: a meia piscada linear afundava em corpos não esféricos)",
+      "style_scale": {
+        "eyes_starry": 0.85
+      }
+    },
+    "rounded_diamond": {
+      "face_yaw_deg": 0.0,
+      "eye_centre_R": [
+        0.206,
+        0.17
+      ],
+      "stroke_offset_R": [
+        0.0,
+        0.0
+      ],
+      "_doc": "olhos ocultos pelos óculos escuros do preset amarelo (ref_01; topo oculto pelo chapéu): altura = linha dos óculos ≈ +0,18 meia-largura do centro estimado (proxy) -> +0,17R; espaçamento = esfera (interpretação, mesmo componente eyes_oval)",
+      "gaze_correctives": {
+        "basis": 4,
+        "grid": [
+          9,
+          7
+        ],
+        "verify_sub": 4,
+        "joint_strokes": true,
+        "_doc": "T04: arquitetura aprovada (PCA + gêmeos fechados); limites pela regra do build com o lift"
+      },
+      "blink_bulge": true,
+      "_doc_blink_bulge": "T04: habilitado de saída (T03: a meia piscada linear afundava em corpos não esféricos)",
+      "style_scale": {
+        "eyes_starry": 0.85
+      }
+    }
+  },
+  "iteration": 2,
+  "_doc_T02": "lift_runtime_m: rosto do runtime ajustado à malha runtime; lift maior porque as trajetórias lineares dos morphs cortam as facetas (medido: até 1,45 mm no olho, 1,98 mm no traço). Folga alvo ≥ 0,3 mm.",
+  "eye_styles": {
+    "_doc": "Fase 4 · T01: estilos de olho modulares (metadados; um único gerador, conform.eye_patch). Unidades R (raio do corpo normalizado). Posição = centro do olho oval do corpo + (dx_R, dz_R) × style_offset_scale do corpo (medido nas miniaturas da ref_03 relativo ao oval). closed: linha fechada escura (o oval fecha numa linha de 0,019 R; todos os estilos usam a mesma espessura). Lift igual ao oval.",
+    "eyes_round": {
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "width_R": 0.41,
+      "height_R": 0.38,
+      "pupil_d_R": 0.11,
+      "pupil_offset": [
+        -0.18,
+        0.21
+      ],
+      "pupil_offset_mirror": false,
+      "dx_R": 0.083,
+      "dz_R": 0.057,
+      "closed_width_R": 0.23,
+      "closed_height_R": 0.019,
+      "colors": {
+        "sclera": "#F4F4F2",
+        "pupil": "#222222",
+        "sclera_rim": {
+          "default": "#F4F4F2",
+          "light_body": "#D0D0CC",
+          "light_body_min_luminance": 0.8
+        }
+      },
+      "_doc": "ref_03 (aba Eyes, 6º ícone): esclera branca quase circular 0,41×0,38 R, pupila escura ~0,11 R deslocada para cima e para a esquerda da tela (−0,18 L, +0,21 A) nos dois olhos (mesma direção: olhar para cima/lado). Linha fechada 0,23 R (interpretação).",
+      "runtime_mesh": [
+        24,
+        6
+      ],
+      "closed_depth_m": 0.0002,
+      "rim_R": 0.012,
+      "half_shape": "squash",
+      "closed_exp": 2.6
+    },
+    "eyes_dot": {
+      "layers": [
+        "shape"
+      ],
+      "width_R": 0.16,
+      "height_R": 0.16,
+      "dx_R": 0.053,
+      "dz_R": 0.0,
+      "closed_width_R": 0.16,
+      "closed_height_R": 0.019,
+      "colors": {
+        "shape": "#222222"
+      },
+      "_doc": "ref_03 (5º ícone): ponto redondo de um tom, ~0,16 R (5×5 px num disco de 31,5 px), mais afastados que o oval (+0,053 R), mesma altura. Ícone branco = traço escuro no render (como o oval: ícone branco, render #222)."
+    },
+    "eyes_vertical_pupil": {
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "width_R": 0.32,
+      "height_R": 0.51,
+      "pupil_d_R": 0.1,
+      "pupil_offset": [
+        0.0,
+        0.19
+      ],
+      "pupil_offset_mirror": false,
+      "dx_R": 0.031,
+      "dz_R": -0.169,
+      "closed_width_R": 0.24,
+      "closed_height_R": 0.019,
+      "colors": {
+        "sclera": "#F4F4F2",
+        "pupil": "#222222",
+        "sclera_rim": {
+          "default": "#F4F4F2",
+          "light_body": "#D0D0CC",
+          "light_body_min_luminance": 0.8
+        }
+      },
+      "_doc": "ref_03 (4º ícone): esclera branca oval vertical 0,32×0,51 R (aspecto 1,6), pupila escura REDONDA ~0,10 R no terço superior (+0,19 A), centrada na horizontal. NÃO é pupila de fenda (o nome descreve a esclera vertical). Centro 0,17 R abaixo do oval.",
+      "runtime_mesh": [
+        24,
+        6
+      ],
+      "closed_depth_m": 0.0002,
+      "closed_exp": 2.6,
+      "rim_R": 0.012,
+      "half_shape": "squash"
+    },
+    "_doc_runtime_mesh": "T01: resolução do olho runtime (segmentos, anéis). Duas camadas: 24×6 (264 tris, 145 vértices). Iteração 1 (32×2): esclera com UMA faixa de quads; no sapo o centro dos quads afundava 5,1 / 6,6 mm (lift 6–9 mm). Iteração 2 (24×4, 168 tris): a validação encontrou centróides de triângulos do olho runtime até 1,5 mm abaixo do corpo runtime facetado (vértices acima). Medido em repouso (esfera/triângulo/bunny): 24×4 → −0,28 a +0,22 mm; 24×6 → +0,08 a +0,76 mm. Além disso o lift adaptativo de todos os estilos amostra centróides (garante a folga por construção). Padrão (oval, dot): 32×2.",
+    "_doc_T02": "Fase 4 · T02: 4 estilos novos medidos nos ícones da ref_03 (previews/phase-04-task-02/reference/eye_icons.json, cobertura sub-pixel; posição relativa ao oval do ícone, centro ±0,207 / +0,208 R, mesma regra da T01). Silhuetas não elípticas usam 'outline' (conform.outline_patch: contornos de metadados + triangulação restrita). closed_depth: esclera dos olhos de 2 tons fecha DENTRO e ATRÁS da linha escura (correção dos pontos claros da T01).",
+    "eyes_winged": {
+      "layers": [
+        "shape"
+      ],
+      "width_R": 0.314,
+      "height_R": 0.3,
+      "dx_R": -0.003,
+      "dz_R": 0.1,
+      "closed_width_R": 0.314,
+      "closed_height_R": 0.019,
+      "colors": {
+        "shape": "#222222"
+      },
+      "outline": {
+        "regions": [
+          {
+            "layer": 0,
+            "mirror": true,
+            "shape": {
+              "kind": "winged",
+              "w_body": 0.22,
+              "h_body": 0.3,
+              "wing_len": 0.094,
+              "wing_root": 0.125,
+              "wing_tip": 0.11,
+              "wing_v": 0.031,
+              "tilt_deg": 0.0,
+              "tip_corner": 0.45
+            },
+            "n": [
+              120,
+              30
+            ]
+          }
+        ]
+      },
+      "mesh_h_R": [
+        0.02,
+        0.075
+      ],
+      "_doc": "ref_03 (1º ícone): olho de um tom (ícone branco = traço escuro no render, como o oval): corpo oval vertical 0,22×0,30 R + 'asa' horizontal para FORA (espelhada) no terço superior (raiz 0,125 R, ponta 0,075 R, comprimento 0,094 R além do corpo); largura total 0,314 R. Centro do corpo ±0,204 / +0,308 R → dx −0,003, dz +0,100 em relação ao oval. Sem cílios. Fechado: achatamento vertical (linha com a asa)."
+    },
+    "eyes_starry": {
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "width_R": 0.43,
+      "height_R": 0.69,
+      "dx_R": 0.087,
+      "dz_R": 0.046,
+      "closed_width_R": 0.24,
+      "closed_height_R": 0.019,
+      "colors": {
+        "sclera": "#F4F4F2",
+        "pupil": "#222222",
+        "sclera_rim": {
+          "default": "#F4F4F2",
+          "light_body": "#D0D0CC",
+          "light_body_min_luminance": 0.8
+        }
+      },
+      "outline": {
+        "two_tone": true,
+        "regions": [
+          {
+            "layer": 0,
+            "shape": {
+              "kind": "superellipse",
+              "w": 0.43,
+              "h": 0.69,
+              "n_exp": 4.5
+            },
+            "n": [
+              112,
+              32
+            ]
+          },
+          {
+            "layer": 1,
+            "centre": [
+              0.0,
+              0.11
+            ],
+            "shape": {
+              "kind": "superellipse",
+              "w": 0.24,
+              "h": 0.28,
+              "n_exp": 0.9,
+              "offset": [
+                0.0,
+                0.11
+              ]
+            },
+            "n": [
+              48,
+              16
+            ]
+          },
+          {
+            "layer": 1,
+            "centre": [
+              0.107,
+              -0.079
+            ],
+            "shape": {
+              "kind": "superellipse",
+              "w": 0.065,
+              "h": 0.065,
+              "n_exp": 2.0,
+              "offset": [
+                0.107,
+                -0.079
+              ]
+            },
+            "n": [
+              24,
+              8
+            ]
+          }
+        ]
+      },
+      "mesh_h_R": [
+        0.022,
+        0.085
+      ],
+      "closed_depth_m": 0.0002,
+      "_doc": "ref_03 (3º ícone): esclera branca retangular arredondada 0,43×0,69 R (superelipse n 4,5); estrela escura de 4 pontas 0,24×0,28 R (superelipse n 0,9: lados levemente côncavos, pontas não finas demais) no terço superior (+0,16 H), centrada; brilho escuro pequeno (0,055 R) embaixo à direita da tela (+0,25 W, −0,11 H), mesma direção nos 2 olhos (não espelhado). Centro ±0,294 / +0,254 R → dx +0,087, dz +0,046.",
+      "closed_exp": 2.6,
+      "rim_R": 0.012,
+      "half_shape": "squash",
+      "_fit_rule": "T02 (2026-12-12): escala por corpo (bodies.<b>.style_scale.eyes_starry, multiplica eye_style_scale; forma inalterada) = maior degrau de 1/0,9/0,85/0,8/0,75/0,7 cujo contorno inteiro cai no rosto (raio frontal), com cosseno frontal mínimo da pegada >= o do Round no mesmo corpo − 0,10 e o degrau maior seguinte também contido (margem). Pré-checagem: previews/phase-04-task-02/validation/starry_footprint_preflight.json. Motivo medido: o Starry (0,69 R de altura) é o maior olho; no triângulo o contorno sai do rosto em escala 1; no coração a escala 0,85 reduz o runtime de 2,77 para 1,60 mm (sonda).",
+      "_fit_preflight": {
+        "tolerance_cos": 0.1,
+        "ladder": [
+          1.0,
+          0.9,
+          0.85,
+          0.8,
+          0.75,
+          0.7
+        ],
+        "round_min_front_cos": {
+          "sphere": 0.798,
+          "heart": 0.6,
+          "rounded_triangle": 0.259,
+          "frog": 0.742,
+          "butterfly": 0.87,
+          "bunny": 0.565,
+          "capsule": 0.835,
+          "flower": 0.814,
+          "rosette": 0.653,
+          "rounded_polygon": 0.644,
+          "rounded_diamond": 0.638
+        },
+        "starry_min_front_cos": {
+          "sphere": {
+            "1.0": 0.71,
+            "0.9": 0.747,
+            "0.85": 0.764,
+            "0.8": 0.78,
+            "0.75": 0.795,
+            "0.7": 0.809
+          },
+          "heart": {
+            "1.0": 0.398,
+            "0.9": 0.489,
+            "0.85": 0.527,
+            "0.8": 0.561,
+            "0.75": 0.593,
+            "0.7": 0.624
+          },
+          "rounded_triangle": {
+            "1.0": null,
+            "0.9": null,
+            "0.85": null,
+            "0.8": 0.18,
+            "0.75": 0.284,
+            "0.7": 0.357
+          },
+          "frog": {
+            "1.0": 0.224,
+            "0.9": 0.48,
+            "0.85": 0.559,
+            "0.8": 0.625,
+            "0.75": 0.682,
+            "0.7": 0.73
+          },
+          "butterfly": {
+            "1.0": 0.388,
+            "0.9": 0.581,
+            "0.85": 0.689,
+            "0.8": 0.78,
+            "0.75": 0.844,
+            "0.7": 0.884
+          },
+          "bunny": {
+            "1.0": 0.392,
+            "0.9": 0.468,
+            "0.85": 0.501,
+            "0.8": 0.531,
+            "0.75": 0.559,
+            "0.7": 0.586
+          },
+          "capsule": {
+            "1.0": 0.667,
+            "0.9": 0.725,
+            "0.85": 0.751,
+            "0.8": 0.775,
+            "0.75": 0.796,
+            "0.7": 0.817
+          },
+          "flower": {
+            "1.0": 0.741,
+            "0.9": 0.782,
+            "0.85": 0.792,
+            "0.8": 0.801,
+            "0.75": 0.81,
+            "0.7": 0.817
+          },
+          "rosette": {
+            "1.0": 0.527,
+            "0.9": 0.597,
+            "0.85": 0.628,
+            "0.8": 0.656,
+            "0.75": 0.682,
+            "0.7": 0.706
+          },
+          "rounded_polygon": {
+            "1.0": 0.386,
+            "0.9": 0.506,
+            "0.85": 0.551,
+            "0.8": 0.59,
+            "0.75": 0.625,
+            "0.7": 0.656
+          },
+          "rounded_diamond": {
+            "1.0": 0.398,
+            "0.9": 0.505,
+            "0.85": 0.547,
+            "0.8": 0.584,
+            "0.75": 0.618,
+            "0.7": 0.648
+          }
+        },
+        "chosen": {
+          "sphere": 1.0,
+          "heart": 0.85,
+          "rounded_triangle": 0.75,
+          "frog": 0.75,
+          "butterfly": 0.8,
+          "bunny": 0.9,
+          "capsule": 0.85,
+          "flower": 1.0,
+          "rosette": 0.9,
+          "rounded_polygon": 0.85,
+          "rounded_diamond": 0.85
+        }
+      }
+    },
+    "eyes_ringed": {
+      "layers": [
+        "sclera",
+        "pupil"
+      ],
+      "width_R": 0.38,
+      "height_R": 0.38,
+      "pupil_d_R": 0.28,
+      "pupil_offset": [
+        0.0,
+        0.0
+      ],
+      "pupil_offset_mirror": false,
+      "dx_R": 0.103,
+      "dz_R": -0.085,
+      "closed_width_R": 0.23,
+      "closed_height_R": 0.019,
+      "colors": {
+        "sclera": "#F4F4F2",
+        "pupil": "#222222",
+        "sclera_rim": {
+          "default": "#F4F4F2",
+          "light_body": "#D0D0CC",
+          "light_body_min_luminance": 0.8
+        }
+      },
+      "runtime_mesh": [
+        24,
+        6
+      ],
+      "closed_depth_m": 0.0002,
+      "_doc": "ref_03 (7º ícone) + ref_01 (sapo da galeria, render 3D real): anel branco fino + interior escuro grande. Disco 0,38 R; interior escuro 0,74 da largura (anel ~0,05 R). O ícone mostra um realce claro à esquerda dentro do anel; o render da galeria NÃO mostra realce (interior preto uniforme) → seguimos o render (fonte 3D) e não modelamos o realce (declarado). Centro ±0,31 / +0,123 R → dx +0,103, dz −0,085.",
+      "closed_exp": 2.6,
+      "rim_R": 0.012,
+      "half_shape": "squash"
+    },
+    "eyes_half_lidded": {
+      "layers": [
+        "shape"
+      ],
+      "width_R": 0.5,
+      "height_R": 0.283,
+      "dx_R": 0.123,
+      "dz_R": 0.163,
+      "closed_width_R": 0.5,
+      "closed_height_R": 0.019,
+      "colors": {
+        "shape": "#222222"
+      },
+      "outline": {
+        "closed_axis_v": 0.0,
+        "regions": [
+          {
+            "layer": 0,
+            "shape": {
+              "kind": "tee",
+              "w_bar": 0.5,
+              "h_bar": 0.126,
+              "w_stem": 0.17,
+              "h_stem": 0.157,
+              "r_corner": 0.025
+            },
+            "n": [
+              120,
+              30
+            ]
+          }
+        ]
+      },
+      "mesh_h_R": [
+        0.02,
+        0.075
+      ],
+      "_doc": "ref_03 (8º ícone): forma em T de um tom: pálpebra (barra) 0,50×0,126 R sobre a parte visível do olho (haste arredondada 0,17×0,157 R). Expressão de repouso própria do estilo (não é estado de animação). Origem = centro da barra (±0,33 / +0,371 R → dx +0,123, dz +0,163). Fechado: a haste sobe para a barra e a barra afina numa linha de 0,019 R no mesmo lugar (eixo do fechado = centro da barra)."
+    }
+  }
+}

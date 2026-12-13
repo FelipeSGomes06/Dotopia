@@ -1,0 +1,11 @@
+{
+  "family": "sdf_body",
+  "kind": "swept_capsule",
+  "half_width_m": 0.51235,
+  "half_height_m": 0.34855,
+  "cap_radius_m": 0.35045,
+  "half_depth_m": 0.335,
+  "soft_clamp_m": 0.07,
+  "belly": 0.03,
+  "_doc": "half_depth, soft_clamp e belly = interpretação (sem vista lateral/superior na referência)"
+}

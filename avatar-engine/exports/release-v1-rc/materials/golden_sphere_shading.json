@@ -1,0 +1,25 @@
+{
+  "_doc": "Parâmetros de shading do Golden Sphere. 'fit' vem de docs/specifications/data/reference_sphere_analysis.json (lighting_fit). Ajustes por iteração registrados em previews/phase-01-golden-sphere/iterations.md.",
+  "iteration": 5,
+  "body_albedo_hex": "#FFFFFF",
+  "eye_albedo_hex": "#282828",
+  "variant_a": {
+    "key_scale": 1.0,
+    "env_scale": 1.05,
+    "env_gradient_scale": 1.0,
+    "env_glossy_sees_backdrop": true,
+    "sun_angle_deg": 8.0,
+    "sun_glossy": false,
+    "roughness": 0.45,
+    "specular": 0.5,
+    "softbox_power": 75.0,
+    "softbox_size": [1.7, 1.0],
+    "softbox_distance": 2.5,
+    "softbox_target_scale": 0.9,
+    "eye_roughness": 1.0,
+    "eye_specular": 0.0
+  },
+  "variant_b": {
+    "overrides": {"highlight_scale": 1.15}
+  }
+}

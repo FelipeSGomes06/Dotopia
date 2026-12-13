@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dotopia/event.schema.json",
+  "title": "Dotopia event (GET /v1/events -> events[])",
+  "description": "Derivado de EventLog.Event.toJson, DotopiaClient.promote/closeSession/playerMessage/publishResult e Surroundings.of (commit f0c7447).",
+  "type": "object",
+  "required": ["id", "session_id", "type", "time_ms", "data"],
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "session_id": { "type": "string" },
+    "type": { "enum": ["world.opened", "world.closed", "player.message", "action.result"] },
+    "time_ms": { "type": "integer" },
+    "data": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "world.opened" } } },
+      "then": { "properties": { "data": { "type": "object", "required": ["level_name", "dimension", "position", "cursor", "paused"] } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "world.closed" } } },
+      "then": { "properties": { "data": { "type": "object", "required": ["reason", "level_name"], "properties": { "reason": { "enum": ["disconnect", "client_stopping", "replaced"] } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "player.message" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["source", "text", "player", "host"],
+            "properties": {
+              "source": { "enum": ["text", "voice"] },
+              "text": { "type": "string", "maxLength": 500 },
+              "player": { "type": "string" },
+              "host": { "type": "boolean" },
+              "surroundings": { "$ref": "#/$defs/surroundings" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "action.result" } } },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["request_id", "dot", "type", "ok"],
+            "properties": {
+              "request_id": { "type": "string" },
+              "dot": { "type": "string", "description": "local | principal | cta_..." },
+              "type": { "enum": ["inspect", "move", "place_block", "break_block", "say", "command"] },
+              "ok": { "type": "boolean" },
+              "result": { "type": "object" },
+              "error": { "enum": ["out_of_world_height", "out_of_range", "chunk_not_loaded", "not_empty", "already_empty", "unknown_block", "block_not_allowed", "cannot_survive", "place_failed", "break_failed", "command_failed", "commands_disabled", "session_closed", "internal_error"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "surroundings": {
+      "type": "object",
+      "description": "Opcional: omitido se a coleta falhar (DotopiaClient.java:185-190).",
+      "properties": {
+        "player": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" },
+            "facing": { "type": "string" }, "yaw": { "type": "number" },
+            "health": { "type": "number" }, "max_health": { "type": "number" }, "food": { "type": "integer" },
+            "on_ground": { "type": "boolean" }, "in_water": { "type": "boolean" }, "creative": { "type": "boolean" },
+            "held_item": { "type": "string" }
+          }
+        },
+        "dimension": { "type": "string" },
+        "biome": { "type": "string" },
+        "time_of_day": { "type": "integer", "minimum": 0, "maximum": 23999 },
+        "is_day": { "type": "boolean" },
+        "raining": { "type": "boolean" },
+        "thundering": { "type": "boolean" },
+        "standing_on": { "type": "string" },
+        "obstacles": { "type": "array", "maxItems": 8, "items": { "type": "object", "properties": { "direction": { "type": "string" }, "kind": { "enum": ["clear", "wall", "drop", "lava", "unloaded"] }, "distance": { "type": "integer" }, "block": { "type": "string" }, "climbable": { "type": "boolean" }, "depth_at_least": { "type": "integer" } } } },
+        "nearby_blocks_radius": { "type": "integer" },
+        "nearby_blocks": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "hazards": { "type": "array", "items": { "type": "object" } },
+        "entities": { "type": "array", "maxItems": 16, "items": { "type": "object" } },
+        "chunks": { "type": "object" }
+      }
+    }
+  }
+}
