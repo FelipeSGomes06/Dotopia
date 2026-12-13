@@ -264,6 +264,34 @@ final class HeldItemScenes {
 			context.waitFor(mc -> mc.player.getMainHandItem().isEmpty());
 			context.waitTicks(10);
 			context.takeScreenshot("lantern-guest");
+			// A side view exposes gaps between the palm, handle, crystal and beam.
+			world.getServer().runOnServer(server -> server.overworld().setBlockAndUpdate(
+					base.offset(0, -1, 2), Blocks.SEA_LANTERN.defaultBlockState()));
+			boolean hideHud = context.computeOnClient(mc -> !mc.gui.hud.isHidden());
+			context.runOnClient(mc -> {
+				if (hideHud) mc.gui.hud.toggle();
+				remote.snapTo(base.getX()+2, base.getY(), base.getZ()+3, 72, 0);
+				remote.setYHeadRot(72);
+				remote.setYBodyRot(72);
+			});
+			context.waitTicks(12);
+			context.takeScreenshot("lantern-guest-side");
+			context.runOnClient(mc -> {
+				remote.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				remote.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(lamp));
+				remote.snapTo(base.getX()-.25, base.getY(), base.getZ()+3, -72, -12);
+				remote.setYHeadRot(-72);
+				remote.setYBodyRot(-72);
+			});
+			context.waitTicks(12);
+			context.takeScreenshot("lantern-guest-offhand");
+			context.runOnClient(mc -> remote.getOffhandItem().set(DataComponents.CUSTOM_MODEL_DATA,
+					new CustomModelData(List.of(), List.of(true), List.of(), List.of())));
+			context.waitTicks(4);
+			context.takeScreenshot("lantern-guest-off");
+			context.runOnClient(mc -> { if (hideHud) mc.gui.hud.toggle(); });
+			world.getServer().runOnServer(server -> server.overworld().setBlockAndUpdate(
+					base.offset(0, -1, 2), Blocks.STONE.defaultBlockState()));
 			context.runOnClient(mc -> mc.level.removeEntity(remote.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED));
 			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
 					.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(lamp)));

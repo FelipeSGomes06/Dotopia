@@ -34,7 +34,8 @@ Só entram mudanças que aconteceram, com o commit correspondente. A arquitetura
 │   │   ├── asset/                AvatarCatalog, AvatarModelLoader, AvatarResources, GLB, materiais, olhar
 │   │   ├── model/                AvatarModel, AvatarRig, AvatarAppearance, MorphMesh, tabelas de olhar, ...
 │   │   └── render/               AvatarRenderer, AvatarRenderTypes
-│   └── mixin/                    SwordPickupMixin, TerrainDataMixin, TerrainShaderMixin, TerrainSizeMixin
+│   └── mixin/                    LanternArmMixin, LanternGripMixin, SwordPickupMixin,
+│                                 TerrainDataMixin, TerrainShaderMixin, TerrainSizeMixin
 ├── src/main/resources/           (convenções Fabric, sem mudança)
 │   ├── fabric.mod.json, dotopia.client.mixins.json, dotopia/speak.ps1
 │   ├── assets/dotopia/           lang, models, items, blockstates, textures, sounds, particles, shaders
@@ -74,7 +75,7 @@ referências originais do Avatar Engine.
 | `dev.dotopia.gameplay.dotium` | Bloco, itens, sons, geração e mecânicas do Dotium. Código comum. | Minecraft/Fabric | `client`, `core`, `avatar` |
 | `dev.dotopia.gameplay.dotium.client` | Modelos na mão, luz do lampião, partículas e efeitos. Só cliente. | `gameplay.dotium` | `core`, `avatar` |
 | `dev.dotopia.avatar` (+ subpacotes) | Avatar Runtime, customização (editor de aparência) e Dots remotos. | `core` (`CompanionActivity`, `Actions`), `network` | `gameplay` |
-| `dev.dotopia.mixin` | Mixins de cliente (luz do lampião no terreno, coleta da espada). | `gameplay.dotium.client` | — |
+| `dev.dotopia.mixin` | Mixins de cliente (pose e iluminação do lampião, coleta da espada). | `gameplay.dotium`, `gameplay.dotium.client` | — |
 
 Entrypoints em `fabric.mod.json`:
 - `main`: `dev.dotopia.Dotopia`;

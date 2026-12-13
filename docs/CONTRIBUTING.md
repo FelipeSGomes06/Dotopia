@@ -27,6 +27,7 @@ $env:JAVA_HOME = "<caminho do JDK 25>"
 Testes de cliente opt-in. Eles não entram no JAR e usam diretórios descartáveis em `build/`:
 - `-I tools/dot-ore-test/init.gradle runClient`: minério, geração, drops, Toque Suave, fundição, sons e cenas de
   mão. Ver [dotium/TESTES_ITENS.md](dotium/TESTES_ITENS.md).
+- `-I tools/dot-ore-test/init.gradle -PlanternTest=true runClient` verifica o [lampião](dotium/LAMPIAO.md) no túnel. Confira o encaixe da alça e a origem do feixe nas duas mãos do jogador remoto simulado.
 - `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` mais `-Ptwo=guest` numa **segunda cópia** do projeto
   (por exemplo `git worktree add`): LAN com dois clientes reais.
 
