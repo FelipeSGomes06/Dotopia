@@ -58,9 +58,41 @@ final class HeldItemScenes {
 			world.getConnection().waitForClientboundPackets();
 			world.getConnection().waitForChunksRender();
 			if (primary instanceof DotiumSword) sword(context, world, primary);
+			if (primary instanceof DotiumLantern) craftLantern(context, world, primary);
 			if (DotiumContent.TOTEM.equals(BuiltInRegistries.ITEM.getKey(primary))) totem(context, world, primary);
 			capture(context, world, center, primary, secondary, Items.AIR, prefix);
 		}
+	}
+
+	private static void craftLantern(ClientGameTestContext context, TestSingleplayerContext world, Item lamp) {
+		world.getServer().runOnServer(server -> {
+			var level = server.overworld();
+			var player = server.getPlayerList().getPlayers().getFirst();
+			var pos = player.blockPosition().below();
+			var table = Blocks.CRAFTING_TABLE.defaultBlockState();
+			level.setBlockAndUpdate(pos, table);
+			player.openMenu(table.getMenuProvider(level, pos));
+			var menu = (CraftingMenu) player.containerMenu;
+			var slots = menu.getInputGridSlots();
+			for (int i : new int[]{1, 3, 5, 6, 7, 8}) slots.get(i).set(new ItemStack(Items.IRON_INGOT));
+			if (menu.getResultSlot().hasItem()) throw new AssertionError("Expected raw Dotium");
+			slots.get(4).set(new ItemStack(resolve("dotopia:raw_dotium")));
+			var result = menu.getResultSlot().getItem();
+			if (!result.is(lamp) || result.getCount() != 1 || !DotiumLantern.lit(result))
+				throw new AssertionError("Expected one lit Dotium lantern");
+		});
+		context.waitFor(mc -> mc.player.containerMenu instanceof CraftingMenu menu && menu.getResultSlot().getItem().is(lamp));
+		context.waitTicks(8);
+		context.takeScreenshot("lantern-recipe");
+		world.getServer().runOnServer(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			var menu = (CraftingMenu) player.containerMenu;
+			if (!menu.quickMoveStack(player, CraftingMenu.RESULT_SLOT).is(lamp)
+					|| menu.getInputGridSlots().stream().anyMatch(slot -> slot.hasItem()))
+				throw new AssertionError("Lantern ingredients not consumed");
+			player.closeContainer();
+			server.overworld().setBlockAndUpdate(player.blockPosition().below(), Blocks.STONE.defaultBlockState());
+		});
 	}
 
 	private static void totem(ClientGameTestContext context, TestSingleplayerContext world, Item totem) {

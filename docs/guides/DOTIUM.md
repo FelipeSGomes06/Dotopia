@@ -35,9 +35,9 @@ Conteúdo de gameplay do DOTOPIA: um minério, dois materiais derivados e três 
 
   | | | |
   |---|---|---|
-  | | Pepita de ferro | |
-  | Vidraça | Dotium bruto | Vidraça |
   | | Barra de ferro | |
+  | Barra de ferro | Dotium bruto | Barra de ferro |
+  | Barra de ferro | Barra de ferro | Barra de ferro |
 
 - Vem aceso. **Botão direito** liga e desliga; o estado fica salvo no item.
 - Projeta um feixe na direção da mira que ilumina o terreno até cerca de 96 blocos e respeita obstruções.

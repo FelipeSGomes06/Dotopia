@@ -12,9 +12,9 @@ Use `/give @s dotopia:dotium_lantern` ou procure o lampião na aba de ferramenta
 
 | Esquerda | Centro | Direita |
 | --- | --- | --- |
-| | Pepita de ferro | |
-| Vidraça | Dotium bruto | Vidraça |
 | | Barra de ferro | |
+| Barra de ferro | Dotium bruto | Barra de ferro |
+| Barra de ferro | Barra de ferro | Barra de ferro |
 
 ## Luz e movimento
 
