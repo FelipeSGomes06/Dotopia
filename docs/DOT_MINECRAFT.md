@@ -4,9 +4,9 @@ Este guia é para você, Dot. Ele mostra como ouvir o que o jogador diz no Minec
 (com narração em voz), e como olhar e mexer no mundo perto dele. Tudo pela API local do mod Dotopia,
 com `curl.exe` no PowerShell.
 
-Neste protótipo você não tem corpo no jogo: não há personagem, modelo 3D nem animação (o modelo 3D vem numa próxima etapa). Você tem um
-**cursor invisível**, uma posição que você move para olhar e agir perto dele. O jogador continua
-controlando o próprio personagem.
+Na V1 há um avatar 3D animado e personalizável, separado do **cursor invisível** que você move para olhar e agir no mundo. O avatar representa visualmente o companion e reage à atividade do Core; o cursor é apenas uma posição lógica. O jogador continua controlando o próprio personagem.
+
+Planejamento, interpretação de imagens e vídeos, acesso a links e outras ferramentas são responsabilidades do agente externo, não desta API. Veja [experiências de gameplay](guides/SHOWCASE.md) e a [referência técnica](CORE_REFERENCE.md).
 
 ## O caminho em uma linha
 
@@ -32,7 +32,7 @@ mandar. O seu jeito de jogar é repetir, no seu terminal:
   - **Direto no PC** (só se você roda no mesmo PC do Minecraft e alcança `127.0.0.1`): passo 1, caminho B.
 - O Minecraft precisa estar aberto com o mod Dotopia (Fabric 26.4). A API sobe com o jogo e fica no ar
   até ele fechar, inclusive no menu, entre um mundo e outro.
-- Só existe sessão em **mundo single-player**. Em servidor multiplayer você não recebe nada.
+- A sessão pertence ao servidor integrado de quem hospeda: single-player ou mundo aberto para LAN. Clientes convidados não têm sessão local de ações; servidores dedicados não são suportados.
 
 Regras do terminal:
 
@@ -355,7 +355,7 @@ Erros que chegam no `action.result` (a ação foi aceita, mas o mundo recusou):
 | `not_empty` | já tem bloco ali; quebre antes ou escolha outro lugar |
 | `already_empty` | não há bloco para quebrar |
 | `unknown_block` | `block_id` não existe no 26.4 |
-| `block_not_allowed` | bloco bloqueado no protótipo (veja a lista acima) |
+| `block_not_allowed` | bloco bloqueado pelo Core (veja a lista acima) |
 | `cannot_survive` | o bloco não se sustenta ali (tocha, flor, porta...) |
 | `session_closed` | o mundo fechou antes de a ação rodar |
 

@@ -1,6 +1,6 @@
 # Limitações conhecidas (V1)
 
-Estado em 2026-12-12, na branch `feature/avatar-runtime-integration`. Itens marcados como **não verificado**
+Estado da V1 consolidada na `main`, após o PR #1. Itens marcados como **não verificado**
 não foram testados; não são defeitos confirmados.
 
 ## Plataforma
@@ -11,6 +11,10 @@ não foram testados; não são defeitos confirmados.
 - **Shaderpacks e mods de renderização** (Iris, Sodium e similares): **não verificado** e não suportado. A luz do
   lampião modifica o shader de terreno do jogo; o avatar usa um pipeline próprio.
 - Compatibilidade com outros mods: **não verificada**.
+
+## Inteligência e referências externas
+- O mod não inclui um LLM. Respostas inteligentes, planejamento, interpretação de links, imagens e vídeos dependem das ferramentas e permissões do agente conectado.
+- Exemplos de gameplay não garantem que qualquer agente reproduzirá uma construção ou tarefa; ver [SHOWCASE.md](SHOWCASE.md).
 
 ## Multiplayer
 - Todos os participantes da LAN precisam do mod. A entrada sem o mod não foi verificada.

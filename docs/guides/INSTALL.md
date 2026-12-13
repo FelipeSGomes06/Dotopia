@@ -13,13 +13,13 @@ Requisitos confirmados em `gradle.properties`, `build.gradle` e `fabric.mod.json
 ## Jogador
 1. Instale o Fabric Loader para o Minecraft 26.4 com o instalador oficial (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do jogo (no Windows, `%APPDATA%\.minecraft\mods\`):
-   - o JAR do DOTOPIA (`dotopia-<versão>.jar`);
+   - o JAR do DOTOPIA (`dotopia-<versão>.jar`), obtido por build enquanto não houver uma release pública; remova versões anteriores do DOTOPIA da pasta `mods`;
    - o Fabric API `0.169.2+26.4` (Modrinth ou Maven do Fabric).
 3. Abra o perfil Fabric no launcher. O primeiro início cria `config/dotopia.json` (Core) e
    `config/dotopia-avatar.json` (avatar). Ver [CONFIGURATION.md](CONFIGURATION.md).
 4. Opcional:
    - voz: instale o Whisper.cpp ([WHISPER.md](WHISPER.md));
-   - agente externo: [`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md).
+   - agente externo (necessário para respostas inteligentes e ações planejadas): [`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md). O JAR não contém um modelo de IA.
 
 ## Multiplayer
 Single-player e LAN ("Abrir para LAN"): **todos os participantes** precisam do mesmo JAR do DOTOPIA e do Fabric

@@ -21,5 +21,11 @@
 - As respostas aparecem no chat como `[Dot] ...` e são narradas no PC de quem hospeda, se houver voz pt-BR no
   Windows.
 
+## Pedidos e ações no mundo
+
+Com um agente externo conectado, experimente pedidos simples como conversar, inspecionar o entorno ou construir uma pequena estrutura. Os criadores também relatam construções maiores, farms de redstone, comandos e construções baseadas em referências externas. Leia [SHOWCASE.md](SHOWCASE.md) para entender a diferença entre as capacidades do mod e as do agente.
+
+O agente não está embutido no JAR. O avatar pode funcionar sem conexão, mas conversar e planejar tarefas requerem um agente. Comandos podem modificar o mundo e conceder itens; use um mundo de teste, um agente de confiança e [configure os limites](CONFIGURATION.md) conforme necessário.
+
 ## Itens de Dotium
 Ver [DOTIUM.md](DOTIUM.md).

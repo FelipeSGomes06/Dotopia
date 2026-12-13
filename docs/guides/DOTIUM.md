@@ -1,6 +1,6 @@
 # Itens de Dotium
 
-Conteúdo de gameplay do DOTOPIA. Os detalhes de implementação estão em [`../dotium/DOT_ORE.md`](../dotium/DOT_ORE.md),
+Conteúdo de gameplay do DOTOPIA: um minério, dois materiais derivados e três equipamentos. Os detalhes de implementação estão em [`../dotium/DOT_ORE.md`](../dotium/DOT_ORE.md),
 [`../dotium/LAMPIAO.md`](../dotium/LAMPIAO.md) e [`../dotium/TESTES_ITENS.md`](../dotium/TESTES_ITENS.md).
 
 ## Minério de Dotium (`dotopia:dot_ore`)
@@ -48,7 +48,7 @@ Conteúdo de gameplay do DOTOPIA. Os detalhes de implementação estão em [`../
 ## Totem de Dotium
 - **Receita** (bancada): Dotium bruto nos cantos, Minério de Dotium nas laterais e uma esmeralda no centro.
 - Item épico, não empilhável, com corpo, asas e cristal animados na mão e no chão.
-- **Na V1 o totem é decorativo/colecionável:** não tem efeito de jogo e **não ressuscita** jogadores nem companions.
+- **Na V1 o totem é decorativo/colecionável:** não tem efeito de jogo e **não ressuscita** jogadores nem companions. A ressurreição de companions é uma intenção futura, ainda sem implementação.
 
 ## Remover o mod
 Blocos e itens `dotopia:*` somem de mundos abertos sem o mod. Faça backup antes ([INSTALL.md](INSTALL.md)).

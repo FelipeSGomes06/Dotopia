@@ -16,6 +16,9 @@ aprovação dos desenvolvedores.
 - Conversa por texto (`/dotopia`) e por voz: push-to-talk **V** com Whisper.cpp local.
 - Narração das respostas pela síntese de voz do Windows (pt-BR).
 
+### Experiências relatadas no gameplay
+- Entrega de itens, comandos, casas, mansões, farms e redstone, planejamento de soluções e construções inspiradas em vídeos ou imagens externas. Essas experiências dependem do agente conectado e de suas ferramentas; não representam novas funções nativas do mod. Veja [SHOWCASE](docs/guides/SHOWCASE.md).
+
 ### Avatar e customização
 - Avatar 3D modular, a partir da release V1 do Avatar Engine:
   - 11 corpos, 10 cores, olhos Oval e Dot, materiais Smooth e Fuzzy;
@@ -42,7 +45,7 @@ aprovação dos desenvolvedores.
   (agachar + botão direito), que empurra mobs sem dano, com recarga de 10 s. Partículas e sons próprios.
 - **Lampião de Dotium:** liga e desliga com botão direito; feixe de luz visual no terreno até ~96 blocos, com
   obstrução, em primeira e terceira pessoa.
-- **Totem de Dotium:** item épico animado (decorativo na V1).
+- **Totem de Dotium:** item épico animado (decorativo na V1; ressurreição de companions permanece como intenção futura).
 
 ### Correções relevantes antes do RC
 - Liberação completa do avatar ao sair do mundo e proteção contra corrida de fim de sessão.
@@ -50,6 +53,11 @@ aprovação dos desenvolvedores.
 - Logs sem caminhos locais.
 - Profundidade correta do Dotium diante de água e nuvens.
 - Cache de modelos dos Dots remotos limitado e liberado ao sair do mundo (Integration 05).
+
+### Consolidação da V1
+- Reorganização de pacotes, ferramentas e documentação sem mudar os IDs do jogo ou o escopo funcional.
+- Merge da integração na main (PR #1).
+- Referência: [relatório Integration 05, revisão 2](docs/integration/integration-05-report.md), com 108 testes JUnit aprovados reportados.
 
 ### Limitações conhecidas
 Ver [`docs/guides/KNOWN_LIMITATIONS.md`](docs/guides/KNOWN_LIMITATIONS.md):

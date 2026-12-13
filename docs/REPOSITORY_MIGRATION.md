@@ -5,7 +5,7 @@ Registra as mudanças reais na organização do repositório desde o projeto ori
 Só entram mudanças que aconteceram, com o commit correspondente. A arquitetura vigente está em
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## 1. Árvore definitiva da V1 (branch `feature/avatar-runtime-integration`)
+## 1. Árvore definitiva da V1 (`main`, após o PR #1)
 
 ```
 .
@@ -47,6 +47,7 @@ Só entram mudanças que aconteceram, com o commit correspondente. A arquitetura
 ├── docs/
 │   ├── ARCHITECTURE.md, CONTRIBUTING.md, REPOSITORY_MIGRATION.md
 │   ├── DOT_MINECRAFT.md          guia da API para agentes externos
+│   ├── CORE_REFERENCE.md         referência técnica da API e ponte
 │   ├── guides/                   guias de jogador (instalação, configuração, uso, Whisper, LAN, Dotium, ...)
 │   ├── dotium/                   DOT_ORE.md, LAMPIAO.md, TESTES_ITENS.md
 │   │   └── media/                imagens, vídeos e áudios de referência do Dotium
@@ -227,16 +228,17 @@ Os IDs `dotopia:*` nunca mudaram: o minério manteve `dotopia:dot_ore`. Os relat
 
 ## 5. Integrar trabalho feito na estrutura antiga
 
-Para código, assets ou experimentos locais ainda não publicados (por exemplo, do Felipe) feitos antes de `89cd75c`.
-O objetivo é trazer a lógica para os pacotes novos **sem descartar nada**: nenhuma feature experimental precisa ser
-reescrita, só realocada.
+> **Somente quando o responsável pelo workspace solicitar integração.** Para recuperar contexto, leia as versões remotas dos documentos (`git fetch origin`, `git show origin/main:docs/ARCHITECTURE.md`, `git show origin/main:docs/REPOSITORY_MIGRATION.md`) e compare sem modificar os arquivos locais. Não execute merge, pull, rebase, checkout, stash, commit ou reorganização automática.
 
-1. **Guardar o trabalho primeiro.** Commite numa branch própria (`git switch -c wip/<descricao>`, `git add`,
+Para código, assets ou experimentos locais ainda não publicados (por exemplo, do Felipe) feitos antes de `89cd75c`.
+O objetivo é trazer a lógica para os pacotes novos **sem descartar nada**: preserve a lógica, os assets e os testes experimentais; adapte os pontos de integração, os pacotes e os contratos quando necessário.
+
+1. **Guardar o trabalho primeiro.** Commite numa branch própria (`git switch -c wip/<descricao>`, revisão do diff, `git add <arquivos-revisados>`,
    `git commit`). Não use `reset --hard`, `clean -fd` nem `checkout -- .`.
 2. **Trazer a estrutura nova por merge.** Na branch do experimento, rode `git fetch origin` e depois
-   `git merge origin/feature/avatar-runtime-integration`.
-   - O Git detecta as renomeações porque os arquivos mudaram pouco além da linha `package`.
-   - Uma alteração sua num arquivo antigo, por exemplo `dev/dotopia/WorldOps.java`, é aplicada no caminho novo
+   `git merge origin/main`.
+   - O Git pode detectar renomeações porque muitos arquivos mudaram pouco além da linha `package`; revise conflitos e o resultado.
+   - Uma alteração sua num arquivo antigo, por exemplo `dev/dotopia/WorldOps.java`, pode ser aplicada no caminho novo
      (`core/WorldOps.java`).
    - Se o Git não detectar, rode `git merge -X find-renames=40% ...`. Prefira merge a rebase quando houver muitos
      commits.
@@ -287,24 +289,26 @@ reescrita, só realocada.
 
 ## 6. Updating an existing development workspace
 
+Estes passos são para uma atualização explicitamente solicitada pelo responsável do ambiente. Para contextualização somente, siga a nota da §5.
+
 Para quem tem um clone de antes da consolidação: o projeto original, o Dotopia-Lab ou uma cópia de outro agente.
 Nenhum passo é destrutivo.
 
 1. **Verificar alterações locais:** `git status --short` e `git stash list`. Anote arquivos fora do Git que
    importam (mundos em `run/saves/`, `run/config/`, assets locais).
 2. **Preservar trabalho não publicado:** crie uma branch com o estado atual e commite nela
-   (`git switch -c wip/<descricao>`, depois `git add` e `git commit`). Não use `reset --hard`, `clean -fd` nem
+   (`git switch -c wip/<descricao>`, depois revisar o diff, `git add <arquivos-revisados>` e `git commit`). Não use `reset --hard`, `clean -fd` nem
    `checkout -- .`.
 3. **Buscar a versão remota:** `git remote -v` deve apontar para `https://github.com/FelipeSGomes06/Dotopia`
    (ajuste com `git remote add origin ...` se faltar). Depois rode `git fetch origin`.
 4. **Identificar divergências:**
-   - `git log --oneline --left-right --graph HEAD...origin/feature/avatar-runtime-integration`;
-   - `git diff --stat -M HEAD origin/feature/avatar-runtime-integration` (`-M` mostra as renomeações).
+   - `git log --oneline --left-right --graph HEAD...origin/main`;
+   - `git diff --stat -M HEAD origin/main` (`-M` mostra as renomeações).
    - Se o seu clone é o Lab (`codex/dot-ore`), os commits dele já estão no remoto (merge `ab91dd7`). Compare antes
      de reaplicar qualquer coisa.
 5. **Atualizar com segurança:**
-   - sem commits próprios: `git switch feature/avatar-runtime-integration` e
-     `git merge --ff-only origin/feature/avatar-runtime-integration`;
+   - sem commits próprios: `git switch main` e
+     `git merge --ff-only origin/main`;
    - com commits próprios ainda necessários: siga a §5 (merge com detecção de renomeação, depois mover e ajustar
      pacotes).
    - Nunca force push. Nunca reaplique patches antigos das Integrations 04/05 sobre correções mais novas.

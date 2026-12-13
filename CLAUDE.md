@@ -2,8 +2,7 @@
 
 @AGENTS.md
 
-O arquivo acima (`AGENTS.md`) traz as regras comuns a todos os agentes: a instrução permanente de
-sincronização e arquitetura, Git, segurança, testes e o guia de itens do Dotium. Este arquivo acrescenta o que é
+O arquivo acima (`AGENTS.md`) é a fonte canônica das regras comuns: arquitetura, Git, preservação de experimentos locais, segurança, testes e o guia de itens do Dotium. A `main` é a base oficial consolidada da V1. Em uma tarefa apenas de contextualização, leia o remoto sem integrar mudanças no workspace. Este arquivo acrescenta o que é
 específico do Claude Code e dos assets do avatar. Documentos canônicos:
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — módulos, fronteiras, threads, onde implementar;
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — build, testes, padrões de código, commits, revisão;
@@ -24,7 +23,7 @@ $env:JAVA_HOME = "<caminho do JDK 25>"
 .\tools\dot-test.ps1 smoke # API local, com o cliente aberto
 ```
 Versões fixadas em `gradle.properties` (não atualizar sem decisão): Minecraft 26.4, Fabric Loader 0.20.1,
-Fabric API 0.169.2+26.4, Loom 1.19.7, Gradle 9.8.2, Java 25. Testes de cliente (Dotium, LAN): `AGENTS.md` §3 e
+Fabric API 0.169.2+26.4, Loom 1.19.7, Gradle 9.8.2, Java 25. Testes de cliente (Dotium, LAN): `AGENTS.md` §4 e
 `docs/CONTRIBUTING.md` §2.
 
 Blender/Python só para quem regenera assets do avatar (o mod não precisa disso para compilar): Blender 5.2.5 LTS,
@@ -77,16 +76,15 @@ scripts são exemplos locais, não requisitos.
   verificado**, **hipótese** e **proposta**.
 - Integrações: `docs/integration/integration-NN-progress.md` (retomada) e `integration-NN-report.md` (entrega).
   Relatórios antigos não são sobrescritos (nova revisão = novo arquivo).
-- O Breno acompanha pelo celular: evidências e relatórios vão no chat (SendUserFile), arquivos de até 25 MiB, e
-  pendências num bloco copiável. Para código Java o artefato principal é a branch Git.
-- Não instalar dependências, drivers ou ferramentas na máquina sem aprovação explícita do Breno.
+- Quando o desenvolvedor estiver acompanhando pelo celular, forneça evidências e relatórios no chat, arquivos de até 25 MiB quando possível e pendências num bloco copiável. Para código Java o artefato principal é a branch Git.
+- Não instalar dependências, drivers ou ferramentas na máquina sem aprovação explícita de seu responsável.
 
 ## 7. Instruções reconciliadas (histórico)
 - A regra antiga do Avatar Engine "não implementar renderer/gameplay" valia para o workspace de assets isolado.
   No repositório integrado o **renderer existe** (`dev.dotopia.avatar`); o **módulo de geração** continua sem
   depender do Minecraft.
-- O escopo V1 de 2026-12-11 (8 estilos de olho, 6 eyewear, 9 acessórios) é **histórico**; vale o escopo da §7.
-- Caminhos absolutos do Breno em `avatar-engine/CLAUDE.md` e em scripts são exemplos locais, não configuração compartilhada.
+- O escopo V1 de 2026-12-11 (8 estilos de olho, 6 eyewear, 9 acessórios) é **histórico**; vale o escopo da §4.
+- Caminhos absolutos históricos em `avatar-engine/CLAUDE.md` e em scripts são exemplos locais, não configuração compartilhada.
 - O protocolo remoto do Breno (evidência no chat, ZIP de revisão ≤ 25 MiB) continua valendo para entregas do
   Avatar Engine; para código Java o artefato principal é a branch Git.
 - O `AGENTS.md` do antigo Dotopia-Lab (que apontava para a pasta irmã `../Dotopia`) foi substituído pelo
