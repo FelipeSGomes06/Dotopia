@@ -1,7 +1,6 @@
 # DOTOPIA — Arquitetura
 
-Documento canônico da arquitetura do mod. Vale para pessoas e agentes de IA. Descreve o código da branch
-`feature/avatar-runtime-integration` em 2026-12-12 (V1, feature freeze). Quando o código e este documento
+Documento canônico da arquitetura do mod. Vale para pessoas e agentes de IA. Descreve a V1 consolidada na `main` após o merge do PR #1 (base `910543a`). Quando o código e este documento
 divergirem, o código prevalece e este documento deve ser corrigido no mesmo conjunto de commits.
 
 Os módulos abaixo são **responsabilidades técnicas**, não divisões de propriedade: Breno e Felipe podem contribuir
@@ -14,6 +13,8 @@ DOTOPIA é um mod Fabric para Minecraft Java 26.4. Ele tem duas partes que funci
 - **Avatar 3D modular.** Mostra o companion no jogo.
 
 Também traz conteúdo próprio de gameplay (Dotium) e sincroniza a aparência dos companions numa LAN.
+
+A inteligência é externa: o mod não implementa um LLM, navegador, leitor de vídeos ou interpretador de imagens. O agente planeja, usa as ferramentas disponíveis no seu próprio ambiente e converte decisões em ações do Core. Experiências de gameplay relatadas: [SHOWCASE](guides/SHOWCASE.md).
 
 ```
  agente externo ──HTTP 127.0.0.1──▶ Companion Core ──CompanionActivity──▶ Avatar Runtime ──▶ render do cliente
@@ -106,7 +107,7 @@ de fronteira entra no REPOSITORY_MIGRATION.md no mesmo conjunto de commits.
 | Contribuição, padrões, commits, revisão | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Mudanças estruturais e atualização de workspaces | [`REPOSITORY_MIGRATION.md`](REPOSITORY_MIGRATION.md) |
 | Guias de jogador | [`guides/`](guides/) |
-| API para agentes externos | [`DOT_MINECRAFT.md`](DOT_MINECRAFT.md) |
+| API para agentes externos | [`DOT_MINECRAFT.md`](DOT_MINECRAFT.md), [`CORE_REFERENCE.md`](CORE_REFERENCE.md) |
 | Handoff técnico do Core (retrato de `f0c7447`, caminhos de código anteriores à reorganização) | [`companion-core/technical-handoff/`](companion-core/technical-handoff/) |
 | Avatar Engine e contratos de assets | [`../avatar-engine/CLAUDE.md`](../avatar-engine/CLAUDE.md), `../avatar-engine/docs/` |
 | Dotium (detalhes de implementação) | [`dotium/DOT_ORE.md`](dotium/DOT_ORE.md), [`dotium/LAMPIAO.md`](dotium/LAMPIAO.md), [`dotium/TESTES_ITENS.md`](dotium/TESTES_ITENS.md) |
