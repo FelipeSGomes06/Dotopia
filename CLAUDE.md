@@ -1,9 +1,11 @@
 # DOTOPIA — instruções para Claude Code
 
 @AGENTS.md
+@docs/CONTEXT_SYNC.md
 
 O arquivo acima (`AGENTS.md`) é a fonte canônica das regras comuns: arquitetura, Git, preservação de experimentos locais, segurança, testes e o guia de itens do Dotium. A `main` é a base oficial consolidada da V1. Em uma tarefa apenas de contextualização, leia o remoto sem integrar mudanças no workspace. Este arquivo acrescenta o que é
 específico do Claude Code e dos assets do avatar. Documentos canônicos:
+- [`docs/CONTEXT_SYNC.md`](docs/CONTEXT_SYNC.md) — **leitura obrigatória** antes de qualquer tarefa: preservação do workspace e sincronização com a `main`;
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — módulos, fronteiras, threads, onde implementar;
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — build, testes, padrões de código, commits, revisão;
 - [`docs/REPOSITORY_MIGRATION.md`](docs/REPOSITORY_MIGRATION.md) — mudanças estruturais e atualização de workspaces;
