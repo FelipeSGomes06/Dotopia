@@ -10,8 +10,7 @@
 > workspace local original (com a Fase 4 · T02 suspensa) continua sendo o arquivo de trabalho dessas saídas.
 
 DOTOPIA é um mod de Minecraft Java com companions inteligentes inspirados nos Dots.
-Este workspace contém **somente o pipeline de assets visuais** (modelagem, materiais, rig, animação, export, validação).
-Gameplay, renderer, entidades, LLM e UI pertencem ao desenvolvedor externo do mod — não implementar.
+Este diretório contém **somente o pipeline de assets visuais** (modelagem, materiais, rig, animação, export, validação). O repositório integrado inclui Core, Avatar Runtime, UI, LAN e Dotium em `../src/`. Não implemente esses subsistemas dentro do Engine. Para mudanças no mod, siga as instruções da raiz e a arquitetura compartilhada.
 
 ## Direção de produto (permanente)
 - DOTOPIA é um projeto colaborativo de **Breno e Felipe**: um **sistema universal** para que cada jogador de Minecraft
@@ -30,7 +29,7 @@ Gameplay, renderer, entidades, LLM e UI pertencem ao desenvolvedor externo do mo
 - **Breno** — direção de arte e aprovação visual final. Ponte com o ChatGPT.
 - **ChatGPT** — arquiteto / diretor técnico; revisa os relatórios.
 - **Claude Code** — implementação: geometria procedural, materiais, rig, animação, automação, export, documentação.
-- **Dev externo** — código do mod e renderer. Não editar o repositório do mod sem autorização explícita.
+- **Breno e Felipe** — desenvolvedores com liberdade para contribuir em todos os módulos. O código do mod e o renderer seguem a arquitetura compartilhada. Preserve experimentos locais e não migre ou edite outro workspace sem solicitação.
 
 ## Idioma
 - Conversa, documentação e relatórios em **português brasileiro**; identificadores, termos técnicos e código em inglês.
@@ -63,7 +62,7 @@ render multi-ângulo → **inspecionar as imagens renderizadas** → comparar co
 - Python do sistema: 3.14 em `C:\Python314` — usar só para validadores stdlib (catálogo/schemas). Sem pacotes extras instalados.
 - MCP: Blender Lab MCP oficial (requer Blender ≥ 5.1) é opcional para inspeção interativa; o pipeline **não** depende dele.
   Blockbench MCP / skill `minecraft-model` são cuboid-oriented → não usar para corpos orgânicos.
-- Não instalar dependências sem aprovação explícita do Breno.
+- Não instalar dependências sem aprovação explícita do responsável pela máquina.
 
 ## Convenções técnicas
 - Unidades: 1 Blender unit = 1 m = 1 bloco Minecraft. Fonte normalizada: **corpo `sphere` com diâmetro 1.0**; escala de runtime definida no contrato com o dev.
