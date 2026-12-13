@@ -57,4 +57,4 @@ O teste verifica os IDs e o equipamento no cliente. A avaliação das imagens é
 
 [Mãos e partículas](media/Dotium.png) · [Animação](media/Dotium.mp4) · [Água](media/Dotium-agua.png) · [Nuvens](media/Dotium-nuvens.png) · [Defeito antigo de profundidade](media/Dotium-antes.png)
 
-As cenas ficam em `tools/dot-ore-test/java/dev/dotopia/HeldItemScenes.java`. A entrada do Fabric em `DotOreGameTest.java` chama o mesmo conjunto de cenas nos dois modos. Essa separação permite testar materiais que não possuem bloco ou receitas.
+As cenas ficam em `tools/dot-ore-test/java/dev/dotopia/gameplay/dotium/HeldItemScenes.java`. A entrada do Fabric em `DotOreGameTest.java` chama o mesmo conjunto de cenas nos dois modos. Essa separação permite testar materiais que não possuem bloco ou receitas.
