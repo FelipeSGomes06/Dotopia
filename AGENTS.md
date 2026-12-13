@@ -5,6 +5,9 @@ lê também [`CLAUDE.md`](CLAUDE.md), que importa este arquivo. Regras completas
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md). Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## 1. Instrução permanente
+**Leitura obrigatória antes de qualquer tarefa:** [`docs/CONTEXT_SYNC.md`](docs/CONTEXT_SYNC.md) (preservação do
+workspace local, o que pode e o que não pode ser executado, sincronização com a `main`).
+
 Antes de implementar qualquer funcionalidade, consulte a arquitetura atual na `main` e compare o workspace
 com a base oficial. Sincronização não significa apagar ou sobrescrever experimentos locais. Não recrie estruturas antigas, não duplique módulos existentes e não ignore
 decisões arquiteturais documentadas.

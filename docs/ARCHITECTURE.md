@@ -103,6 +103,7 @@ de fronteira entra no REPOSITORY_MIGRATION.md no mesmo conjunto de commits.
 
 | Assunto | Documento canônico |
 |---|---|
+| Sincronização de contexto e preservação do workspace (leitura obrigatória) | [`CONTEXT_SYNC.md`](CONTEXT_SYNC.md) |
 | Instruções para agentes | [`../CLAUDE.md`](../CLAUDE.md), [`../AGENTS.md`](../AGENTS.md) |
 | Contribuição, padrões, commits, revisão | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Mudanças estruturais e atualização de workspaces | [`REPOSITORY_MIGRATION.md`](REPOSITORY_MIGRATION.md) |
