@@ -5,12 +5,12 @@ Vale para pessoas e agentes de IA (Claude Code, ChatGPT Work, Codex e outros). A
 e [`../AGENTS.md`](../AGENTS.md).
 
 ## 1. Antes de começar
-1. A fonte de verdade é a branch oficial no GitHub (`feature/avatar-runtime-integration` até a V1 entrar na
-   `main`). Nunca presuma que o seu workspace está atualizado.
+1. A fonte de verdade arquitetural é a `main` do GitHub, que já recebeu a V1. Nunca presuma que o seu workspace está atualizado.
 2. Rode `git status`, `git fetch` e compare a sua branch com a remota. Se o seu workspace for de antes da
    consolidação, siga [REPOSITORY_MIGRATION.md](REPOSITORY_MIGRATION.md).
 3. Leia [ARCHITECTURE.md](ARCHITECTURE.md) e o documento do módulo que vai mudar.
 4. Preserve o trabalho dos outros: alterações não commitadas, arquivos novos, mundos e configurações locais.
+5. Se o pedido for apenas recuperar contexto, leia o remoto sem atualizar a árvore de trabalho. A migração de experimentos locais só ocorre quando seu responsável solicitar; siga a seção 5 de [REPOSITORY_MIGRATION.md](REPOSITORY_MIGRATION.md).
 
 ## 2. Build e testes
 Requisitos: JDK 25. As versões fixadas estão em `gradle.properties`: Minecraft 26.4, Fabric Loader 0.20.1,
@@ -81,7 +81,7 @@ Regras:
   - assets de terceiros só com direito de redistribuição.
 
 ## 4. Commits e branches
-- Trabalhe em `feature/*`. Nunca commit direto na `main`, nunca `push --force`, nunca apagar branches de outros.
+- Trabalhe em `feature/*`, `fix/*` ou `docs/*`. Nunca commit direto na `main`, nunca `push --force`, nunca apagar branches de outros.
 - Commits pequenos e revisáveis, com mensagem que explique **o quê e por quê**.
 - Use o e-mail noreply do GitHub nos commits publicados.
 - Push, merge, PR, tags e releases só com autorização dos desenvolvedores.
