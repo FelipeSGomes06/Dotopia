@@ -54,6 +54,8 @@ public final class DotiumContent {
 		var totem = Registry.register(BuiltInRegistries.ITEM, totemKey,
 				new Item(new Item.Properties().setId(totemKey).stacksTo(1).rarity(Rarity.EPIC)));
 		DotHunger.register(item, raw, totem);
+		DotUpgrade.register(ingot);
+		DotDefense.register();
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
 				.register(output -> output.insertAfter(Items.TOTEM_OF_UNDYING, totem));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {

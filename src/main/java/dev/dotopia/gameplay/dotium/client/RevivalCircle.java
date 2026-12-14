@@ -2,6 +2,7 @@ package dev.dotopia.gameplay.dotium.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.dotopia.client.DotiumRenderTypes;
 import dev.dotopia.network.DotSync;
 import dev.dotopia.network.DotVitals;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
@@ -44,7 +45,7 @@ final class RevivalCircle {
 				var stack = ctx.poseStack();
 				stack.pushPose();
 				stack.translate(centre.x - camera.x, centre.y - camera.y + .045, centre.z - camera.z);
-				ctx.submitNodeCollector().submitCustomGeometry(stack, LanternLight.additive(),
+				ctx.submitNodeCollector().submitCustomGeometry(stack, DotiumRenderTypes.additive(),
 						(pose, vertices) -> new RevivalCircle(pose, vertices, t, camera.subtract(centre), pixel).draw(particles));
 				stack.popPose();
 			}

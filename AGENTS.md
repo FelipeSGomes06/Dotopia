@@ -83,6 +83,15 @@ Minecraft Java 26.4, Fabric Loom, JDK 25. Confirme versões em `gradle.propertie
 7. Para o Totem de Dotium, `client/DotiumInHand` envia as quatro camadas a `client/TotemModel.java`. Os índices 0 a 3 correspondem ao corpo, à asa esquerda, à asa direita e ao cristal. A animação reutiliza o cristal nas órbitas e a estrela compartilhada nos rastros. Consulte a cena de fabricação em `docs/dotium/TESTES_ITENS.md`.
 8. `DotHunger` controla fome e ritual. `network/DotSync` persiste e sincroniza `DotVitals`. `client/RevivalCircle` desenha o círculo e o feixe, e `avatar/RevivalPose` posiciona o Dot local e os remotos. Ambos usam `DotSync.ritualTime`. A prévia do ritual com `-PdotiumPreview=true` tem três quadros por tick (60 fps). Use `-PrevivalTest=true` na cena do Dotium com o avatar ligado.
 
+9. `DotDefense` controla a defesa após a primeira melhoria (nível interno 2). `network/DefenseCast` sincroniza o ataque, `avatar/DefensePose` orienta o seguidor e `avatar/DefenseEffect` desenha aura, cristal e raio. A passagem aditiva do raio, do lampião e do ritual fica em `dev.dotopia.client.DotiumRenderTypes`. O núcleo do raio grava profundidade antes do halo. Os sons ficam em `sounds/dot/`. Rode a cena com `-PdefenseTest=true` e avatar ligado.
+
+#### Feixe sobre água, nuvens e detalhes à distância
+
+- No raio do Dot, a passagem opaca do núcleo grava profundidade. Isso sozinho preserva só a linha branca. Se a água ao fundo apagar o halo, as espirais ou as faíscas, confira a ordem das passagens em `avatar/DefenseEffect`.
+- Colete a pose interpolada de cada Dot em `COLLECT_SUBMITS`. Prepare o lote de brilho em `BEFORE_RENDER_PASS` e faça `upload()` antes de consultar `isEmpty()` e reservar índices. Desenhe o lote em `AFTER_TRANSLUCENT_TERRAIN`, com o estágio OIT ativo quando houver. Preserve o teste de profundidade de `client/DotiumRenderTypes` sem gravar profundidade no halo. Libere o quadro em `AFTER_RENDER_PASS`. A passagem aditiva do lampião é compartilhada, mas o raio exige essa ordem explícita.
+- Para evitar que traços finos desapareçam entre pixels, estime o tamanho do pixel no mundo com a distância à câmera, a altura do alvo de renderização e a projeção vertical. Aplique um mínimo visual à espessura e à separação das espirais. Ao alargar linhas e estrelas pequenas, reduza sua opacidade. Não altere alcance, colisão ou dano para compensar a distância.
+- Repita a cena LAN de dois clientes com o avatar ativo. Inspecione `*friend-beam.png` e `*friend-impact.png` do convidado a 6 blocos. Repita com `-PdefenseFar=true` no anfitrião a 14 blocos. A cachoeira atrás deve preservar a espiral colorida e os anéis. O pilar à frente deve ocultar só o trecho encoberto. Confira também o céu com nuvens.
+
 #### Coleta, equipamento e combate
 
 - **Coleta do chão** ocorre quando o cliente recebe a confirmação. `src/main/java/dev/dotopia/mixin/SwordPickupMixin.java`, registrado em `src/main/resources/dotopia.client.mixins.json`, chama `DotiumParticles.pickup` antes da remoção do item. A espiral acompanha a coleta nativa mesmo se a espada for para outro espaço do inventário.

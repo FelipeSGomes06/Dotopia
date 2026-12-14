@@ -18,17 +18,18 @@ Só entram mudanças que aconteceram, com o commit correspondente. A arquitetura
 │   ├── core/                     Companion Core: API local, sessão, ações, voz, TTS, ponte, percepção, config
 │   │     DotopiaClient (entrypoint client), ApiServer, Bridge, Session, EventLog, Action, Actions,
 │   │     WorldOps, Surroundings, VoiceInput, Speech, Config, CompanionActivity
+│   ├── client/                   DotiumRenderTypes, render aditivo compartilhado pelo avatar e pelo Dotium
 │   ├── network/                  sincronização multiplayer (LAN)
-│   │     DotSync
+│   │     DotSync, DotVitals, DotLevel, DefenseCast
 │   ├── gameplay/dotium/          conteúdo de jogo do Dotium (lógica comum)
-│   │   │ DotiumContent, DotOreBlock, DotiumSword, DotiumLantern
+│   │   │ DotiumContent, DotOreBlock, DotiumSword, DotiumLantern, DotHunger, DotUpgrade, DotDefense
 │   │   └── client/               render e efeitos do Dotium (só cliente)
 │   │         DotiumClient (entrypoint client), DotiumInHand, DotiumGrip, DotiumParticles,
-│   │         SwordModel, LanternModel, TotemModel, LanternLight
+│   │         SwordModel, LanternModel, TotemModel, LanternLight, RevivalCircle
 │   ├── avatar/                   Avatar Runtime + customização + Dots remotos
 │   │   │ AvatarClient (entrypoint client), AvatarSettings, AvatarLifecycle, AvatarFollower,
 │   │   │ PlayerStillness, RemoteDots, AppearanceScreen, AppearanceEditor, AvatarPreview,
-│   │   │ EditorLayout, PreviewMotion
+│   │   │ EditorLayout, PreviewMotion, RevivalPose, DefensePose, DefenseEffect
 │   │   ├── activity/             ActivityTracker, ActivityState
 │   │   ├── animation/            AvatarAnimator, AvatarPose, BoundClip, CompanionBehavior, GazeRig, Spring
 │   │   ├── asset/                AvatarCatalog, AvatarModelLoader, AvatarResources, GLB, materiais, olhar
@@ -66,6 +67,8 @@ Fora do Git (`.gitignore`): `build/`, `run/` (mundos e configs locais), `logs/`,
 referências originais do Avatar Engine.
 
 ## 2. Responsabilidades por pacote
+
+A defesa usa o nível existente. Sem recarga salva, o Dot com ao menos uma melhoria pode reagir ao primeiro golpe. A carga em andamento não é salva.
 
 A evolução de fome e reanimação mantém a árvore da V1. `DotHunger` fica em `gameplay.dotium`, `RevivalCircle` em `gameplay.dotium.client`, `RevivalPose` em `avatar` e `DotVitals` em `network`. O primeiro acesso num mundo antigo considera o Dot alimentado. O estado fica nos dados de cada jogador, sem migração manual.
 

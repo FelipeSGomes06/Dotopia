@@ -15,6 +15,7 @@ rootProject {
 			classpath(checks)
 			systemProperty 'fabric.client.gametest', 'true'
 			systemProperty 'test.two', role
+			systemProperty 'test.defenseFar', providers.gradleProperty('defenseFar').getOrElse('false')
 			def config = project.file("${game}/config")
 			doFirst {
 				config.mkdirs()

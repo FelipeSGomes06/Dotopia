@@ -125,6 +125,7 @@ public final class AvatarClient implements ClientModInitializer {
 			ClientPlayNetworking.registerGlobalReceiver(DotSync.Theirs.TYPE, (payload, ctx) -> remote.update(payload.player(), payload.look()));
 			ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> leaveWorld());
 			ClientTickEvents.END_CLIENT_TICK.register(this::onClientTick);
+			DefenseEffect.initialize();
 			LevelRenderEvents.COLLECT_SUBMITS.register(this::onCollectSubmits);
 			LOG.info("Avatar ativo (escala {}, posicao {})", settings.scale, settings.placement.toOffsets());
 		} catch (RuntimeException | LinkageError e) {
@@ -292,7 +293,8 @@ public final class AvatarClient implements ClientModInitializer {
 			if (p == null) return;
 			float partial = ctx.levelState().worldPartialTicks;
 			double seconds = (ctx.levelState().gameTime + partial) / PlayerStillness.TICKS_PER_SECOND;
-			if (mc.player == null || RevivalPose.submit(mc.player, ctx, p, settings.scale, animator, pose, renderer, seconds)) {
+			if (mc.player == null || RevivalPose.submit(mc.player, ctx, p, settings.scale, animator, pose, renderer, seconds)
+					|| DefensePose.submit(mc.player, ctx, p, settings.scale, animator, pose, renderer, seconds)) {
 				pendingReaction = null;
 				return;
 			}

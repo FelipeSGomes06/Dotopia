@@ -55,5 +55,53 @@
     "sounds": [
       "dotopia:item/dotium_pulse"
     ]
+  },
+  "dot.defense.charge_1": {
+    "subtitle": "subtitles.dotopia.defense.charge",
+    "sounds": [
+      "dotopia:dot/defense_charge_1"
+    ]
+  },
+  "dot.defense.beam_1": {
+    "subtitle": "subtitles.dotopia.defense.beam",
+    "sounds": [
+      "dotopia:dot/defense_beam_1"
+    ]
+  },
+  "dot.defense.charge_2": {
+    "subtitle": "subtitles.dotopia.defense.charge",
+    "sounds": [
+      "dotopia:dot/defense_charge_2"
+    ]
+  },
+  "dot.defense.beam_2": {
+    "subtitle": "subtitles.dotopia.defense.beam",
+    "sounds": [
+      "dotopia:dot/defense_beam_2"
+    ]
+  },
+  "dot.defense.charge_3": {
+    "subtitle": "subtitles.dotopia.defense.charge",
+    "sounds": [
+      "dotopia:dot/defense_charge_3"
+    ]
+  },
+  "dot.defense.beam_3": {
+    "subtitle": "subtitles.dotopia.defense.beam",
+    "sounds": [
+      "dotopia:dot/defense_beam_3"
+    ]
+  },
+  "dot.defense.charge_4": {
+    "subtitle": "subtitles.dotopia.defense.charge",
+    "sounds": [
+      "dotopia:dot/defense_charge_4"
+    ]
+  },
+  "dot.defense.beam_4": {
+    "subtitle": "subtitles.dotopia.defense.beam",
+    "sounds": [
+      "dotopia:dot/defense_beam_4"
+    ]
   }
 }

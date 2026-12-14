@@ -62,5 +62,21 @@ Para testar, digite `/dotrevive` no chat com espaço livre três blocos à frent
 
 Em sobrevivência, cada uso válido consome uma unidade. No criativo os itens são preservados.
 
+## Defesa do dono
+
+O Dot começa sem defesa. Para desbloqueá-la, faça a primeira melhoria com quatro barras de Dotium. Para melhorar, agache e use no ar uma pilha de 4, 8 e 16 barras nas três primeiras etapas e uma cabeça de esqueleto Wither na última. A morte do Dot por fome reinicia o nível. A partir da primeira melhoria, quando uma criatura ou jogador causar dano a você, o Dot vivo reúne uma aura e dirige um raio ao agressor. Se uma flecha atingir você, o alvo é quem atirou. Quedas e golpes totalmente bloqueados não ativam a defesa.
+
+| Nível | Melhorias pagas | Dano base em pontos | Recarga |
+| --- | --- | --- | --- |
+| 1 | 0 | Desativado | — |
+| 2 | 1 | 3 | 30 s |
+| 3 | 2 | 5 | 28 s |
+| 4 | 3 | 7 | 26 s |
+| 5 | 4 | 9 | 24 s |
+
+A recarga começa quando a aura aparece. O Dot só reage a um novo golpe depois da recarga. Ele precisa enxergar o agressor a partir da posição do dono e não muda de alvo se perder a linha de visão. A defesa respeita aliados e as regras de PvP. O dano efetivo depende das proteções e do intervalo de invulnerabilidade do alvo.
+
+Os efeitos sonoros combinam gravações CC0 da [Versilian Community Sample Library](https://github.com/sgossner/VCSL), de [bambu por qubodup](https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes) e de [gelo por bart e Stephan](https://opengameart.org/content/ice-spells).
+
 ## Remover o mod
 Blocos e itens `dotopia:*` somem de mundos abertos sem o mod. Faça backup antes ([INSTALL.md](INSTALL.md)).

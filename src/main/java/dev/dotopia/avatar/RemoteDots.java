@@ -108,6 +108,7 @@ final class RemoteDots {
 			AvatarFollower.Placement p = r.follower.placement(partial);
 			if (p == null) continue;
 			if (RevivalPose.submit(r.owner, ctx, p, r.look.scale(), r.animator, r.pose, r.renderer, seconds)) continue;
+			if (DefensePose.submit(r.owner, ctx, p, r.look.scale(), r.animator, r.pose, r.renderer, seconds)) continue;
 			double centreY = p.y() + AvatarClient.RIG_HOVER_HEIGHT * r.look.scale();
 			CompanionBehavior.Input in = r.input;
 			in.state = ActivityState.IDLE;

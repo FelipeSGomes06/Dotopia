@@ -81,8 +81,29 @@ public final class DotSync {
 
 	private DotSync() {}
 
+	private static AttachmentType<DotLevel> level;
 	private static AttachmentType<DotVitals> vitals;
 	private static AttachmentType<DotVitals> preview;
+	private static AttachmentType<DefenseCast> defense;
+	private static AttachmentType<Long> readyAt;
+
+	public static DefenseCast defense(Player player) {
+		return player.getAttached(defense);
+	}
+
+	public static long defenseReadyAt(ServerPlayer player) {
+		return player.getAttachedOrElse(readyAt, 0L);
+	}
+
+	public static void startDefense(ServerPlayer player, DefenseCast cast, long next) {
+		player.setAttached(readyAt, next);
+		player.setAttached(defense, cast);
+	}
+
+	public static void syncDefense(ServerPlayer player, DefenseCast cast) {
+		if (cast == null) player.removeAttached(defense);
+		else player.setAttached(defense, cast);
+	}
 
 	/** Visual override only. Never persisted, copied on death or read by the Core. */
 	public static DotVitals visualState(Player player) {
@@ -133,10 +154,30 @@ public final class DotSync {
 	}
 
 	public static void syncVitals(ServerPlayer player, DotVitals state) {
+		boolean wasAlive = vitals(player).alive();
 		player.setAttached(vitals, state);
+		if (wasAlive && !state.alive()) {
+			player.setAttached(level, DotLevel.ONE);
+		}
+	}
+
+	public static DotLevel level(Player player) {
+		return player.getAttachedOrElse(level, DotLevel.ONE);
+	}
+
+	public static void upgrade(ServerPlayer player) {
+		player.setAttached(level, level(player).next());
 	}
 
 	public static void register() {
+		defense = AttachmentRegistry.<DefenseCast>builder()
+				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DefenseCast.CODEC), AttachmentSyncPredicate.all())
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "defense"));
+		readyAt = AttachmentRegistry.<Long>builder().persistent(com.mojang.serialization.Codec.LONG).copyOnDeath()
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "defense_ready"));
+		level = AttachmentRegistry.<DotLevel>builder().persistent(DotLevel.CODEC).copyOnDeath()
+				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotLevel.CODEC), AttachmentSyncPredicate.targetOnly())
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "level"));
 		preview = AttachmentRegistry.<DotVitals>builder()
 				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotVitals.CODEC), AttachmentSyncPredicate.all())
 				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "revival_preview"));

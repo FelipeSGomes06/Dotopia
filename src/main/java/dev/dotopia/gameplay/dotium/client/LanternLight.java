@@ -14,15 +14,7 @@ import net.minecraft.util.LightCoordsUtil;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.Identifier;
+import dev.dotopia.client.DotiumRenderTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -34,12 +26,6 @@ public final class LanternLight {
 	private static final int MAX_LIGHTS = 8;
 	public static final int UNIFORM_VECTORS = MAX_LIGHTS * 24;
 	private static volatile Map<Integer, Beam> current = Map.of();
-	private static RenderType shaft;
-
-	/** Shared depth-tested additive pass for shafts and the totem circle. */
-	static RenderType additive() {
-		return shaft;
-	}
 	private record Sample(int tick, Vec3 origin, Vec3 axis, float[] depths) {}
 	private static final Map<Player, Sample> shadows = new WeakHashMap<>();
 
@@ -82,25 +68,7 @@ public final class LanternLight {
 		}
 	}
 
-	// Test against opaque geometry without making the shaft an occluder for water,
-	// glass and particles. Keep vanilla's additive blending for each OIT stage.
-	private static final class ShaftPipeline extends RenderPipeline {
-		ShaftPipeline(RenderPipeline base, String pass) {
-			super(Identifier.fromNamespaceAndPath("dotopia", "lantern/" + pass),
-					base.getShaders(), base.getShaderDefines(), base.getBindGroupLayouts(),
-					base.getColorTargetStates().toArray(ColorTargetState[]::new),
-					new DepthStencilState(base.getDepthStencilState().depthTest(), false),
-					base.getPolygonMode(), base.isCull(), base.getVertexFormatBindings().toArray(VertexFormat[]::new),
-					base.getPrimitiveTopology(), base.pushConstantSize());
-		}
-	}
-
 	static void initialize() {
-		var passes = new java.util.HashMap<net.minecraft.client.renderer.oit.OitStage, RenderPipeline>();
-		shaft = RenderType.create("dotopia_lantern", RenderSetup.builder(pass -> passes.computeIfAbsent(pass, stage -> new ShaftPipeline(
-				RenderPipelines.additiveVisualEffect(new RenderPipelines.AdditiveVisualEffectParameters(
-						PrimitiveTopology.QUADS, stage)), stage == null ? "main" : stage.name().toLowerCase(java.util.Locale.ROOT))))
-				.sortOnUpload().createRenderSetup());
 		LevelExtractionEvents.END_EXTRACTION.register(ctx -> {
 			var lights = new LinkedHashMap<Integer, Beam>();
 			var camera = ctx.camera();
@@ -138,7 +106,7 @@ public final class LanternLight {
 			if (b == null || left != b.left || b.end.distanceTo(b.eye) < .55) return;
 			Vec3 start = new Vec3(pose.last().pose().transformPosition(.5F, .365F, .5F, new org.joml.Vector3f()));
 			var beam = new Beam(b.eye, b.axis, b.right, start, b.end, b.depths, left);
-			collector.submitCustomGeometry(new PoseStack(), shaft, beam::draw);
+			collector.submitCustomGeometry(new PoseStack(), DotiumRenderTypes.additive(), beam::draw);
 		}
 		@Override public void getExtents(java.util.function.Consumer<org.joml.Vector3fc> output) {}
 		@Override public Holder extractArgument(net.minecraft.world.item.ItemStack stack) { return null; }

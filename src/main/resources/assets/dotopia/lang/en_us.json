@@ -16,6 +16,9 @@
 	"key.category.dotopia.main": "Dotopia",
 	"key.dotopia.push_to_talk": "Talk to Dot (push-to-talk)",
 	"key.dotopia.customize": "Customize companion",
+	"dotopia.level.up": "Your Dot reached level %s!",
+	"dotopia.level.max": "Your Dot is already at maximum level.",
+	"dotopia.level.need": "To level up, hold %s × %s.",
 	"dotopia.editor.body": "Body",
 	"dotopia.editor.eyes": "Eyes",
 	"dotopia.editor.color": "Color",
@@ -73,5 +76,7 @@
 	"dotopia.pulse.effect": "Pushes without damage • 3 blocks • 10 s",
 	"item.dotopia.dotium_sword": "Dotium Sword",
 	"subtitles.dotopia.dotium.charge": "Dotium Sword charges",
-	"subtitles.dotopia.dotium.pulse": "Dotium Pulse expands"
+	"subtitles.dotopia.dotium.pulse": "Dotium Pulse expands",
+	"subtitles.dotopia.defense.charge": "Dot gathers energy",
+	"subtitles.dotopia.defense.beam": "Dot fires a beam"
 }

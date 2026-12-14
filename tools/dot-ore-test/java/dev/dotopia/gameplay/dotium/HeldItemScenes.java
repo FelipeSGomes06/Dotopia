@@ -499,7 +499,7 @@ final class HeldItemScenes {
 					if (i == 31 || i == 67 || i == 76 || i == 94 || i == 130)
 						writeFrame(context, "revival-stage-" + i + ".png");
 					if (Boolean.getBoolean("dotium.preview")) {
-						for (int sub = 0; sub < 3; sub++) revivalFrame(context, i * 3 + sub);
+						for (int sub = 0; sub < 3; sub++) renderFrame(context, "ritual", i * 3 + sub);
 					}
 					context.waitTick();
 				}
@@ -556,7 +556,7 @@ final class HeldItemScenes {
 
 	// The synchronous screenshot helper advances game ticks waiting for GPU readback.
 	// Submit all three renders asynchronously before letting the simulation advance.
-	private static void revivalFrame(ClientGameTestContext context, int frame) {
+	static void renderFrame(ClientGameTestContext context, String prefix, int frame) {
 		context.runOnClient(mc -> {
 			var time = new FrameTime((frame % 3) / 3f);
 			mc.gameRenderer.update(time);
@@ -564,14 +564,15 @@ final class HeldItemScenes {
 			mc.gameRenderer.render();
 			RenderSystem.getDevice().createCommandEncoder().submit();
 		});
-		writeFrame(context, "ritual-%03d.png".formatted(frame));
+		writeFrame(context, "%s-%03d.png".formatted(prefix, frame));
 	}
 
-	private static void writeFrame(ClientGameTestContext context, String name) {
+	static void writeFrame(ClientGameTestContext context, String name) {
 		var frame = java.nio.file.Path.of("screenshots", name);
 		context.runOnClient(mc -> net.minecraft.client.Screenshot.takeScreenshot(
 				mc.gameRenderer.mainRenderTarget(), image -> {
 					try (image) {
+						java.nio.file.Files.createDirectories(frame.getParent());
 						image.writeToFile(frame);
 					} catch (java.io.IOException e) {
 						throw new java.io.UncheckedIOException(e);
