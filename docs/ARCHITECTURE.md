@@ -29,7 +29,7 @@ A inteligência é externa: o mod não implementa um LLM, navegador, leitor de v
 
 | Módulo | Onde | Responsável por | Não faz |
 |---|---|---|---|
-| **Companion Core** | `dev.dotopia.core`: `DotopiaClient` (entrypoint), `Session`, `EventLog`, `Action(s)`, `WorldOps`, `Surroundings`, `Config` | Sessões, eventos, fila e idempotência de ações, percepção, chat `/dotopia`, configuração | Nada visual além de chat e overlay; não conhece o avatar nem o gameplay |
+| **Companion Core** | `dev.dotopia.core`: `DotopiaClient` (entrypoint), `Session`, `EventLog`, `Action(s)`, `WorldOps`, `DotCommands`, `Surroundings`, `Config` | Sessões, eventos, fila e idempotência de ações, percepção, chat `/dotopia`, configuração | Nada visual além de chat e overlay; não conhece o avatar nem o gameplay |
 | **Comunicação e API** | `dev.dotopia.core`: `ApiServer`, `Bridge`, `VoiceInput`, `Speech` | API REST local com token, ponte com o serviço Red, voz (whisper.cpp), TTS (Windows) | Ficam no pacote do Core porque compartilham o estado package-private de `DotopiaClient` |
 | **Fronteira Core → avatar** | `dev.dotopia.core.CompanionActivity` | Fila limitada de sinais (sessão, mensagem, fala, ação). Na inicialização, `attach(id)` informa a identidade configurada | Não expõe o texto das conversas |
 | **Avatar Engine** | `avatar-engine/` | Geometria procedural, materiais, rig, morphs, catálogo, contratos, export GLB, release V1 | Código de Minecraft; não depende do runtime |
@@ -55,7 +55,9 @@ A inteligência é externa: o mod não implementa um LLM, navegador, leitor de v
   ordem.
 - O servidor integrado executa `DotHunger` antes de `WorldOps` no fim do tick. `DotSync` persiste `DotVitals` no jogador pelo attachment `dotopia:vitals` do Fabric, copiado no respawn e sincronizado com os clientes que acompanham o jogador. Durante o ritual o servidor atualiza o quadro a cada tick. Durante a vida, atualiza o relógio uma vez por segundo.
 - O Core lê esse valor imutável de `network` para a sessão de quem hospeda. A API continua sem acesso ao render ou às regras de consumo. `RevivalPose` e `RevivalCircle` compartilham o centro e o tempo interpolado de `DotSync.ritualTime`. No cliente, o relógio de cada jogador suaviza atrasos da rede a cada quadro sem alterar a duração do ritual no servidor. O comando `/dotrevive` usa o attachment temporário `dotopia:revival_preview`. Só o visual e os efeitos usam essa prévia, enquanto a API continua lendo `dotopia:vitals`. A pose substitui temporariamente a posição do seguidor, sem alterar o cursor.
+- O servidor guarda `DotLevel` e `DotChest` nos attachments `dotopia:level` e `dotopia:chest`, com persistência e cópia no respawn. Só o dono recebe o nível. O pedido C2S vazio `dotopia:open_chest` parte do editor B. O servidor valida o remetente, a vida e o menu atual. O `ChestMenu` sincroniza as linhas ativas pelo protocolo vanilla. A morte por fome fecha o menu, reduz o nível e conserva até 54 posições. No fim do ritual e ao reabrir, o excedente volta ao inventário até onde couber.
 - `DotDefense` reage a `AFTER_DAMAGE` no servidor. O nível interno 1 é a base. Cada melhoria acrescenta um grau de defesa. O servidor escolhe o agressor, verifica a linha de visão e aplica dano mágico no tick 33. A recarga individual usa o tempo do mundo em `dotopia:defense_ready`, persistente e copiado no respawn. O attachment temporário `dotopia:defense` envia `DefenseCast` aos observadores com alvo, início, intensidade e ponto de impacto. `DefensePose` orienta o avatar local ou remoto e passa a posição interpolada a `DefenseEffect`. O cliente não escolhe o alvo nem solicita dano.
+- `DotUpgrade` confere o pagamento na mão do jogador. `WorldOps` lê o nível, executa operações no mesmo baú aberto no servidor e aplica `DotCommands` antes de despachar comandos. As threads HTTP só usam instantâneos e resultados JSON. `Session` separa os cursores por UUID. A identidade visual do avatar não concede acesso. A API local usa o anfitrião e a ponte exige vínculo em `ponte.players` para agir. O servidor remoto do Red permanece externo.
 - `DotSync` é código comum: sem classes de cliente. `RemoteDots` só existe no cliente.
 
 O lampião, o ritual e o raio do avatar usam `dev.dotopia.client.DotiumRenderTypes`. A passagem aditiva testa profundidade sem gravá-la. O núcleo branco do raio grava profundidade na passagem opaca. `DefenseEffect` reúne as poses locais e remotas, prepara o lote antes do passe e desenha halo, espirais e faíscas depois do terreno translúcido com o estágio OIT correspondente. O avatar e o cliente do Dotium permanecem independentes.
@@ -64,7 +66,7 @@ O lampião, o ritual e o raio do avatar usam `dev.dotopia.client.DotiumRenderTyp
 
 | Fluxo | Thread | Observação |
 |---|---|---|
-| API HTTP do Core | Threads do `HttpServer` | Ações entram numa fila; o tick do cliente executa até `actions_per_tick` |
+| API HTTP do Core | Threads do `HttpServer` | Ações entram numa fila; o tick do servidor integrado executa até `actions_per_tick` |
 | Carga do avatar (GLB, catálogo) | Worker (`CompletableFuture`) | Troca do modelo pronto na thread do cliente; nada de I/O por frame |
 | Comportamento e animação | Thread do cliente (tick e render) | Dados de modelo imutáveis depois da carga |
 | `DotSync` no servidor | Thread do servidor | Valida formato e escala; repassa aos clientes com o mod |

@@ -18,6 +18,12 @@ class CoreLogicTest {
 		return new Session(UUID.randomUUID(), "teste", new Session.Snapshot("minecraft:overworld", 0.5, 64, -3.2, false));
 	}
 
+	private static void linkGuest(Session session, String account) {
+		UUID id = UUID.randomUUID();
+		session.bindings.players.put(account, id.toString());
+		session.guests = java.util.Map.of(id, DotVitals.FED);
+	}
+
 	@Test
 	void hungerTravelsWithMessagesWithoutChangingReplaysOrOtherAgents() {
 		var s = session();
@@ -36,6 +42,7 @@ class CoreLogicTest {
 		assertNull(actions.poll());
 		s.vitals = new DotVitals(2400, 80, 1);
 		assertEquals(409, actions.submit(s, s.id, Actions.Dot.LOCAL, "two", say).status());
+		linkGuest(s, "other");
 		assertEquals(202, actions.submit(s, s.id, new Actions.Dot("other", "Other"), "two", say).status());
 		s.vitals = DotVitals.FED;
 		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "two", say).status());
@@ -110,6 +117,10 @@ class CoreLogicTest {
 		Session s = session();
 		Actions.Dot amigo = Actions.Dot.of("cta_0123456789abcdef", "Dot%20de%20Jo%C3%A3o");
 		assertEquals("Dot de João", amigo.name());
+		assertEquals(409, actions.submit(s, s.id, amigo, "r1", new Action.Say("outra")).status());
+		s.bindings.players.put(amigo.id(), UUID.randomUUID().toString());
+		assertEquals(409, actions.submit(s, s.id, amigo, "r1", new Action.Say("outra")).status());
+		linkGuest(s, amigo.id());
 		assertEquals(202, actions.submit(s, s.id, Actions.Dot.LOCAL, "r1", new Action.Say("oi")).status());
 		assertEquals(202, actions.submit(s, s.id, amigo, "r1", new Action.Say("outra")).status(), "same request_id from another Dot is not a conflict");
 		assertEquals(2, actions.drain().size());

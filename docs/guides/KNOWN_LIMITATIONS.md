@@ -40,7 +40,8 @@ não foram testados; não são defeitos confirmados.
 - O minério só aparece em chunks novos.
 - O Totem de Dotium reanima apenas o Dot do dono e precisa de espaço à frente. Veja [Fome e reanimação](DOTIUM.md#fome-e-reanimação).
 - A luz do lampião é visual: não muda o nível de luz nem o surgimento de criaturas.
-- Remover o mod apaga blocos e itens `dotopia:*` dos mundos: faça backup.
+- **Remover o mod apaga o baú do Dot**, incluindo os itens vanilla e as pilhas em reserva. Recupere tudo e faça backup antes de abrir o mundo sem o mod. Blocos e itens `dotopia:*` também somem.
+- Desativar o avatar desativa o menu B. Reative-o para acessar o baú. A fome continua contando.
 
 ## Licença
 `fabric.mod.json` declara `All-Rights-Reserved`. A decisão sobre a licença pública é dos desenvolvedores.

@@ -32,7 +32,7 @@ Não há garantia de fidelidade a uma referência, de que uma farm funcionará c
 
 ## Experimente com segurança
 
-Use um mundo separado ou backup, conecte um agente de confiança e teste pedidos simples antes de tarefas grandes. Comandos autorizados podem alterar o mundo e conceder itens mesmo sem cheats. Desative comandos em config/dotopia.json quando não precisar deles. Não compartilhe credenciais da API ou da ponte com terceiros.
+Use um mundo separado ou backup, conecte um agente de confiança e teste pedidos simples antes de tarefas grandes. Os comandos disponíveis dependem do nível. Conceder itens exige nível 5 e cheats ativados. Desative comandos em config/dotopia.json quando não precisar deles. Não compartilhe credenciais da API ou da ponte com terceiros.
 
 Leia [Utilização](USAGE.md), [Configuração](CONFIGURATION.md), [Integração](../DOT_MINECRAFT.md) e [Limitações](KNOWN_LIMITATIONS.md).
 

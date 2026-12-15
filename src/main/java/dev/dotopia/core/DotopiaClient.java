@@ -128,6 +128,8 @@ public final class DotopiaClient implements ClientModInitializer {
 		s.moveCursor(dim, bp.getX(), bp.getY(), bp.getZ());
 		s.snapshot = new Session.Snapshot(dim, player.getX(), player.getY(), player.getZ(), false);
 		s.vitals = DotSync.vitals(player);
+		s.level = DotSync.level(player);
+		s.bindings = CONFIG.ponte;
 		session = s;
 		JsonObject d = s.toJson();
 		d.remove("session_id");
@@ -216,7 +218,7 @@ public final class DotopiaClient implements ClientModInitializer {
 		d.addProperty("dot", a.dot().id());
 		d.addProperty("type", a.action().type());
 		d.addProperty("ok", error == null);
-		d.add("hunger", a.session().hunger());
+		d.add("hunger", a.session().hunger(a.dot()));
 		if (error == null) d.add("result", result);
 		else {
 			d.addProperty("error", error);

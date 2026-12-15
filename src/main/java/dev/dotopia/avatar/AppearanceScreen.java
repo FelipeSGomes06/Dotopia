@@ -1,6 +1,8 @@
 package dev.dotopia.avatar;
 
 import dev.dotopia.avatar.EditorLayout.Box;
+import dev.dotopia.network.DotSync;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import dev.dotopia.avatar.asset.AvatarCatalog.Slot;
 import dev.dotopia.avatar.model.AvatarModel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,7 +22,7 @@ import static com.mojang.blaze3d.platform.InputConstants.*;
 final class AppearanceScreen extends Screen {
 	private static final int IVORY = 0xfffff4de, MINT = 0xff96efb2, INK = 0xff17261d;
 	private static final Slot[] TABS = Slot.values();
-	private static final String[] ACTIONS = {"cancel", "reset", "save"};
+	private static final String[] ACTIONS = {"cancel", "reset", "save", "chest"};
 	private final AvatarClient owner;
 	private final AvatarPreview hero = new AvatarPreview();
 	private final Map<String, AvatarModel> gallery = new HashMap<>();
@@ -77,6 +79,7 @@ final class AppearanceScreen extends Screen {
 		cameras.clear();
 	}
 
+	private int buttonCount() { return TABS.length + options.size() + ACTIONS.length; }
 	private EditorLayout layout() { return EditorLayout.fit(width, height, options.size()); }
 	private static String tr(String id) { return Component.translatable("dotopia.editor." + id).getString(); }
 
@@ -127,7 +130,7 @@ final class AppearanceScreen extends Screen {
 			label(g, control, SYMBOLS[i], hover ? INK : IVORY);
 			if (hover && !keyboard) g.setTooltipForNextFrame(Component.literal(tr(CAMERA[i])), g.mouseX(), g.mouseY());
 		}
-		for (int i = 0; i < options.size() + 8; i++) drawButton(g, layout.button(i), i);
+		for (int i = 0; i < buttonCount(); i++) drawButton(g, layout.button(i), i);
 	}
 
 	private void drawButton(GuiGraphicsExtractor g, Box b, int i) {
@@ -138,13 +141,19 @@ final class AppearanceScreen extends Screen {
 		String id = i < 5 ? TABS[i].name().toLowerCase(Locale.ROOT) :
 				option ? options.get(n) : ACTIONS[n - options.size()];
 		boolean selected = option && editor.catalog().select(editor.draft(), slot, id).equals(editor.draft());
-		boolean primary = i == slot.ordinal() || i == options.size() + 7 && editor.canSave();
+		boolean chest = i == buttonCount() - 1;
+		boolean primary = i == slot.ordinal() || (chest && (hover || focused))
+				|| (i == buttonCount() - 2 && editor.canSave());
 		if (focused || selected) round(g, b, 6, focused ? IVORY : MINT);
 		Box inner = new Box(b.x()+1, b.y()+1, b.w()-2, b.h()-2);
 		if (primary || hover || !option || selected || focused)
 			round(g, inner, 5, primary ? MINT : hover ? 0xff534c47 : 0xff36312f);
 		if (!option) {
-			int ink = primary ? INK : IVORY;
+			int ink = primary ? INK : chest ? MINT : IVORY;
+			if (chest && inner.w() >= 38) {
+				drawIcon(g, 5, inner.x()+4, inner.cy()-4, 1, ink);
+				inner = new Box(inner.x()+12, inner.y(), inner.w()-12, inner.h());
+			}
 			if (i < 5 && inner.h() >= 22) {
 				int unit = inner.h() >= 36 ? 2 : 1;
 				int top = inner.y() + inner.h()/4 - 4*unit;
@@ -173,7 +182,9 @@ final class AppearanceScreen extends Screen {
 			round(g, check, 5, MINT);
 			label(g, check, "\u2713", INK);
 		}
-		if (keyboard ? focused : hover && option)
+		if (chest && (keyboard ? focused : hover) && minecraft.player != null) {
+			g.setTooltipForNextFrame(chestTitle(), focused ? b.cx() : g.mouseX(), focused ? b.y() : g.mouseY());
+		} else if (keyboard ? focused : hover && option)
 			g.setTooltipForNextFrame(Component.literal(tr(id)), focused ? b.cx() : g.mouseX(), focused ? b.y() : g.mouseY());
 	}
 
@@ -186,7 +197,8 @@ final class AppearanceScreen extends Screen {
 			{0,102,102,102,102,102,102,0},
 			{24,36,36,66,66,66,36,24},
 			{24,102,129,102,24,129,102,24},
-			{60,66,129,129,231,231,231,102}
+			{60,66,129,129,231,231,231,102},
+			{0,255,129,255,153,129,255,0}
 	};
 
 	private static void drawIcon(GuiGraphicsExtractor g, int index, int x, int y, int unit, int ink) {
@@ -218,8 +230,13 @@ final class AppearanceScreen extends Screen {
 		}
 	}
 
+	private Component chestTitle() {
+		return Component.translatable("dotopia.chest.title", DotSync.level(minecraft.player).number());
+	}
+
 	@Override public Component getNarrationMessage() {
 		if (editor == null || options.isEmpty()) return super.getNarrationMessage();
+		if (focus == buttonCount() - 1 && minecraft.player != null) return chestTitle();
 		int n = focus - TABS.length;
 		String id = n < 0 ? TABS[focus].name().toLowerCase(Locale.ROOT) :
 				n < options.size() ? options.get(n) : ACTIONS[n - options.size()];
@@ -246,6 +263,18 @@ final class AppearanceScreen extends Screen {
 		else if (i < 5 + options.size()) editor.select(slot, options.get(i-5));
 		else switch (i - 5 - options.size()) {
 			case 0 -> onClose();
+			case 3 -> {
+				if (editor.dirty()) {
+					error = "saveFirst";
+					return;
+				}
+				if (!ClientPlayNetworking.canSend(DotSync.OpenChest.TYPE)) {
+					error = "unavailable";
+					return;
+				}
+				onClose();
+				ClientPlayNetworking.send(new DotSync.OpenChest());
+			}
 			case 1 -> { editor.reset(); show(slot); }
 			case 2 -> {
 				if (!editor.canSave()) return;
@@ -279,7 +308,7 @@ final class AppearanceScreen extends Screen {
 			dragging = true;
 			return true;
 		}
-		for (int i = 0; i < options.size()+8; i++) {
+		for (int i = 0; i < buttonCount(); i++) {
 			if (layout.button(i).contains(e.x(), e.y())) {
 				activate(i);
 				return true;
@@ -315,7 +344,7 @@ final class AppearanceScreen extends Screen {
 			case KEY_DOWN -> layout().columns();
 			default -> 0;
 		};
-		if (step != 0) focus = Math.floorMod(focus + step, options.size()+8);
+		if (step != 0) focus = Math.floorMod(focus + step, buttonCount());
 		else switch (e.key()) {
 			case KEY_RETURN, KEY_SPACE -> { if (!e.repeat()) activate(focus); }
 			case KEY_R -> camera(2);

@@ -29,9 +29,10 @@ Testes de cliente opt-in. Eles não entram no JAR e usam diretórios descartáve
   mão. Ver [dotium/TESTES_ITENS.md](dotium/TESTES_ITENS.md).
 - `-I tools/dot-ore-test/init.gradle -PlanternTest=true runClient` verifica o [lampião](dotium/LAMPIAO.md) no túnel. Confira o encaixe da alça e a origem do feixe nas duas mãos do jogador remoto simulado.
 - `-I tools/dot-ore-test/init.gradle -PrevivalTest=true runClient` verifica a alimentação e o ritual em sobrevivência. Mantenha o avatar ativo para conferir a pose. O teste adianta o relógio por meio de `DotSync` no servidor descartável.
+- `-I tools/dot-ore-test/init.gradle -PdefenseTest=true runClient` verifica a defesa em mundo descartável com avatar ativo. Confira as imagens `defense-1-*` e `defense-4-*` em `build/client-tests/game/screenshots/`. O número indica melhorias pagas. Com `-PdotiumPreview=true`, a cena também grava 219 quadros por ataque a 60 fps. O teste simula fontes de dano direto e de flecha, aguarda as recargas e ergue uma parede durante a terceira carga.
+- `-I tools/dot-ore-test/init.gradle -PchestTest=true runClient` abre o editor B e verifica pagamentos, menu, bloqueios, ações, fome e respawn. Use o avatar ativo. A cena empilhada reduz a área lógica da tela dentro da janela. Para o teste manual `smoke`, tenha terra no baú a partir do nível 2 para testar a colocação.
 - `-I tools/two-dots-test/init.gradle -Ptwo=host runClient` mais `-Ptwo=guest` numa **segunda cópia** do projeto
   (por exemplo `git worktree add`): LAN com dois clientes reais. O convidado registra a defesa do anfitrião sobre uma cachoeira e o céu em `build/two-dots/guest/screenshots/*friend-*.png`. Confira o brilho, as espirais e as faíscas sobre a água. Repita com `-PdefenseFar=true` no anfitrião para ver a cena a 14 blocos com um pilar entre a câmera e o feixe.
-- `-I tools/dot-ore-test/init.gradle -PdefenseTest=true runClient` verifica a defesa em mundo descartável com avatar ativo. Confira as imagens `defense-1-*` e `defense-4-*` em `build/client-tests/game/screenshots/`. O número indica melhorias pagas. Com `-PdotiumPreview=true`, a cena também grava 219 quadros por ataque a 60 fps. O teste simula fontes de dano direto e de flecha, aguarda as recargas e ergue uma parede durante a terceira carga.
 
 Regras:
 - Nunca rodar dois Gradle sobre o mesmo `build/`.
@@ -66,6 +67,7 @@ Regras:
   - traduções em `lang/pt_br.json` **e** `lang/en_us.json`.
 - **Rede:**
   - payloads com tipo próprio (`dotopia:<nome>`) e limites de tamanho na leitura;
+  - o nível é sincronizado só com o dono. Os itens usam a sincronização do menu vanilla. Nunca aceite nível, dono ou pilhas enviados no pedido de abertura.
   - a vida do Dot é um attachment do jogador controlado pelo servidor. Mantenha o codec limitado e o instantâneo da sessão imutável para as threads HTTP.
   - tudo o que vem de outro cliente é validado no servidor e de novo no cliente;
   - caches alimentados pela rede são limitados;

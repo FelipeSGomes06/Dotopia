@@ -11,6 +11,7 @@
 | Recurso | Sincronizado? |
 |---|---|
 | Aparência (corpo, cor, olhos, material, acessório) e escala | Sim (`DotSync`, pelo servidor do mundo) |
+| Nível e baú | Cada jogador mantém os próprios itens. O anfitrião configura [os vínculos de contas da ponte](../CORE_REFERENCE.md#jogando-com-amigos). |
 | Fome, morte e ritual | O servidor guarda o estado por jogador e o envia aos clientes próximos. A API da sessão informa a fome do Dot de quem hospeda. |
 | Defesa do dono | O servidor aplica o dano e envia a animação aos jogadores próximos. A recarga é individual. |
 | Posição dos Dots remotos | Calculada localmente: cada Dot segue o próprio dono |

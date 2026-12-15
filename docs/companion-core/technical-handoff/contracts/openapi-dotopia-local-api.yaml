@@ -1,6 +1,6 @@
 # Derivado do código do commit f0c7447 (ApiServer.java, Actions.java, Action.java, EventLog.java, Session.java,
 # DotopiaClient.java, WorldOps.java) durante a análise de handoff de 2026-12-10. Não é publicado pelo projeto.
-# Atualizado com fome e reanimação. Valores de exemplo são fictícios.
+# Atualizado com fome, reanimação, níveis e baú. Valores de exemplo são fictícios.
 openapi: 3.1.0
 info:
   title: Dotopia local API
@@ -24,7 +24,7 @@ components:
       name: X-Dotopia-Dot-Id
       in: header
       required: false
-      description: Id do Dot ([A-Za-z0-9_-]{1,64}); inválido ou ausente = "local". Enviado pela Bridge.
+      description: Id do Dot ([A-Za-z0-9_-]{1,64}); inválido = HTTP 400. Ausente na API local = "local". A ponte exige vínculo em ponte.players.
       schema: { type: string }
     DotNome:
       name: X-Dotopia-Dot-Nome
@@ -62,11 +62,40 @@ components:
         seconds_since_meal: { type: integer, minimum: 0, maximum: 2400 }
         seconds_remaining: { type: integer, minimum: 0, maximum: 2400 }
         status: { type: string, enum: [alive, hungry, dead, reviving] }
+    DotLevel:
+      type: integer
+      minimum: 1
+      maximum: 5
+    Chest:
+      type: object
+      required: [capacity, items]
+      properties:
+        capacity: { type: integer, enum: [9, 18, 27, 36, 54] }
+        items:
+          type: array
+          maxItems: 54
+          items:
+            type: object
+            required: [slot, item, count, reserved]
+            properties:
+              slot: { type: integer, minimum: 0, maximum: 53 }
+              item: { type: string, examples: ["minecraft:dirt"] }
+              count: { type: integer, minimum: 1 }
+              reserved: { type: boolean, description: "Pilha fora da capacidade atual após morte por fome" }
+    InspectResult:
+      type: object
+      required: [level, radius, max_radius]
+      properties:
+        level: { $ref: "#/components/schemas/DotLevel" }
+        radius: { type: integer, minimum: 0, maximum: 2, description: Raio da leitura }
+        max_radius: { type: integer, enum: [8, 16, 32, 64, 0], description: "Alcance das ações. Zero indica distância ilimitada em chunks carregados." }
+        chest: { $ref: "#/components/schemas/Chest", description: "Omitido na ponte para outras contas." }
     Session:
       type: object
       properties:
         session_id: { type: string, format: uuid }
         level_name: { type: string }
+        level: { $ref: "#/components/schemas/DotLevel" }
         dimension: { type: string }
         position: { $ref: "#/components/schemas/Position" }
         cursor: { $ref: "#/components/schemas/Cursor" }
@@ -83,8 +112,19 @@ components:
         data:
           type: object
           description: Ver schemas/event.schema.json
+          if:
+            required: [type, ok]
+            properties:
+              type: { const: inspect }
+              ok: { const: true }
+          then:
+            required: [result]
+            properties:
+              result: { $ref: "#/components/schemas/InspectResult" }
           properties:
             hunger: { $ref: "#/components/schemas/Hunger" }
+            level: { $ref: "#/components/schemas/DotLevel" }
+            error: { type: string, examples: [missing_item, level_too_low, command_not_allowed, commands_disabled, dot_unavailable] }
     ActionRequest:
       type: object
       required: [session_id, request_id, type]
@@ -155,6 +195,10 @@ paths:
         "429": { description: too_many_waiters (mais de 4 long polls) }
   /v1/actions:
     post:
+      description: >
+        Nível 1 permite inspect, say e move. Nível 2 acrescenta place_block (consome uma unidade do baú)
+        e break_block (drop de mão vazia). Comandos são cumulativos a partir do nível 3, limitados por
+        commands_enabled, lista de comandos e permissões do mundo. A ponte usa o jogador associado a cada conta.
       summary: Enfileira uma ação (o resultado chega como evento action.result)
       parameters:
         - $ref: "#/components/parameters/DotId"
@@ -170,7 +214,7 @@ paths:
         "400": { description: bad_request }
         "401": { description: unauthorized }
         "409":
-          description: stale_session, request_id_conflict ou dot_unavailable (com hunger)
+          description: stale_session, request_id_conflict ou dot_unavailable (hunger quando conectado)
           content:
             application/json:
               schema:

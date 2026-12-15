@@ -9,7 +9,8 @@ log. **Nunca publique o seu `dotopia.json`:** ele contém o token da API e o da 
 |---|---|---|
 | `port` | `8765` | Porta da API local (`127.0.0.1`) |
 | `token` | gerado no primeiro início | Token `Bearer` exigido em todas as rotas |
-| `max_radius` | `32` | Distância máxima das ações do agente |
+| `max_radius` | legado | Ignorado. O [nível](DOTIUM.md#níveis-e-baú-do-dot) determina o alcance. |
+| `ponte.players` | `{}` | Mapa de conta do Red para UUID do jogador. Sem vínculo, a ponte recusa ações. Veja [a referência](../CORE_REFERENCE.md#jogando-com-amigos). |
 | `actions_per_tick`, `queue_capacity`, `event_buffer` | `4`, `64`, `1024` | Limites da fila e do histórico de eventos |
 | `commands_enabled` | `true` | Permite a ação `command` (comandos do Minecraft) do agente |
 | `voice.enabled` | `true` | Push-to-talk com Whisper.cpp ([WHISPER.md](WHISPER.md)) |
@@ -20,7 +21,7 @@ log. **Nunca publique o seu `dotopia.json`:** ele contém o token da API e o da 
 
 Detalhes da API e da ponte: [`../CORE_REFERENCE.md`](../CORE_REFERENCE.md) e [`../DOT_MINECRAFT.md`](../DOT_MINECRAFT.md).
 
-**Atenção:** habilitar comandos permite ao agente alterar o mundo e conceder itens. Conecte apenas agentes de confiança; desative `commands_enabled` se esse acesso não for desejado.
+**Atenção:** comandos permitem ao agente alterar o mundo e, no nível 5 com cheats, conceder itens. Conecte apenas agentes de confiança; desative `commands_enabled` se esse acesso não for desejado.
 
 ## `config/dotopia-avatar.json` — avatar
 | Campo | Padrão | Uso |

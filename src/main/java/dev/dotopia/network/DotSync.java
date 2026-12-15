@@ -82,6 +82,7 @@ public final class DotSync {
 	private DotSync() {}
 
 	private static AttachmentType<DotLevel> level;
+	private static AttachmentType<DotChest> chest;
 	private static AttachmentType<DotVitals> vitals;
 	private static AttachmentType<DotVitals> preview;
 	private static AttachmentType<DefenseCast> defense;
@@ -157,7 +158,10 @@ public final class DotSync {
 		boolean wasAlive = vitals(player).alive();
 		player.setAttached(vitals, state);
 		if (wasAlive && !state.alive()) {
+			if (player.containerMenu instanceof DotChest.Menu) player.closeContainer();
 			player.setAttached(level, DotLevel.ONE);
+		} else if (!wasAlive && state.alive()) {
+			chest(player).recover(player);
 		}
 	}
 
@@ -169,6 +173,16 @@ public final class DotSync {
 		player.setAttached(level, level(player).next());
 	}
 
+	public static DotChest chest(ServerPlayer player) {
+		return player.getAttachedOrCreate(chest);
+	}
+
+	/** Empty request: owner, level and inventory come exclusively from the server. */
+	public record OpenChest() implements CustomPacketPayload {
+		public static final Type<OpenChest> TYPE = new Type<>(Identifier.fromNamespaceAndPath("dotopia", "open_chest"));
+		@Override public Type<OpenChest> type() { return TYPE; }
+	}
+
 	public static void register() {
 		defense = AttachmentRegistry.<DefenseCast>builder()
 				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DefenseCast.CODEC), AttachmentSyncPredicate.all())
@@ -178,6 +192,11 @@ public final class DotSync {
 		level = AttachmentRegistry.<DotLevel>builder().persistent(DotLevel.CODEC).copyOnDeath()
 				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotLevel.CODEC), AttachmentSyncPredicate.targetOnly())
 				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "level"));
+		// Vanilla slot packets synchronize only the active rows with the owner, never with tracking clients.
+		chest = AttachmentRegistry.<DotChest>builder().initializer(DotChest::new).persistent(DotChest.CODEC).copyOnDeath()
+				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "chest"));
+		PayloadTypeRegistry.serverboundPlay().register(OpenChest.TYPE, StreamCodec.unit(new OpenChest()));
+		ServerPlayNetworking.registerGlobalReceiver(OpenChest.TYPE, (payload, ctx) -> DotChest.open(ctx.player()));
 		preview = AttachmentRegistry.<DotVitals>builder()
 				.syncWith(ByteBufCodecs.fromCodecWithRegistries(DotVitals.CODEC), AttachmentSyncPredicate.all())
 				.buildAndRegister(Identifier.fromNamespaceAndPath("dotopia", "revival_preview"));

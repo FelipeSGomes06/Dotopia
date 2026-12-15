@@ -17,10 +17,10 @@ Só entram mudanças que aconteceram, com o commit correspondente. A arquitetura
 │   ├── Dotopia.java              entrypoint main (comum): chama DotiumContent.register() e DotSync.register()
 │   ├── core/                     Companion Core: API local, sessão, ações, voz, TTS, ponte, percepção, config
 │   │     DotopiaClient (entrypoint client), ApiServer, Bridge, Session, EventLog, Action, Actions,
-│   │     WorldOps, Surroundings, VoiceInput, Speech, Config, CompanionActivity
+│   │     WorldOps, DotCommands, Surroundings, VoiceInput, Speech, Config, CompanionActivity
 │   ├── client/                   DotiumRenderTypes, render aditivo compartilhado pelo avatar e pelo Dotium
 │   ├── network/                  sincronização multiplayer (LAN)
-│   │     DotSync, DotVitals, DotLevel, DefenseCast
+│   │     DotSync, DotVitals, DotLevel, DotChest, DefenseCast
 │   ├── gameplay/dotium/          conteúdo de jogo do Dotium (lógica comum)
 │   │   │ DotiumContent, DotOreBlock, DotiumSword, DotiumLantern, DotHunger, DotUpgrade, DotDefense
 │   │   └── client/               render e efeitos do Dotium (só cliente)
@@ -68,15 +68,17 @@ referências originais do Avatar Engine.
 
 ## 2. Responsabilidades por pacote
 
+A evolução de fome e reanimação mantém a árvore da V1. `DotHunger` fica em `gameplay.dotium`, `RevivalCircle` em `gameplay.dotium.client`, `RevivalPose` em `avatar` e `DotVitals` em `network`. O primeiro acesso num mundo antigo considera o Dot alimentado. O estado fica nos dados de cada jogador, sem migração manual.
+
 A defesa usa o nível existente. Sem recarga salva, o Dot com ao menos uma melhoria pode reagir ao primeiro golpe. A carga em andamento não é salva.
 
-A evolução de fome e reanimação mantém a árvore da V1. `DotHunger` fica em `gameplay.dotium`, `RevivalCircle` em `gameplay.dotium.client`, `RevivalPose` em `avatar` e `DotVitals` em `network`. O primeiro acesso num mundo antigo considera o Dot alimentado. O estado fica nos dados de cada jogador, sem migração manual.
+Os mundos sem nível salvo começam no nível 1 com baú vazio. `network` mantém o estado nos dados do jogador, `DotUpgrade` valida pagamentos e `core/DotCommands` aplica a lista cumulativa. O campo legado `max_radius` permanece em arquivos existentes sem limitar o alcance. Antes de usar a ponte, cadastre [os UUIDs das contas](CORE_REFERENCE.md#jogando-com-amigos) em `ponte.players`. Esvazie o baú e a reserva antes de remover o mod ou voltar a uma versão sem esses attachments.
 
 | Pacote | Responsabilidade | Pode depender de | Não pode depender de |
 |---|---|---|---|
 | `dev.dotopia` | Só o entrypoint `main`, que orquestra os registros comuns. | `gameplay.dotium`, `network` | — |
-| `dev.dotopia.core` | Companion Core: API HTTP local, sessão, fila de ações, mundo, percepção, voz (Whisper), TTS, ponte com o agente, configuração, `CompanionActivity` (sinais de atividade e identificação inicial). | Minecraft/Fabric, `network` (leitura de `DotVitals`) | `avatar`, `gameplay` (verificado por teste) |
-| `dev.dotopia.network` | Pacotes de rede, aparência e estado de vida persistente entre jogadores (LAN). | Minecraft/Fabric | `core`, `avatar` |
+| `dev.dotopia.core` | Companion Core: API HTTP local, sessão, fila de ações, mundo, percepção, voz (Whisper), TTS, ponte com o agente, configuração, `CompanionActivity` (sinais de atividade e identificação inicial). | Minecraft/Fabric, `network` (vida, nível e operações no baú do dono) | `avatar`, `gameplay` (verificado por teste) |
+| `dev.dotopia.network` | Pacotes de rede, aparência, vida, nível e baú persistente entre jogadores (LAN). | Minecraft/Fabric | `core`, `avatar` |
 | `dev.dotopia.gameplay.dotium` | Bloco, itens, sons, geração e mecânicas do Dotium. Código comum. | Minecraft/Fabric, `network` | `client`, `core`, `avatar` |
 | `dev.dotopia.gameplay.dotium.client` | Modelos na mão, luz do lampião, partículas e efeitos. Só cliente. | `gameplay.dotium`, `network` | `core`, `avatar` |
 | `dev.dotopia.avatar` (+ subpacotes) | Avatar Runtime, customização (editor de aparência) e Dots remotos. | `core` (`CompanionActivity`, `Actions`), `network` | `gameplay` |

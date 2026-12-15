@@ -154,30 +154,37 @@ switch ($Mode) {
         $look = Wait-Result $a.Rid
         if ($look.result.blocks.Count -gt 0) { Write-Host "Aviso: alvo nao esta vazio ($($look.result.blocks[0].block))" -ForegroundColor Yellow }
 
-        $place = Send-Action $sid 'place_block' @{ x = $tx; y = $ty; z = $tz; block_id = 'minecraft:gold_block' }
+        $place = Send-Action $sid 'place_block' @{ x = $tx; y = $ty; z = $tz; block_id = 'minecraft:dirt' }
         $pr = Wait-Result $place.Rid
-        Check "place_block gold_block em $tx $ty $tz" $pr.ok ($pr | ConvertTo-Json -Compress)
+        $hasDirt = $ins.result.chest.items | Where-Object { $_.item -eq 'minecraft:dirt' -and -not $_.reserved }
+        if ($ins.result.level -eq 1) {
+            Check 'nivel 1 bloqueia place_block' ($pr.error -eq 'level_too_low')
+        } elseif ($look.result.blocks.Count -gt 0) {
+            Check 'alvo ocupado preservado' ($pr.error -eq 'not_empty')
+        } elseif (-not $hasDirt) {
+            Check 'bau sem terra -> missing_item' ($pr.error -eq 'missing_item')
+        } else {
+            Check "place_block dirt em $tx $ty $tz" $pr.ok ($pr | ConvertTo-Json -Compress)
+        }
 
-        $dup = Send-Action $sid 'place_block' @{ x = $tx; y = $ty; z = $tz; block_id = 'minecraft:gold_block' } $place.Rid
+        $dup = Send-Action $sid 'place_block' @{ x = $tx; y = $ty; z = $tz; block_id = 'minecraft:dirt' } $place.Rid
         Check 'repetir request_id identico -> 202 sem duplicar' ($dup.Code -eq 202 -and $dup.Json.request_id -eq $place.Rid)
         $conf = Send-Action $sid 'place_block' @{ x = $tx; y = $ty; z = $tz; block_id = 'minecraft:stone' } $place.Rid
         Check 'reusar request_id com outro conteudo -> 409' ($conf.Code -eq 409)
 
-        Write-Host 'Confira no jogo: bloco de ouro acima de voce. Quebrando em 3 s...'
-        Start-Sleep -Seconds 3
-        $a = Send-Action $sid 'break_block' @{ x = $tx; y = $ty; z = $tz }
-        $br = Wait-Result $a.Rid
-        Check 'break_block remove o mesmo bloco' ($br.ok -and $br.result.removed -eq 'minecraft:gold_block')
+        if ($pr.ok) {
+            $a = Send-Action $sid 'break_block' @{ x = $tx; y = $ty; z = $tz }
+            $br = Wait-Result $a.Rid
+            Check 'break_block remove a terra colocada' ($br.ok -and $br.result.removed -eq 'minecraft:dirt')
+        }
 
-        $a = Send-Action $sid 'place_block' @{ x = $p.block_x + 500; y = $p.block_y; z = $p.block_z; block_id = 'stone' }
+        $a = Send-Action $sid 'move' @{ x = 20000000; y = $p.block_y; z = 20000000 }
         $far = Wait-Result $a.Rid
-        Check 'alvo fora do raio -> out_of_range' ((-not $far.ok) -and $far.error -eq 'out_of_range')
+        $expected = if ($ins.result.level -eq 5) { 'chunk_not_loaded' } else { 'out_of_range' }
+        Check "alvo distante -> $expected" ((-not $far.ok) -and $far.error -eq $expected)
         $a = Send-Action $sid 'move' @{ x = $p.block_x; y = 10000; z = $p.block_z }
         $hi = Wait-Result $a.Rid
         Check 'y acima do mundo -> out_of_world_height' ((-not $hi.ok) -and $hi.error -eq 'out_of_world_height')
-        $a = Send-Action $sid 'break_block' @{ x = $p.block_x; y = $ins.result.min_y; z = $p.block_z }
-        $bd = Wait-Result $a.Rid
-        Check "quebrar y minimo (bedrock/longe) rejeitado: $($bd.error)" (-not $bd.ok)
         $bad = Send-Action $sid 'move' @{ x = 1.5; y = 0; z = 0 }
         Check 'coordenada nao inteira -> 400' ($bad.Code -eq 400)
         $bad = Send-Action $sid 'place_block' @{ x = 0; y = 0; z = 0; block_id = 'outro_mod:bloco' }

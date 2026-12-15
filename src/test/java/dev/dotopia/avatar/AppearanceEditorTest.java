@@ -288,9 +288,15 @@ class AppearanceEditorTest {
 	@Test void cameraControlsStayWithinStageWidthAndClearOfPanel() {
 		for (int[] size : new int[][]{{320,240},{640,360},{426,240},{280,440},{854,480},{1280,720}}) {
 			var layout = EditorLayout.fit(size[0], size[1], 11);
+			var chest = layout.chest();
+			assertEquals(chest, layout.button(19));
+			assertTrue(chest.x() + chest.w() <= layout.stage().x() + layout.stage().w());
+			assertTrue(chest.y() + chest.h() <= Math.min(size[1], layout.panel().y() > layout.stage().cy()
+					? layout.panel().y() : size[1]));
 			for (int i = 0; i < 5; i++) {
 				var box = layout.camera(i);
 				assertTrue(box.x() >= layout.stage().x());
+				assertTrue(box.x() + box.w() < chest.x());
 				assertTrue(box.x()+box.w() <= layout.stage().x()+layout.stage().w());
 				assertFalse(layout.panel().contains(box.cx(), box.cy()));
 				assertTrue(box.y()+box.h() <= size[1]);

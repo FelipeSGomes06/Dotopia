@@ -130,7 +130,7 @@ Leia `data.hunger` em cada `player.message`, `world.opened` e `action.result`. O
 {"seconds_since_meal":2100,"seconds_remaining":300,"status":"hungry"}
 ```
 
-Nesse exemplo, seu Dot está há 35 minutos sem comer e tem mais 5 minutos. Avise o jogador que ele pode usar Minério de Dotium ou Dotium bruto no ar. Quando o estado for `dead` ou `reviving`, aguarde o evento `dot.hunger` com `status: "alive"` antes de retomar as ações do companion. A API retorna `409 dot_unavailable` durante esse intervalo. A fome acompanha o Dot de quem hospeda, inclusive quando a mensagem vem de um convidado.
+Nesse exemplo, seu Dot está há 35 minutos sem comer e tem mais 5 minutos. Avise o jogador que ele pode usar Minério de Dotium ou Dotium bruto no ar. Quando o estado for `dead` ou `reviving`, aguarde o evento `dot.hunger` com `status: "alive"` antes de retomar as ações do companion. A API retorna `409 dot_unavailable` durante esse intervalo. Os avisos globais refletem a fome do anfitrião. Para ações de amigos, use o estado da resposta à ação do próprio Dot. Se faltar vínculo ou o jogador estiver offline, confira a configuração e a conexão antes de repetir.
 
 Texto e voz chegam iguais: para você, os dois são `player.message`. O campo `source` só diz por onde veio.
 
@@ -188,10 +188,10 @@ Uma ação por pedido. `x`, `y` e `z` são coordenadas absolutas do mundo, sempr
 | `type` | `args` | O que faz | `result` |
 | --- | --- | --- | --- |
 | `say` | `text` (até 500 caracteres) | fala no chat e em voz | `displayed`, `tts` |
-| `inspect` | `radius` de 0 a 2 (opcional, padrão 1) | lê a área em volta do **seu cursor** | `player`, `cursor`, `dimension`, `paused`, `min_y`, `max_y`, `max_radius`, `blocks` (só os que não são ar), `air`, `unloaded` |
+| `inspect` | `radius` de 0 a 2 (opcional, padrão 1) | lê a área em volta do **seu cursor** | `player`, `cursor`, `dimension`, `paused`, `min_y`, `max_y`, `level`, `radius`, `max_radius`, `chest`, `blocks` (só os que não são ar), `air`, `unloaded` |
 | `move` | `x`, `y`, `z` | leva o seu cursor até lá | `cursor` |
-| `place_block` | `x`, `y`, `z`, `block_id` | coloca um bloco vanilla, **só em ar** | `x`, `y`, `z`, `placed` |
-| `break_block` | `x`, `y`, `z` | remove um bloco (não solta item) | `x`, `y`, `z`, `removed` |
+| `place_block` | `x`, `y`, `z`, `block_id` | gasta um item do baú para colocar um bloco vanilla em ar | `x`, `y`, `z`, `placed` |
+| `break_block` | `x`, `y`, `z` | guarda o drop de mão vazia no baú e deixa o excedente no bloco | `x`, `y`, `z`, `removed` |
 | `command` | `command` (até 256 caracteres, com ou sem `/`) | roda um comando do Minecraft | `command`, `result`, `output` |
 
 Exemplos de corpo:
@@ -204,19 +204,25 @@ Exemplos de corpo:
 {"session_id":"<sessao>","request_id":"<novo>","type":"command","args":{"command":"time set day"}}
 ```
 
-Sobre `command`:
+### Nível, alcance e materiais
 
-- Roda como o jogador que hospeda: `@s` é ele e `~ ~ ~` é a posição dele, não o seu cursor.
-- Tem permissão de *gamemaster*: `/give`, `/tp`, `/fill`, `/setblock`, `/summon`, `/time`, `/weather`,
-  `/effect`, `/gamemode`, `/execute`... `/stop`, `/op`, `/ban` e `/kick` não funcionam.
-- Não tem os limites de `place_block`: `/fill` pode mexer em muitos blocos de uma vez. Peça antes de
-  fazer algo grande ou destrutivo (`/kill`, `/fill ... air`, `/clear`).
-- Todos veem `[Dot] /comando` no chat. A resposta do jogo vem em `result.output`; se o comando falhar,
-  o `action.result` traz `ok: false`, `error: "command_failed"` e a resposta do jogo em `message`.
+Antes de construir, confira `inspect`. O campo `radius` continua sendo o raio de leitura solicitado (0 a 2). O alcance de ação está em `max_radius` e vale 8, 16, 32, 64 ou 0 (sem limite) nos níveis 1 a 5. Exemplo parcial de resposta no nível 2
+
+```json
+{"level":2,"radius":1,"max_radius":16,"chest":{"capacity":18,"items":[{"slot":0,"item":"minecraft:oak_planks","count":32,"reserved":false}]}}
+```
+
+A lista usa posições a partir de zero e omite espaços vazios. Ignore pilhas com `reserved: true` ao calcular materiais. O jogador pode recuperá-las liberando espaço no inventário e reabrindo **B → Baú**. Confira os [custos e capacidades](guides/DOTIUM.md#níveis-e-baú-do-dot).
+
+- **Nível 1** permite `inspect`, `say` e `move`. O **nível 2** acrescenta `place_block` e `break_block`. Pedra quebrada com a mão não dá item.
+- **Nível 3** libera `locate`, `time query` e `seed`.
+- **Nível 4** acrescenta `time set`, `tp` ou `teleport` para coordenadas do próprio jogador (exemplo `tp @s ~ ~1 ~`) e `effect give @s` leve. Use `speed`, `haste`, `jump_boost`, `night_vision`, `water_breathing` ou `slow_falling`, de 1 a 60 segundos, amplificador 0.
+- **Nível 5** acrescenta `weather` e `kill`. Só nesse nível com cheats ativados o filtro aceita comandos fora da lista, como `give`, `gamemode`, `summon`, `fill`, `setblock`, `clone` e `execute`. O limite de permissão *gamemaster* continua valendo, inclusive para `op` e `deop`. Com cheats, comandos como `execute` podem contornar as restrições das ações diretas.
+- `commands_enabled: false` bloqueia todos os comandos da API. Quando autorizados, rodam como o jogador vinculado. `@s` e `~` se referem a ele. Todos veem o comando no chat. A resposta vem em `result.output` e falhas do jogo retornam `command_failed`.
 
 Limites do mundo (o jogo recusa no `action.result` o que fugir deles):
 
-- O alvo precisa estar a até **32 blocos do jogador** (`max_radius` no `inspect`) e entre `min_y` e
+- O alvo de uma ação direta precisa respeitar `max_radius` em relação a algum jogador na dimensão e ficar entre `min_y` e
   `max_y`, num chunk já carregado. O mod nunca carrega chunks à força.
 - `place_block` só funciona onde hoje há ar, e o bloco precisa se sustentar ali (uma tocha precisa de
   apoio, por exemplo).
@@ -247,7 +253,7 @@ Exemplo: o jogador diz "faz uma torre de pedra do meu lado".
 5. Leia os `action.result`. Se algum falhou (`not_empty`, `cannot_survive`...), ajuste e tente outra posição.
 6. `say` no fim: "Pronto! Torre de pedra feita."
 
-Fique a até 32 blocos do jogador e só coloque blocos onde é ar.
+Confira se o Dot está no nível 2 ou superior e se há quatro blocos de pedra disponíveis no baú. Respeite o alcance atual.
 
 ## Opcional: ciclo automático para um programa
 
@@ -358,7 +364,10 @@ Erros que chegam no `action.result` (a ação foi aceita, mas o mundo recusou):
 
 | `error` | O que fazer |
 | --- | --- |
-| `out_of_range` | o alvo está a mais de 32 blocos do jogador; escolha um ponto mais perto |
+| `missing_item` | peça ao jogador que coloque o material no baú |
+| `level_too_low` | consulte o nível exigido na mensagem |
+| `command_not_allowed` | use um comando e argumentos permitidos |
+| `out_of_range` | escolha um ponto dentro do alcance do nível |
 | `out_of_world_height` | `y` fora de `min_y`..`max_y` |
 | `chunk_not_loaded` | área longe demais para estar carregada; fique perto do jogador |
 | `not_empty` | já tem bloco ali; quebre antes ou escolha outro lugar |
@@ -378,9 +387,10 @@ O mundo pode ter outros jogadores (entraram por LAN) e outros Dots (o de cada am
 - Todo `player.message` chega para **todos** os Dots. Use `data.player` (quem falou) e `data.host` (`true`
   para quem hospeda) para decidir. Responda quando a mensagem for do seu jogador ou chamar você pelo nome;
   se for para o outro Dot, fique quieto. Assim os dois não respondem a mesma coisa.
+- Configure [o vínculo por UUID](CORE_REFERENCE.md#jogando-com-amigos). A ponte omite `chest` dos resultados de outras contas.
 - Todo `action.result` também chega para todos. Os seus são os que têm o seu `request_id` (o campo
   `data.dot` diz de qual conta veio). Seus `request_id` nunca colidem com os de outro Dot.
-- Você age perto de **qualquer jogador** (até `max_radius` blocos), na dimensão de quem hospeda. O
+- Você age perto de **qualquer jogador** (até `max_radius` blocos), na dimensão do jogador vinculado. O
   `inspect` traz `players`, com o nome e a posição de cada um.
 - Pela ponte, sem escolher nada, você cai no Minecraft da sua conta; se ele não estiver ligado, num mundo
   que outra conta compartilhou com você. Para ver os mundos que alcança e escolher:

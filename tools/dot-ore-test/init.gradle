@@ -6,7 +6,8 @@ rootProject {
 		def checks = tasks.register('dotOreTestJar', Jar) {
 			archiveClassifier = 'client-tests'
 			destinationDirectory = layout.buildDirectory.dir('client-tests')
-			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/gameplay/dotium/DefenseScenes*.class', 'dev/dotopia/gameplay/dotium/DotOreGameTest*.class', 'dev/dotopia/gameplay/dotium/HeldItemScenes*.class' }
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/gameplay/dotium/DefenseScenes*.class', 'dev/dotopia/core/ChestActions*.class', 'dev/dotopia/avatar/ChestScenes*.class', 'dev/dotopia/gameplay/dotium/DotOreGameTest*.class', 'dev/dotopia/gameplay/dotium/HeldItemScenes*.class' }
+			from(sourceSets.test.output.classesDirs) { include 'dev/dotopia/gameplay/dotium/TorchScenes*.class' }
 			from('tools/dot-ore-test/fabric.mod.json')
 		}
 		tasks.named('runClient') {
@@ -14,8 +15,10 @@ rootProject {
 			systemProperty 'fabric.client.gametest', 'true'
 			systemProperty 'test.heldItem', providers.gradleProperty('heldItem').getOrElse('')
 			systemProperty 'test.offhandItem', providers.gradleProperty('offhandItem').getOrElse('')
+			systemProperty 'test.torch', providers.gradleProperty('torchTest').getOrElse('false')
 			systemProperty 'test.lantern', providers.gradleProperty('lanternTest').getOrElse('false')
 			systemProperty 'test.defense', providers.gradleProperty('defenseTest').getOrElse('false')
+			systemProperty 'test.chest', providers.gradleProperty('chestTest').getOrElse('false')
 			systemProperty 'test.revival', providers.gradleProperty('revivalTest').getOrElse('false')
 			systemProperty 'dotium.preview', providers.gradleProperty('dotiumPreview').getOrElse('false')
 			def config = project.file('build/client-tests/game/config/dotopia.json')

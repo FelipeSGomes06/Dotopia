@@ -9,6 +9,7 @@ public final class DotiumClient implements ClientModInitializer {
 		DotiumInHand.initialize();
 		LanternModel.initialize();
 		LanternLight.initialize();
+		TorchBeam.initialize();
 		DotiumParticles.register();
 		RevivalCircle.initialize();
 	}

@@ -29,7 +29,6 @@ Referência de configuração, ponte, voz, contrato HTTP, testes e desenvolvimen
 {
   "port": 8765,
   "token": "<gerado na primeira execucao>",
-  "max_radius": 32,
   "actions_per_tick": 4,
   "queue_capacity": 64,
   "event_buffer": 1024,
@@ -44,7 +43,7 @@ Referência de configuração, ponte, voz, contrato HTTP, testes e desenvolvimen
     "timeout_seconds": 60
   },
   "tts": { "enabled": true, "timeout_seconds": 30 },
-  "ponte": { "url": "", "token": "" }
+  "ponte": { "url": "", "token": "", "players": {} }
 }
 ```
 
@@ -109,7 +108,21 @@ para o Dot de um amigo vindo pela ponte, `[Dot de <conta>] ...`. A narração to
 Quem hospeda o mundo (single-player aberto para LAN) é quem tem a sessão, a API e a ponte. Os outros
 jogadores entram normalmente. Vários Dots podem agir no mesmo mundo: o seu, pela API local ou pela ponte, e
 o de cada amigo, pela ponte do Red, depois que você liberar a conta dele (`red ponte compartilhar`, veja
-abaixo). Cada Dot age perto de **qualquer jogador** da dimensão de quem hospeda, até `max_radius`.
+acima). O alcance vale perto de qualquer jogador na dimensão do dono vinculado.
+
+No arquivo local do anfitrião, preencha `ponte.players` com o ID da conta do Red e o UUID do jogador no mundo. Exemplo fictício do campo dentro de `ponte`
+
+```json
+{
+  "players": {
+    "principal": "11111111-1111-4111-8111-111111111111",
+    "cta_exemplo": "22222222-2222-4222-8222-222222222222"
+  }
+}
+```
+
+Use o UUID do arquivo do jogador em `playerdata/<uuid>.dat` do mundo correto. Reinicie o jogo. Toda conta remota, inclusive `principal`, exige vínculo explícito e jogador conectado. `local` é reservado à API local e usa o anfitrião. A ponte recusa ações sem identidade ou vínculo válido com `409 dot_unavailable`. A sessão descreve o anfitrião. Cada jogador tem cursor, dimensão, nível, fome e baú próprios. A ponte remove `chest` de eventos de outras contas. O token local dá acesso ao fluxo completo de eventos.
+
 Servidor dedicado não é suportado. Todos os participantes precisam do mod (ele registra bloco e itens), e cada um vê
 o avatar dos outros: ver [docs/guides/LAN.md](guides/LAN.md).
 
@@ -131,6 +144,7 @@ Guia de integração para o agente, passo a passo e com um ciclo pronto em Power
   "session": {
     "session_id": "ada7e434-...",
     "level_name": "New World",
+    "level": 1,
     "dimension": "minecraft:overworld",
     "position": {"x": -2.28, "y": 63.0, "z": 74.42, "block_x": -3, "block_y": 63, "block_z": 74},
     "cursor": {"dimension": "minecraft:overworld", "x": -3, "y": 63, "z": 74},
@@ -147,7 +161,7 @@ Guia de integração para o agente, passo a passo e com um ciclo pronto em Power
 
 O campo `hunger` aparece em `session`, nas respostas HTTP 202 e em `data` de `world.opened`, `player.message`, `action.result` e `dot.hunger`. Os campos `seconds_since_meal` e `seconds_remaining` são segundos de jogo, de 0 a 2400. O relógio para em 2400 até a reanimação. O campo `status` passa de `alive` para `hungry` aos 1800 s, `dead` aos 2400 s e `reviving` durante o ritual. Refeições e reanimações completas reiniciam a contagem.
 
-O estado é do jogador que hospeda, mesmo com mensagens de convidados. As ações do companion ficam bloqueadas enquanto morto ou em reanimação, inclusive se estavam na fila ao morrer. O vínculo usa `companion_dot` ou a primeira identidade aceita na sessão em modo automático. Antes desse vínculo, a indisponibilidade vale para todos. Depois do vínculo, outras identidades continuam podendo agir. Repetir um pedido já aceito mantém a resposta original.
+Na sessão e nos eventos de mundo, fome e mensagem, o estado é do anfitrião. Na aceitação e no resultado de ações, vale o estado do dono vinculado enquanto conectado. A fila e o tick recusam ações durante morte e reanimação. Repetir um pedido aceito mantém a resposta original. A seleção visual `companion_dot` não autoriza ações.
 
 ### `GET /v1/events?after=<id>&wait_ms=<ms>`
 
@@ -167,7 +181,7 @@ Long poll: `after` é o último ID já consumido (0 no início). `wait_ms=0` res
 
 | Evento | Quando | `data` |
 | --- | --- | --- |
-| `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `dimension`, `position`, `cursor`, `paused` |
+| `world.opened` | uma vez por entrada no mundo, quando o jogador já está no servidor integrado e as ações podem rodar | `level_name`, `level`, `dimension`, `position`, `cursor`, `paused` |
 | `dot.hunger` | avisos aos 30, 35 e 39 minutos, refeição, morte e transições do ritual | `hunger` |
 | `world.closed` | ao sair do mundo ou fechar o jogo | `reason` (`disconnect`, `client_stopping`), `level_name` |
 | `player.message` | `/dotopia` ou fala transcrita | `source` (`text`/`voice`), `text`, `player` (nome), `host` (`true` se foi quem hospeda), `surroundings` (o entorno de quem falou; ver `docs/DOT_MINECRAFT.md`) |
@@ -189,21 +203,23 @@ ações pendentes recebem `action.result` com `error: "session_closed"`.
 | `202` | ação enfileirada. O resultado real chega em `action.result` com o mesmo `request_id`. Se o jogo estiver pausado, a resposta traz `"paused": true` e a ação roda no próximo tick. |
 | `202` (repetição) | mesmo `request_id` e mesmo conteúdo na sessão: devolve a aceitação anterior sem executar de novo |
 | `400` | JSON, tipo ou argumentos inválidos |
-| `409` | `stale_session` (sessão antiga ou nenhuma; traz `current_session_id`) ou `request_id_conflict` (ID reutilizado com outro conteúdo) ou `dot_unavailable` (inclui `hunger`) |
+| `409` | `stale_session` (sessão antiga ou nenhuma; traz `current_session_id`) ou `request_id_conflict` (ID reutilizado com outro conteúdo) ou `dot_unavailable` (inclui `hunger` quando o dono está conectado) |
 | `429` | fila cheia (`queue_capacity`) |
 
 `request_id` e `session_id` aceitam de 1 a 64 caracteres. Uma operação por requisição.
 
 | `type` | `args` | Resultado |
 | --- | --- | --- |
-| `inspect` | `radius` opcional, de 0 a 2 (padrão 1) | posição de quem hospeda (`player`), todos os jogadores (`players`: `name`, `x`/`y`/`z`, `dimension`, `host`), dimensão, cursor, `paused`, limites de altura e os blocos não-ar num cubo em volta do cursor |
+| `inspect` | `radius` opcional, de 0 a 2 (padrão 1) | posição do dono (`player`), `level`, `radius`, `max_radius`, `chest`, todos os jogadores (`players`: `name`, `x`/`y`/`z`, `dimension`, `host`), dimensão, cursor, `paused`, limites de altura e os blocos não-ar num cubo em volta do cursor |
 | `move` | `x`, `y`, `z` inteiros | novo cursor. É só uma posição lógica para a API, sem simulação de caminhada. Se o jogador mudar de dimensão, o cursor vai junto para a posição dele. |
-| `place_block` | `x`, `y`, `z`, `block_id` vanilla (`stone` ou `minecraft:stone`) | coloca o bloco **só em ar** |
-| `break_block` | `x`, `y`, `z` | remove o bloco (sem drops) |
+| `place_block` | `x`, `y`, `z`, `block_id` vanilla (`stone` ou `minecraft:stone`) | consome uma unidade do baú ao colocar em ar a partir do nível 2 |
+| `break_block` | `x`, `y`, `z` | a partir do nível 2, guarda drops de mão vazia e solta o excedente no local |
 | `say` | `text` (até 500 caracteres) | mostra `[Dot] texto` (ou `[Dot de <conta>]`) no chat de todos e narra no PC de quem hospeda. `result.tts` vale `queued`, `disabled`, `unavailable` ou `busy`. |
-| `command` | `command` (até 256 caracteres, com ou sem `/`) | roda um comando do Minecraft como quem hospeda (`@s` e `~` são o jogador), com permissão de *gamemaster* (nível 2) mesmo sem cheats: `/give`, `/tp`, `/fill`, `/time`, `/summon`... Comandos de admin (`/stop`, `/op`, `/ban`, `/kick`) ficam de fora. Todos veem `[Dot] /comando` no chat. Resultado: `command`, `result` (o número que o comando devolve) e `output` (até 20 linhas de resposta). Desligue com `commands_enabled: false`. |
+| `command` | `command` (até 256 caracteres, com ou sem `/`) | Executa como o dono vinculado, com teto *gamemaster*. Retorna `command`, `result` e `output` (até 20 linhas). |
 
-Erros de `action.result`: `dot_unavailable`, `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
+A [lista cumulativa](DOT_MINECRAFT.md#nível-alcance-e-materiais) começa no nível 3. `commands_enabled: false` prevalece sobre cheats. O antigo `max_radius` da configuração é preservado e ignorado. Em `inspect`, `radius` permanece o raio de leitura (0 a 2), `max_radius` indica o alcance do nível (8, 16, 32, 64, 0 para ilimitado) e `chest` contém `capacity` e `items` com `slot`, `item`, `count` e `reserved`. A resposta omite slots vazios e componentes personalizados.
+
+Erros de `action.result` incluem `missing_item`, `level_too_low`, `command_not_allowed`, `dot_unavailable`, `out_of_world_height`, `out_of_range` (a mais de `max_radius` de qualquer jogador na dimensão),
 `chunk_not_loaded` (o mod nunca força o carregamento de chunks), `not_empty`, `already_empty`,
 `unknown_block`, `block_not_allowed`, `cannot_survive`, `session_closed`, `command_failed` (a mensagem traz a resposta do jogo),
 `commands_disabled`.
@@ -269,7 +285,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\dot-test.ps1 smoke
 ```
 
 O modo `smoke` testa token incorreto, `world.opened`, `say` com acentos, `inspect`, `move`, colocação e quebra
-do mesmo bloco (ouro 3 blocos acima, 2 para o lado), `request_id` repetido e em conflito, raio, altura,
+de terra (nível 2 ou superior com terra no baú) ou a recusa correspondente, `request_id` repetido e em conflito, raio, altura,
 bloco não vanilla, coordenada não inteira e cursor fora da janela (`410`). No fim ele imprime o `session_id`.
 
 ```powershell

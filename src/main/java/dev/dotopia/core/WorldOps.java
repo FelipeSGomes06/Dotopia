@@ -2,6 +2,9 @@ package dev.dotopia.core;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.dotopia.network.DotLevel;
 import dev.dotopia.network.DotSync;
 import dev.dotopia.network.DotVitals;
 import net.minecraft.ChatFormatting;
@@ -9,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -17,15 +21,20 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /** Executes queued actions on the integrated server thread, a few per tick. */
 final class WorldOps {
@@ -54,6 +63,14 @@ final class WorldOps {
 		Session s = DotopiaClient.session;
 		ServerPlayer player = s != null && s.active ? server.getPlayerList().getPlayer(s.playerUuid) : null;
 		if (player != null) {
+			s.level = DotSync.level(player);
+			if (!s.bindings.players.isEmpty()) {
+				Map<UUID, DotVitals> online = new HashMap<>();
+				for (var other : server.getPlayerList().getPlayers())
+					if (other != player) online.put(other.getUUID(), DotSync.vitals(other));
+				s.guests = Map.copyOf(online);
+				s.guestCursors.keySet().retainAll(online.keySet());
+			}
 			DotVitals previous = s.vitals;
 			DotVitals current = DotSync.vitals(player);
 			if (previous != current) {
@@ -67,7 +84,7 @@ final class WorldOps {
 			}
 			String dim = player.level().dimension().identifier().toString();
 			s.snapshot = new Session.Snapshot(dim, player.getX(), player.getY(), player.getZ(), s.snapshot.paused());
-			if (!dim.equals(s.cursorDimension)) {
+			if (!dim.equals(s.cursor.dimension())) {
 				BlockPos p = player.blockPosition();
 				s.moveCursor(dim, p.getX(), p.getY(), p.getZ());
 			}
@@ -79,7 +96,13 @@ final class WorldOps {
 				DotopiaClient.publishResult(a, null, "session_closed", "a sessao desta acao foi encerrada");
 				continue;
 			}
-			if (s.blocked(a.dot())) {
+			UUID ownerId = s.owner(a.dot());
+			ServerPlayer owner = ownerId == null ? null : server.getPlayerList().getPlayer(ownerId);
+			if (owner == null) {
+				DotopiaClient.publishResult(a, null, "dot_unavailable", "jogador sem vinculo ou desconectado");
+				continue;
+			}
+			if (!DotSync.vitals(owner).alive()) {
 				DotopiaClient.publishResult(a, null, "dot_unavailable", "o Dot morreu de fome ou esta em reanimacao");
 				continue;
 			}
@@ -90,7 +113,7 @@ final class WorldOps {
 				continue;
 			}
 			try {
-				DotopiaClient.publishResult(a, run(a.action(), player.level(), player, s, a.dot().name()), null, null);
+				DotopiaClient.publishResult(a, run(a.action(), owner.level(), owner, s, a.dot().name()), null, null);
 			} catch (Reject r) {
 				DotopiaClient.publishResult(a, null, r.code, r.getMessage());
 			} catch (RuntimeException e) {
@@ -101,37 +124,52 @@ final class WorldOps {
 	}
 
 	private static JsonObject run(Action action, ServerLevel level, ServerPlayer player, Session s, String dotName) {
+		DotLevel rank = DotSync.level(player);
 		return switch (action) {
 			case Action.Inspect in -> inspect(level, player, s, in.radius());
 			case Action.Move m -> {
-				BlockPos pos = target(level, m.x(), m.y(), m.z());
-				s.moveCursor(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+				BlockPos pos = target(level, rank, m.x(), m.y(), m.z());
+				var cursor = new Session.Cursor(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ());
+				if (player.getUUID().equals(s.playerUuid)) s.cursor = cursor;
+				else s.guestCursors.put(player.getUUID(), cursor);
 				JsonObject r = new JsonObject();
-				r.add("cursor", s.cursorJson());
+				r.add("cursor", cursor.json());
 				r.addProperty("note", "cursor logico: posicao para a API, sem entidade ou caminhada");
 				yield r;
 			}
 			case Action.PlaceBlock p -> {
-				BlockPos pos = target(level, p.x(), p.y(), p.z());
+				DotCommands.require(rank, 2);
+				BlockPos pos = target(level, rank, p.x(), p.y(), p.z());
 				if (!level.getBlockState(pos).isAir()) throw new Reject("not_empty", "o prototipo so coloca blocos em espaco vazio (ar)");
 				Block block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(p.blockId()))
 						.orElseThrow(() -> new Reject("unknown_block", "bloco inexistente: " + p.blockId()));
 				BlockState state = block.defaultBlockState();
 				if (state.isAir() || denied(p.blockId(), state, level, pos)) throw new Reject("block_not_allowed", "bloco nao permitido: " + p.blockId());
 				if (!state.canSurvive(level, pos)) throw new Reject("cannot_survive", "o bloco nao se sustenta nessa posicao");
-				if (!level.setBlock(pos, state, Block.UPDATE_ALL)) throw new Reject("place_failed", "o mundo recusou a colocacao");
+				if (!DotSync.chest(player).place(rank, block.asItem(), () -> {
+					if (!level.setBlock(pos, state, Block.UPDATE_ALL))
+						throw new Reject("place_failed", "o mundo recusou a colocacao");
+				})) throw new Reject("missing_item", "item ausente no bau: " + p.blockId());
 				JsonObject r = posJson(pos);
 				r.addProperty("placed", p.blockId());
 				yield r;
 			}
 			case Action.BreakBlock b -> {
-				BlockPos pos = target(level, b.x(), b.y(), b.z());
+				DotCommands.require(rank, 2);
+				BlockPos pos = target(level, rank, b.x(), b.y(), b.z());
 				BlockState state = level.getBlockState(pos);
 				if (state.isAir()) throw new Reject("already_empty", "nao ha bloco nessa posicao");
 				String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
 				if (denied(id, state, level, pos)) throw new Reject("block_not_allowed", "bloco protegido no prototipo: " + id);
+				// Vanilla hand harvesting: e.g. dirt drops, stone requires a tool.
+				List<ItemStack> drops = state.requiresCorrectToolForDrops() || !level.getGameRules().get(GameRules.BLOCK_DROPS)
+						? List.of() : Block.getDrops(state, level, pos, null, player, ItemStack.EMPTY);
 				if (!level.destroyBlock(pos, false)) throw new Reject("break_failed", "o mundo recusou a remocao");
 				JsonObject r = posJson(pos);
+				for (ItemStack drop : drops) {
+					ItemStack extra = DotSync.chest(player).deposit(rank, drop);
+					if (!extra.isEmpty()) Block.popResource(level, pos, extra);
+				}
 				r.addProperty("removed", id);
 				yield r;
 			}
@@ -142,12 +180,20 @@ final class WorldOps {
 
 	private static final int MAX_OUTPUT_LINES = 20;
 
-	/**
-	 * Runs as the host (so @s and ~ are the host) with gamemaster permission, whatever the world's cheats
-	 * setting. Everyone sees the command in chat; its feedback comes back in the result, not the chat.
-	 */
-	private static JsonObject command(MinecraftServer server, ServerPlayer player, String cmd, String dotName) {
-		if (!DotopiaClient.CONFIG.commands_enabled) throw new Reject("commands_disabled", "comandos desligados em config/dotopia.json (commands_enabled)");
+	/** Run as the bound owner. The vanilla permission ceiling still applies with cheats. */
+	private static JsonObject command(MinecraftServer server, ServerPlayer player, String input, String dotName) {
+		DotLevel rank = DotSync.level(player);
+		boolean cheats = server.getWorldData().isAllowCommands();
+		String cmd = DotCommands.authorize(input, rank, DotopiaClient.CONFIG.commands_enabled, cheats);
+		if (cmd.startsWith("tp ")) {
+			try {
+				String xyz = cmd.substring(cmd.startsWith("tp @s ") ? 6 : 3);
+				BlockPos pos = Vec3Argument.vec3().parse(new StringReader(xyz)).getBlockPos(player.createCommandSourceStack());
+				target(player.level(), rank, pos.getX(), pos.getY(), pos.getZ());
+			} catch (CommandSyntaxException invalid) {
+				throw new Reject("command_not_allowed", "destino invalido");
+			}
+		}
 		List<String> output = new ArrayList<>();
 		CommandSource capture = new CommandSource() {
 			public void sendSystemMessage(Component c) {
@@ -184,12 +230,12 @@ final class WorldOps {
 	}
 
 	/** Shared bounds checks: build height, radius around any player in this dimension, already-loaded chunk (never force-loads). */
-	private static BlockPos target(ServerLevel level, int x, int y, int z) {
+	private static BlockPos target(ServerLevel level, DotLevel rank, int x, int y, int z) {
 		BlockPos pos = new BlockPos(x, y, z);
 		if (level.isOutsideBuildHeight(y))
 			throw new Reject("out_of_world_height", "y fora da altura do mundo (" + level.getMinY() + ".." + level.getMaxY() + ")");
-		int r = DotopiaClient.CONFIG.max_radius;
-		if (level.players().stream().noneMatch(pl -> pl.position().distanceToSqr(x + 0.5, y + 0.5, z + 0.5) <= (double) r * r))
+		int r = rank.radius;
+		if (r != 0 && level.players().stream().noneMatch(pl -> rank.inRange(pl.position().distanceToSqr(x + 0.5, y + 0.5, z + 0.5))))
 			throw new Reject("out_of_range", "alvo a mais de " + r + " blocos de qualquer jogador nesta dimensao");
 		if (!level.isLoaded(pos)) throw new Reject("chunk_not_loaded", "chunk nao carregado");
 		return pos;
@@ -212,13 +258,37 @@ final class WorldOps {
 			JsonObject j = posJson(o.blockPosition());
 			j.addProperty("name", o.getName().getString());
 			j.addProperty("dimension", o.level().dimension().identifier().toString());
-			j.addProperty("host", o == player);
+			j.addProperty("host", o.getUUID().equals(s.playerUuid));
 			players.add(j);
 		}
 		r.add("players", players);
-		r.add("cursor", s.cursorJson());
+		String dimension = level.dimension().identifier().toString();
+		Session.Cursor cursor = player.getUUID().equals(s.playerUuid) ? s.cursor : s.guestCursors.get(player.getUUID());
+		if (cursor == null || !cursor.dimension().equals(dimension)) {
+			cursor = new Session.Cursor(dimension, bp.getX(), bp.getY(), bp.getZ());
+			s.guestCursors.put(player.getUUID(), cursor);
+		}
+		r.add("cursor", cursor.json());
 		r.addProperty("paused", Minecraft.getInstance().isPaused());
-		r.addProperty("max_radius", DotopiaClient.CONFIG.max_radius);
+		DotLevel rank = DotSync.level(player);
+		r.addProperty("level", rank.number());
+		r.addProperty("max_radius", rank.radius);
+		JsonObject chest = new JsonObject();
+		chest.addProperty("capacity", rank.slots());
+		JsonArray items = new JsonArray();
+		var inventory = DotSync.chest(player);
+		for (int slot = 0; slot < DotLevel.FIVE.slots(); slot++) {
+			ItemStack stack = inventory.item(slot);
+			if (stack.isEmpty()) continue;
+			JsonObject entry = new JsonObject();
+			entry.addProperty("slot", slot);
+			entry.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+			entry.addProperty("count", stack.getCount());
+			entry.addProperty("reserved", slot >= rank.slots());
+			items.add(entry);
+		}
+		chest.add("items", items);
+		r.add("chest", chest);
 		r.addProperty("min_y", level.getMinY());
 		r.addProperty("max_y", level.getMaxY());
 		r.addProperty("radius", radius);
@@ -228,7 +298,7 @@ final class WorldOps {
 		for (int dx = -radius; dx <= radius; dx++)
 			for (int dy = -radius; dy <= radius; dy++)
 				for (int dz = -radius; dz <= radius; dz++) {
-					m.set(s.cursorX + dx, s.cursorY + dy, s.cursorZ + dz);
+					m.set(cursor.x() + dx, cursor.y() + dy, cursor.z() + dz);
 					if (level.isOutsideBuildHeight(m.getY())) { outside++; continue; }
 					if (!level.isLoaded(m)) { unloaded++; continue; }
 					BlockState st = level.getBlockState(m);

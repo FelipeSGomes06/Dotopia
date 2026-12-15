@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["R", "S"],
+  "key": {
+    "R": "dotopia:raw_dotium",
+    "S": "minecraft:stick"
+  },
+  "result": { "id": "dotopia:dotium_torch", "count": 4 }
+}

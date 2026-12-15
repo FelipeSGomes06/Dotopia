@@ -1,6 +1,7 @@
 package dev.dotopia.core;
 
 import com.google.gson.JsonObject;
+import dev.dotopia.network.DotLevel;
 import dev.dotopia.network.DotVitals;
 
 import java.util.LinkedHashMap;
@@ -24,15 +25,32 @@ public final class Session {
 	/** Position from the server tick, paused flag from the client tick; read by HTTP threads. */
 	volatile Snapshot snapshot;
 	volatile DotVitals vitals = DotVitals.FED;
-	/** Mirrors the activity tracker: configured identity or the first agent accepted in this session. */
-	volatile String companion = CompanionActivity.preferredDot();
+	volatile DotLevel level = DotLevel.ONE;
+	volatile Map<UUID, DotVitals> guests = Map.of();
+	Config.Ponte bindings = new Config.Ponte();
 
-	boolean blocked(Actions.Dot dot) {
-		return !vitals.alive() && (companion == null || companion.equals(dot.id()));
+	UUID owner(Actions.Dot dot) {
+		return bindings.owner(dot.id(), playerUuid);
 	}
 
-	JsonObject hunger() {
-		DotVitals v = vitals;
+	DotVitals vitals(Actions.Dot dot) {
+		UUID id = owner(dot);
+		return id == null ? null : id.equals(playerUuid) ? vitals : guests.get(id);
+	}
+
+	boolean blocked(Actions.Dot dot) {
+		DotVitals state = vitals(dot);
+		return state != null && !state.alive();
+	}
+
+	JsonObject hunger() { return hunger(vitals); }
+
+	JsonObject hunger(Actions.Dot dot) {
+		DotVitals state = vitals(dot);
+		return hunger(state == null ? vitals : state);
+	}
+
+	private JsonObject hunger(DotVitals v) {
 		JsonObject h = new JsonObject();
 		h.addProperty("seconds_since_meal", v.seconds());
 		h.addProperty("seconds_remaining", DotVitals.LIMIT - v.seconds());
@@ -40,9 +58,20 @@ public final class Session {
 		return h;
 	}
 
-	// Logical cursor (no entity): written on creation, then only on the integrated server thread.
-	volatile String cursorDimension;
-	volatile int cursorX, cursorY, cursorZ;
+	// The host snapshot can be read by HTTP. Guest cursors stay on the server thread.
+	record Cursor(String dimension, int x, int y, int z) {
+		JsonObject json() {
+			JsonObject c = new JsonObject();
+			c.addProperty("dimension", dimension);
+			c.addProperty("x", x);
+			c.addProperty("y", y);
+			c.addProperty("z", z);
+			return c;
+		}
+	}
+
+	volatile Cursor cursor;
+	final Map<UUID, Cursor> guestCursors = new LinkedHashMap<>();
 
 	/** request_id -> first acceptance. Guarded by synchronized(this). */
 	final Map<String, Accepted> accepted = new LinkedHashMap<>(64, 0.75f, false) {
@@ -65,19 +94,7 @@ public final class Session {
 	}
 
 	void moveCursor(String dimension, int x, int y, int z) {
-		cursorDimension = dimension;
-		cursorX = x;
-		cursorY = y;
-		cursorZ = z;
-	}
-
-	JsonObject cursorJson() {
-		JsonObject c = new JsonObject();
-		c.addProperty("dimension", cursorDimension);
-		c.addProperty("x", cursorX);
-		c.addProperty("y", cursorY);
-		c.addProperty("z", cursorZ);
-		return c;
+		cursor = new Cursor(dimension, x, y, z);
 	}
 
 	JsonObject toJson() {
@@ -85,6 +102,7 @@ public final class Session {
 		JsonObject o = new JsonObject();
 		o.addProperty("session_id", id);
 		o.addProperty("level_name", levelName);
+		o.addProperty("level", level.number());
 		o.addProperty("dimension", s.dimension());
 		JsonObject p = new JsonObject();
 		p.addProperty("x", s.x());
@@ -94,7 +112,7 @@ public final class Session {
 		p.addProperty("block_y", (int) Math.floor(s.y()));
 		p.addProperty("block_z", (int) Math.floor(s.z()));
 		o.add("position", p);
-		o.add("cursor", cursorJson());
+		o.add("cursor", cursor.json());
 		o.addProperty("paused", s.paused());
 		o.add("hunger", hunger());
 		return o;

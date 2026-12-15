@@ -121,7 +121,13 @@ final class Bridge {
 			String method = p.get("metodo").getAsString();
 			String path = p.get("caminho").getAsString();
 			String query = p.has("consulta") ? p.get("consulta").getAsString() : "";
-			if (!ROUTES.contains(method + " " + path)) {
+			JsonObject identity = p.has("dot") && p.get("dot").isJsonObject() ? p.getAsJsonObject("dot") : null;
+			String account = identity != null && identity.has("id") ? identity.get("id").getAsString() : "";
+			if (method.equals("POST") && (!account.matches("[A-Za-z0-9_-]{1,64}") || account.equals("local")
+					|| config.ponte.owner(account, null) == null)) {
+				code = 409;
+				body = Actions.error("dot_unavailable", "conta da ponte sem vinculo com jogador");
+			} else if (!ROUTES.contains(method + " " + path)) {
 				code = 404;
 				body = Actions.error("not_found", "rota nao permitida pela ponte");
 			} else {
@@ -129,10 +135,10 @@ final class Bridge {
 				HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + config.port + "/" + path + (query.isEmpty() ? "" : "?" + query)))
 						.header("Authorization", "Bearer " + config.token).timeout(TIMEOUT);
 				// Which Dot (Red account) sent it, so the chat names it and its request_ids stay its own.
-				if (p.has("dot") && p.get("dot").isJsonObject()) {
-					JsonObject dot = p.getAsJsonObject("dot");
-					b.header("X-Dotopia-Dot-Id", dot.get("id").getAsString())
-							.header("X-Dotopia-Dot-Nome", URLEncoder.encode(dot.get("nome").getAsString(), StandardCharsets.UTF_8));
+				if (identity != null) {
+					b.header("X-Dotopia-Dot-Id", account);
+					if (identity.has("nome")) b.header("X-Dotopia-Dot-Nome",
+							URLEncoder.encode(identity.get("nome").getAsString(), StandardCharsets.UTF_8));
 				}
 				if (method.equals("POST")) {
 					JsonElement c = p.get("corpo");
@@ -146,6 +152,9 @@ final class Bridge {
 				body = JsonParser.parseString(r.body());
 				if ("v1/events".equals(path) && code == 200 && body.isJsonObject() && body.getAsJsonObject().has("events")) {
 					for (JsonElement event : body.getAsJsonObject().getAsJsonArray("events")) {
+						JsonObject data = event.getAsJsonObject().getAsJsonObject("data");
+						if (data.has("dot") && !account.equals(data.get("dot").getAsString()) && data.has("result"))
+							data.getAsJsonObject("result").remove("chest");
 						if ("player.message".equals(event.getAsJsonObject().get("type").getAsString()))
 							DotopiaClient.LOG.info("Ponte #{}: player.message id={}", id, event.getAsJsonObject().get("id"));
 					}

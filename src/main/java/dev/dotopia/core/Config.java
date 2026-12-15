@@ -9,12 +9,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /** config/dotopia.json. Field names are the JSON keys. Changes apply on the next game start. */
 public final class Config {
 	public int port = 8765;
 	public String token = "";
-	public int max_radius = 32;
+	/** Retain existing JSON on rewrite. Action range is determined solely by DotLevel. */
+	@Deprecated public Integer max_radius;
 	public int actions_per_tick = 4;
 	public int queue_capacity = 64;
 	public int event_buffer = 1024;
@@ -39,6 +43,20 @@ public final class Config {
 	public static final class Ponte {
 		public String url = "";
 		public String token = "";
+		public Map<String, String> players = new LinkedHashMap<>();
+
+		/** Never infer a Minecraft identity from a display name or the first request. */
+		UUID owner(String id, UUID host) {
+			if ("local".equals(id)) return host;
+			String value = players.get(id);
+			if (value == null || value.length() != 36) return null;
+			try {
+				UUID uuid = UUID.fromString(value);
+				return uuid.toString().equalsIgnoreCase(value) ? uuid : null;
+			} catch (IllegalArgumentException invalid) {
+				return null;
+			}
+		}
 	}
 
 	public static final class Tts {
@@ -70,7 +88,7 @@ public final class Config {
 			cfg.token = HexFormat.of().formatHex(b);
 		}
 		cfg.port = clamp(cfg.port, 1024, 65535);
-		cfg.max_radius = clamp(cfg.max_radius, 1, 128);
+		if (cfg.ponte.players == null) cfg.ponte.players = new LinkedHashMap<>();
 		cfg.actions_per_tick = clamp(cfg.actions_per_tick, 1, 64);
 		cfg.queue_capacity = clamp(cfg.queue_capacity, 1, 1024);
 		cfg.event_buffer = clamp(cfg.event_buffer, 16, 65536);

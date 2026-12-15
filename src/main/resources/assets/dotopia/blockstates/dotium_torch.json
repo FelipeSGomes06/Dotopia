@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "dotopia:block/dotium_torch"
+    }
+  }
+}

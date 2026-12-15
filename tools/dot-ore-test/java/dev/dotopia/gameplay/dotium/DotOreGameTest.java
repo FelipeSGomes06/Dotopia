@@ -28,8 +28,16 @@ import java.util.Map;
 public class DotOreGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (Boolean.getBoolean("test.torch")) {
+			TorchScenes.run(context);
+			return;
+		}
 		if (Boolean.getBoolean("test.defense")) {
 			DefenseScenes.run(context);
+			return;
+		}
+		if (Boolean.getBoolean("test.chest")) {
+			dev.dotopia.avatar.ChestScenes.run(context);
 			return;
 		}
 		if (Boolean.getBoolean("test.revival")) {

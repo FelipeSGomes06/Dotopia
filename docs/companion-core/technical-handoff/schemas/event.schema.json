@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "dotopia/event.schema.json",
   "title": "Dotopia event (GET /v1/events -> events[])",
-  "description": "Derivado de EventLog.Event.toJson, DotopiaClient.promote/closeSession/playerMessage/publishResult e Surroundings.of (base f0c7447, atualizado para fome e reanimação).",
+  "description": "Derivado de EventLog.Event.toJson, DotopiaClient.promote/closeSession/playerMessage/publishResult e Surroundings.of (base f0c7447, atualizado para fome, reanimação, níveis e baú).",
   "type": "object",
   "required": ["id", "session_id", "type", "time_ms", "data"],
   "properties": {
@@ -19,7 +19,7 @@
     },
     {
       "if": { "properties": { "type": { "const": "world.opened" } } },
-      "then": { "properties": { "data": { "type": "object", "required": ["level_name", "dimension", "position", "cursor", "paused"] } } }
+      "then": { "properties": { "data": { "type": "object", "required": ["level_name", "dimension", "position", "cursor", "paused"], "properties": { "level": { "type": "integer", "minimum": 1, "maximum": 5 } } } } }
     },
     {
       "if": { "properties": { "type": { "const": "world.closed" } } },
@@ -50,13 +50,15 @@
           "data": {
             "type": "object",
             "required": ["request_id", "dot", "type", "ok"],
+            "if": { "properties": { "type": { "const": "inspect" }, "ok": { "const": true } } },
+            "then": { "required": ["result"], "properties": { "result": { "$ref": "#/$defs/inspect" } } },
             "properties": {
               "request_id": { "type": "string" },
               "dot": { "type": "string", "description": "local | principal | cta_..." },
               "type": { "enum": ["inspect", "move", "place_block", "break_block", "say", "command"] },
               "ok": { "type": "boolean" },
               "result": { "type": "object" },
-              "error": { "enum": ["out_of_world_height", "out_of_range", "chunk_not_loaded", "not_empty", "already_empty", "unknown_block", "block_not_allowed", "cannot_survive", "place_failed", "break_failed", "command_failed", "commands_disabled", "dot_unavailable", "session_closed", "internal_error"] },
+              "error": { "enum": ["missing_item", "level_too_low", "command_not_allowed", "out_of_world_height", "out_of_range", "chunk_not_loaded", "not_empty", "already_empty", "unknown_block", "block_not_allowed", "cannot_survive", "place_failed", "break_failed", "command_failed", "commands_disabled", "dot_unavailable", "session_closed", "internal_error"] },
               "message": { "type": "string" }
             }
           }
@@ -65,6 +67,34 @@
     }
   ],
   "$defs": {
+    "inspect": {
+      "type": "object",
+      "required": ["level", "radius", "max_radius"],
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "radius": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "max_radius": { "enum": [8, 16, 32, 64, 0] },
+        "chest": {
+          "type": "object",
+          "required": ["capacity", "items"],
+          "properties": {
+            "capacity": { "enum": [9, 18, 27, 36, 54] },
+            "items": {
+              "type": "array", "maxItems": 54,
+              "items": {
+                "type": "object", "required": ["slot", "item", "count", "reserved"],
+                "properties": {
+                  "slot": { "type": "integer", "minimum": 0, "maximum": 53 },
+                  "item": { "type": "string" },
+                  "count": { "type": "integer", "minimum": 1 },
+                  "reserved": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "hunger": {
       "type": "object",
       "required": ["seconds_since_meal", "seconds_remaining", "status"],

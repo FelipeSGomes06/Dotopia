@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "dotopia:block/dotium_wall_torch"
+    },
+    "facing=south": {
+      "model": "dotopia:block/dotium_wall_torch",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "dotopia:block/dotium_wall_torch",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "dotopia:block/dotium_wall_torch",
+      "y": 270
+    }
+  }
+}
