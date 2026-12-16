@@ -12,6 +12,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +31,12 @@ final class TorchBeam {
 	private final Edge[] visible = new Edge[LIMIT];
 	private final TorchRibbon ribbon = new TorchRibbon();
 	private final StagedVertexBuffer buffer = new StagedVertexBuffer(() -> "Dotium torches", 262144);
+	private static final Identifier WHITE = Identifier.fromNamespaceAndPath("dotopia", "textures/avatar/white.png");
+	private final StagedVertexBuffer core = new StagedVertexBuffer(() -> "Dotium torch cores", 65536);
+	private PreparedRenderType coreType;
+	private StagedVertexBuffer.ExecuteInfo coreInfo;
 	private ClientLevel level;
+	private boolean oit;
 	private PreparedRenderType prepared;
 	private StagedVertexBuffer.ExecuteInfo info;
 
@@ -54,7 +61,10 @@ final class TorchBeam {
 			switchLevel(mc.level);
 			if (level != null && !mc.isPaused()) update();
 		});
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> buffer.close());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+			core.close();
+			buffer.close();
+		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
 			if (edges.isEmpty()) return;
 			var state = ctx.levelState();
@@ -65,22 +75,42 @@ final class TorchBeam {
 			if (visible[0] == null) return;
 			var type = DotiumRenderTypes.additive();
 			var draw = buffer.appendDraw(type.format(), type.primitiveTopology());
-			ribbon.emit(buffer.getVertexBuilder(draw), visible);
+			var solid = RenderTypes.entityCutout(WHITE);
+			var center = core.appendDraw(solid.format(), solid.primitiveTopology());
+			ribbon.emit(buffer.getVertexBuilder(draw), core.getVertexBuilder(center), visible);
+			core.upload();
+			if (!center.isEmpty()) {
+				core.requestIndexCount(center);
+				coreType = solid.prepare();
+				coreInfo = core.getExecuteInfo(center);
+			}
 			buffer.upload();
 			if (draw.isEmpty()) return;
 			buffer.requestIndexCount(draw);
 			prepared = type.prepare();
 			info = buffer.getExecuteInfo(draw);
 		});
+		// Write depth before clouds are composed. The wider glow must never occlude the scene.
+		LevelRenderEvents.AFTER_OPAQUE_TERRAIN.register(ctx -> {
+			if (coreInfo != null) coreType.drawFromBuffer(coreInfo, ctx.renderPass());
+		});
 		LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(ctx -> {
-			if (info == null) return;
-			if (ctx.oitStage() == null) prepared.drawFromBuffer(info, ctx.renderPass());
-			else prepared.drawFromBufferOit(info, ctx.oitStage(), ctx.renderPass());
+			if (info == null || ctx.oitStage() == null) return;
+			oit = true;
+			prepared.drawFromBufferOit(info, ctx.oitStage(), ctx.renderPass());
+		});
+		// Without OIT the game composites clouds after translucent terrain. Draw once after that blit.
+		LevelRenderEvents.END_MAIN.register(ctx -> {
+			if (info != null && !oit) prepared.drawFromBuffer(info, ctx.renderPass());
 		});
 		LevelRenderEvents.AFTER_RENDER_PASS.register(ctx -> {
+			oit = false;
 			info = null;
 			prepared = null;
 			buffer.endFrame();
+			coreInfo = null;
+			coreType = null;
+			core.endFrame();
 		});
 	}
 

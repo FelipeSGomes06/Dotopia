@@ -237,6 +237,41 @@ final class TorchScenes {
 			context.runOnClient(mc -> mc.player.setXRot(-8));
 			context.waitTicks(20);
 			context.takeScreenshot("torch-water-diagonal");
+
+			var clouds = context.computeOnClient(mc -> mc.options.cloudStatus().get());
+			world.getServer().runOnServer(server -> {
+				var level = server.overworld();
+				var sky = base.atY(166);
+				for (var pos : BlockPos.betweenClosed(sky.offset(-2, -1, -2), sky.offset(2, -1, 1)))
+					level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+				for (int x : new int[]{-4, 4}) {
+					var pos = sky.offset(x, 2, 5);
+					level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+					level.setBlockAndUpdate(pos, floor);
+				}
+				server.getPlayerList().getPlayers().getFirst().teleportTo(
+						sky.getX() + .5, sky.getY(), sky.getZ() + .5);
+			});
+			world.getConnection().waitForClientboundPackets();
+			world.getConnection().waitForChunksRender();
+			context.runOnClient(mc -> {
+				mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+				mc.player.setXRot(-12);
+			});
+			for (String phase : List.of("noon", "midnight")) {
+				world.getServer().runCommand("time set " + phase);
+				context.waitTicks(35);
+				context.takeScreenshot("torch-clouds-" + phase);
+			}
+			world.getServer().runOnServer(server -> {
+				var sky = base.atY(166);
+				server.getPlayerList().getPlayers().getFirst().teleportTo(
+						sky.getX() + .5, sky.getY(), sky.getZ() + 1.5);
+			});
+			world.getConnection().waitForClientboundPackets();
+			context.waitTicks(10);
+			context.takeScreenshot("torch-clouds-close");
+			context.runOnClient(mc -> mc.options.cloudStatus().set(clouds));
 			context.runOnClient(mc -> { if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); });
 		}
 	}

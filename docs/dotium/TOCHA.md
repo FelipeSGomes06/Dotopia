@@ -77,7 +77,7 @@ O feixe é geometria aditiva com cor por vértice, como o feixe do lampião e o 
 
 ### Renderização
 
-- O Lab compartilha `dev.dotopia.client.DotiumRenderTypes.additive()` com o lampião. `TorchBeam` envia o lote depois do terreno translúcido, com o estágio OIT ativo quando disponível. A mistura aditiva testa profundidade sem gravá-la.
+- O Lab compartilha `dev.dotopia.client.DotiumRenderTypes.additive()` com o lampião. `TorchBeam` grava a profundidade do núcleo estreito após o terreno opaco para proteger o feixe contra nuvens. Ligações que cruzam água usam só a fita aditiva projetada para evitar pontos brancos nas transições. Sem OIT, o cliente envia o brilho em `END_MAIN`, depois da composição das nuvens. Com OIT, usa os estágios de `AFTER_TRANSLUCENT_TERRAIN` sem repetir o desenho no fim do passe. A mistura aditiva testa profundidade sem gravá-la.
 - O feixe é uma fita voltada para a câmera em torno do eixo entre os dois cristais: `lado = normalizar(eixo × (ponto − câmera))`.
 - A cor vai no vértice como no lampião: `setColor(r, g, b, alfa)` com `rgb = E / max(E)` e `alfa = max(E)`. A emissão `E` de cada canal fica entre 0 e 1.
 
@@ -187,7 +187,7 @@ Na raiz do Lab, com JDK 25, execute um comando por vez.
 ```
 
 - `TorchLinksTest` cobre alcance inclusivo, âncora fora do raio, visibilidade, ausência de destino e empate.
-- `TorchScenes` usa um mundo descartável. Verifica receita, desbloqueio, colocação no chão e na parede, luz, colisão, modelos, obstrução, queda do item, sincronização e religação. Veja `*_torch-*.png` em `build/client-tests/game/screenshots/`. Compare conexão, chegada, motas, partículas mínimas, água e vidro, quebra e religação. As últimas capturas mostram o cristal de perto, o item solto no chão, uma grade de 90 tochas e o feixe atravessando uma cascata com pedra à frente (`torch-waterfall`). A cena `torch-water-diagonal` verifica visualmente as transições na entrada e na saída da água.
+- `TorchScenes` usa um mundo descartável. Verifica receita, desbloqueio, colocação no chão e na parede, luz, colisão, modelos, obstrução, queda do item, sincronização e religação. Veja `*_torch-*.png` em `build/client-tests/game/screenshots/`. Compare conexão, chegada, motas, partículas mínimas, água e vidro, quebra e religação. As últimas capturas mostram o cristal de perto, o item solto no chão, uma grade de 90 tochas e o feixe atravessando uma cascata com pedra à frente (`torch-waterfall`). As capturas `torch-clouds-noon` e `torch-clouds-midnight` mostram o feixe contra o céu com nuvens. A cena `torch-water-diagonal` verifica visualmente as transições na entrada e na saída da água.
 - `HeldItemScenes` grava `*_held-dotopia_dotium_torch-*.png` no mesmo diretório. Confira as mãos isoladas e juntas, a terceira pessoa, a água e o céu.
 - Na validação com dois clientes locais por TCP, o convidado recebeu as ligações existentes, uma colocação nova e a religação após a quebra. O teste usou o servidor integrado e o endereço de loopback. A comunicação entre duas máquinas e o desempenho em hardware diferente ainda precisam de validação.
 

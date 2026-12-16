@@ -29,10 +29,10 @@ final class TorchRibbon {
 	private final Vector3f right = new Vector3f(), up = new Vector3f();
 	private final Row first = new Row(), second = new Row();
 	private PoseStack.Pose pose;
-	private VertexConsumer out;
+	private VertexConsumer out, core;
 	private Edge current;
 	private Vec3 camera, start, axis, side;
-	private double time, breath, length, lo, hi;
+	private double time, breath, length, lo, hi, pixel;
 
 	private final BlockPos.MutableBlockPos sample = new BlockPos.MutableBlockPos();
 	private ClientLevel level;
@@ -42,12 +42,15 @@ final class TorchRibbon {
 		this.pose = pose;
 		this.time = time;
 		camera = state.pos;
+		pixel = 2.0 / (net.minecraft.client.Minecraft.getInstance().gameRenderer.mainRenderTarget().height
+				* abs(state.projectionMatrix.m11()));
 		right.set(1, 0, 0).rotate(state.orientation);
 		up.set(0, 1, 0).rotate(state.orientation);
 		breath = .9 + .1 * cos(TAU * time / 48);
 	}
 
-	void emit(VertexConsumer vertices, Edge[] edges) {
+	void emit(VertexConsumer vertices, VertexConsumer coreVertices, Edge[] edges) {
+		core = coreVertices;
 		out = vertices;
 		for (Edge edge : edges) {
 			if (edge == null) break;
@@ -59,7 +62,7 @@ final class TorchRibbon {
 			star(edges[i].newer);
 			edges[i] = null;
 		}
-		out = null;
+		out = core = null;
 		level = null;
 		current = null;
 	}
@@ -142,6 +145,12 @@ final class TorchRibbon {
 			}
 			next.set(s, alpha, mote);
 			if (last >= 0) {
+				if (!mote && !current.wet && (prev.coreWidth() > 0 || next.coreWidth() > 0)) {
+					prev.coreVertex(-1);
+					prev.coreVertex(1);
+					next.coreVertex(1);
+					next.coreVertex(-1);
+				}
 				for (int j = 0; j < 8; j++) {
 					prev.vertex(j, profile);
 					prev.vertex(j + 1, profile);
@@ -224,6 +233,22 @@ final class TorchRibbon {
 			y *= scale;
 			z *= scale;
 			radius *= scale;
+		}
+
+		// Only dry links have a depth-writing line. Keep it just behind
+		// the additive strip to avoid self-occlusion when the two meshes round differently.
+		double coreWidth() {
+			double minimum = .65 * pixel * sqrt(x*x + y*y + z*z);
+			return max(radius * .16, minimum) * smooth(strength / .7);
+		}
+
+		void coreVertex(int sign) {
+			double offset = sign * coreWidth();
+			core.addVertex(pose, (float)(x * 1.0002 + side.x * offset),
+					(float)(y * 1.0002 + side.y * offset), (float)(z * 1.0002 + side.z * offset))
+					.setColor(0xff7296ae).setUv(.5f, .5f)
+					.setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
+					.setLight(0xf000f0).setNormal(pose, 0, 1, 0);
 		}
 
 		void vertex(int i, int[] profile) {
